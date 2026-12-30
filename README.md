@@ -105,6 +105,8 @@ va riattivato dalla UI (Settings → Actions → Allow all actions): il PAT usat
 commit non espone il permesso `actions` (403), quindi lo stato di attivazione non è
 verificabile via API da qui.
 
+Trigger periodico: il cron nativo GitHub (`schedule`) sul repo nuovo non parte; il trigger esterno del workflow `recorder.yml` è un job cron-job.org ogni 10 minuti (UTC, minuti 0/10/20/30/40/50) che chiama `workflow_dispatch`; il recorder poi auto-dispatcha i due train ML quando sono vecchi/assenti.
+
 ## Fonti dati, licenze e attribuzione
 
 - **RainViewer** (`api.rainviewer.com/public/weather-maps.json`, tile `tilecache.rainviewer.com`):
