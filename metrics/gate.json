@@ -1,0 +1,38 @@
+{
+ "schema": "meteorisk-gate-v1",
+ "generated_at": "2026-12-30T21:34:46Z",
+ "nowcast_ml": {
+  "passed": true,
+  "status": "passed",
+  "checks": {
+   "n_val_ge_100": true,
+   "skill_ge_0": true,
+   "relative_skill_ge_2pct": true,
+   "delta_ci90_low_gt_0": true
+  },
+  "reasons": [],
+  "spec": "nowcast_ml: n>=100, skill>=2%, delta_ci90_low>0 (MSE q-units, paired bootstrap by day)",
+  "note": "Gate superato = candidato revisionabile; nessuna attivazione automatica."
+ },
+ "structure_ml": {
+  "passed": false,
+  "status": "not_passed",
+  "checks": {
+   "folds_with_ge10_positives_ge_2": false,
+   "candidate_roc_auc_gt_max_dbz": false,
+   "candidate_pr_auc_gt_max_dbz": false,
+   "calibration_ece_le_0.10": true
+  },
+  "reasons": [
+   "folds_with_ge10_positives_ge_2",
+   "candidate_roc_auc_gt_max_dbz",
+   "candidate_pr_auc_gt_max_dbz"
+  ],
+  "calibration_ok": true,
+  "spec": "structure_ml: >=2 folds with >=10 positives; best candidate AUC and PR-AUC > max_dbz; ECE<=0.10",
+  "note": "Con 6 eventi/6 positivi la valutazione e' demo di pipeline, non evidenza statistica."
+ },
+ "any_gate_passed": true,
+ "activated": false,
+ "note": "Nessuna attivazione automatica in MeteoRisk-Light-v2: anche con gate superato serve un passo esplicito e reversibile."
+}

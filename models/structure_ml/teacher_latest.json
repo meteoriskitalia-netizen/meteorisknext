@@ -1,0 +1,14 @@
+{
+ "schema": "meteorisk-structure-ml-teacher-v1",
+ "engine": "structure_ml",
+ "model_role": "teacher_doppler",
+ "active": false,
+ "label": "teacher Doppler (VRADH/DBZH) - non attivo",
+ "init_seed": 20261230,
+ "note": "Cold start: pesi iniziali deterministici casuali; il training parte quando il recorder fornisce patch Doppler (teacher_samples.npz).",
+ "state": "cold_waiting_for_doppler_patches",
+ "trained": false,
+ "weights": null,
+ "expected_input": "patch Doppler/DBZH 32x32 (flatten) o vettore feature Doppler",
+ "data_file": "data/structure_ml/teacher_samples.npz"
+}

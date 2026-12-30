@@ -1,0 +1,64 @@
+name: Train structure ML (Engine B, DWD recorder + student)
+
+on:
+  schedule:
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: structure-ml-train
+  cancel-in-progress: false
+
+jobs:
+  train-structure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Record new DWD mesocyclone events and volume cells (soft fail if DWD is down)
+        run: python -m engines.structure_ml.recorder --root . --max-events 2 --soft-fail
+
+      - name: Train/warm-start Student 2D and check Teacher
+        run: python -m engines.structure_ml.train --root .
+
+      - name: Pre-registered gate check
+        run: python -m src.verify_gate --root . --out metrics/gate.json
+
+      - name: Summary
+        run: python -m src.summarize --root . --out metrics/latest.json
+
+      - name: Commit weights, recordings, metrics and gate
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/structure_ml models/structure_ml metrics/structure_ml metrics/gate.json metrics/latest.json
+          if git diff --cached --quiet; then
+            echo "no changes"
+            exit 0
+          fi
+          git commit -m "train(structure_ml): $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3; do
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            git pull --rebase --autostash origin main
+          done
+          echo "push failed after retries" >&2
+          exit 1

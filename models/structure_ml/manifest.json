@@ -1,0 +1,60 @@
+{
+ "schema": "meteorisk-structure-ml-manifest-v1",
+ "updated_at": "2026-12-30T21:29:41Z",
+ "model_version": "structure_ml-20261230T212941Z",
+ "student": {
+  "file": "models/structure_ml/student_latest.json",
+  "state": "learned_shadow",
+  "active": false,
+  "sha256": "5a0f33c224b9786f353e130e94dbab8d3206309beaec31181eacf51b75e2fde5"
+ },
+ "teacher": {
+  "file": "models/structure_ml/teacher_latest.json",
+  "state": "cold_waiting_for_doppler_patches",
+  "active": false,
+  "sha256": "d64536e7f6b84ea03022d89e93a3c175439977047b8e6547c805c4962db47030"
+ },
+ "dataset": {
+  "n_cells": 108,
+  "n_positives": 6,
+  "n_events": 6,
+  "events": [
+   "0_20261229T001000_boo",
+   "1_20261229T115000_ros",
+   "2_20261229T125500_ros",
+   "3_20261229T130000_ros",
+   "4_20261230T090000_asb",
+   "5_20261230T111000_ros"
+  ],
+  "days": [
+   "2026-12-29",
+   "2026-12-30"
+  ],
+  "sources": [
+   {
+    "path": "data/structure_ml/seed_cells_108.json",
+    "rows": 108,
+    "events": 6
+   }
+  ],
+  "duplicates_removed": 0
+ },
+ "gate": {
+  "passed": false,
+  "status": "not_passed",
+  "checks": {
+   "folds_with_ge10_positives_ge_2": false,
+   "candidate_roc_auc_gt_max_dbz": false,
+   "candidate_pr_auc_gt_max_dbz": false,
+   "calibration_ece_le_0.10": true
+  },
+  "reasons": [
+   "folds_with_ge10_positives_ge_2",
+   "candidate_roc_auc_gt_max_dbz",
+   "candidate_pr_auc_gt_max_dbz"
+  ],
+  "calibration_ok": true,
+  "spec": "structure_ml: >=2 folds with >=10 positives; best candidate AUC and PR-AUC > max_dbz; ECE<=0.10",
+  "note": "Con 6 eventi/6 positivi la valutazione e' demo di pipeline, non evidenza statistica."
+ }
+}

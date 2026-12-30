@@ -1,0 +1,64 @@
+name: Train nowcast ML (Engine A)
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nowcast-ml-train
+  cancel-in-progress: false
+
+jobs:
+  train-nowcast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Warm-start incremental training (live DPC VMI + replay seed)
+        run: python -m engines.nowcast_ml.train --root . --epochs-seed 12 --epochs-incremental 4
+
+      - name: Shadow inference on latest live DPC VMI frames
+        run: python -m engines.nowcast_ml.infer --root .
+
+      - name: Pre-registered gate check
+        run: python -m src.verify_gate --root . --out metrics/gate.json
+
+      - name: Summary
+        run: python -m src.summarize --root . --out metrics/latest.json
+
+      - name: Commit checkpoint, metrics and live samples
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/nowcast_ml models/nowcast_ml metrics/nowcast_ml metrics/gate.json metrics/latest.json predictions/nowcast_ml
+          if git diff --cached --quiet; then
+            echo "no changes"
+            exit 0
+          fi
+          git commit -m "train(nowcast_ml): $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3; do
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            git pull --rebase --autostash origin main
+          done
+          echo "push failed after retries" >&2
+          exit 1
