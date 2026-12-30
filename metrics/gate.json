@@ -1,6 +1,6 @@
 {
  "schema": "meteorisk-gate-v1",
- "generated_at": "2026-12-30T22:13:03Z",
+ "generated_at": "2026-12-30T23:29:02Z",
  "nowcast_ml": {
   "passed": true,
   "status": "passed",
