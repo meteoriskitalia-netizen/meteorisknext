@@ -1,23 +1,23 @@
 {
  "schema": "meteorisk-next-summary-v1",
- "generated_at": "2026-12-30T22:04:50Z",
+ "generated_at": "2026-12-30T22:08:43Z",
  "rainviewer": {
   "files": 1,
-  "frames": 19,
+  "frames": 21,
   "first_frame": "2026-12-30T18:40:00Z",
-  "last_frame": "2026-12-30T21:40:00Z"
+  "last_frame": "2026-12-30T22:00:00Z"
  },
  "nowcast_ml": {
-  "model_version": "nowcast_ml-20261230T213122Z",
+  "model_version": "nowcast_ml-20261230T220835Z",
   "status": "shadow_candidate",
   "active": false,
   "warm_start": true,
   "validation": {
    "n": 288,
    "n_days": 16,
-   "mse_model_q": 250.6702,
+   "mse_model_q": 246.8947,
    "mse_persistence_q": 290.5652,
-   "skill_vs_persistence": 0.137301
+   "skill_vs_persistence": 0.150295
   },
   "gate_passed": true,
   "gate": {

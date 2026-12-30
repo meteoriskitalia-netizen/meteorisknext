@@ -2,10 +2,10 @@
  "schema": "meteorisk-nowcast-ml-model-v1",
  "engine": "nowcast_ml",
  "model_type": "numpy_mlp_patch_nowcast",
- "model_version": "nowcast_ml-20261230T213122Z",
+ "model_version": "nowcast_ml-20261230T220835Z",
  "status": "shadow_candidate",
  "active": false,
- "created_at": "2026-12-30T21:31:22Z",
+ "created_at": "2026-12-30T22:08:35Z",
  "lead_min": 5,
  "input_frames": 3,
  "frame_spacing_min": 5,
@@ -26,28 +26,28 @@
  "n_params": 47792,
  "warm_start": true,
  "training_mode": "warm_start_incremental",
- "previous_model_version": "nowcast_ml-20261230T213022Z",
+ "previous_model_version": "nowcast_ml-20261230T213122Z",
  "dataset": {
   "seed": {
    "present": true,
-   "path": "C:\\Users\\aless\\Desktop\\meteorisk\\work_learn_repo\\repo\\data\\nowcast_ml\\seed_patches.npz",
+   "path": "/home/runner/work/meteorisknext/meteorisknext/data/nowcast_ml/seed_patches.npz",
    "sha256": "128976cf3dfcfffc7b27716bf063eb7da2e91209b8c6dda92f3aab7aea7f9766",
    "n": 1458,
    "n_train": 1170,
    "n_val": 288,
    "days": 81
   },
-  "live_batches": 1,
-  "live_samples": 4,
+  "live_batches": 2,
+  "live_samples": 8,
   "live_fetch": {
    "attempted": true,
    "appended": true,
    "error": null,
-   "target_time_iso": "2026-12-30T21:20:00Z",
+   "target_time_iso": "2026-12-30T22:00:00Z",
    "n_patches": 4,
    "rv_meta": {
     "matched": true,
-    "frame_time": 1798665000,
+    "frame_time": 1798667400,
     "age_s": 300
    }
   }
@@ -55,23 +55,23 @@
  "validation": {
   "n": 288,
   "n_days": 16,
-  "mse_model_q": 250.6702,
+  "mse_model_q": 246.8947,
   "mse_persistence_q": 290.5652,
-  "mae_model_q": 8.6326,
+  "mae_model_q": 8.5471,
   "mae_persistence_q": 8.215,
-  "skill_vs_persistence": 0.137301,
+  "skill_vs_persistence": 0.150295,
   "delta_mse_q_bootstrap": {
    "n_days": 16,
-   "delta_mse_q": 39.895,
+   "delta_mse_q": 43.6706,
    "ci90": [
-    3.6555,
-    85.7399
+    4.6554,
+    93.8733
    ],
    "ci95": [
-    -0.1942,
-    95.3201
+    0.6041,
+    104.9284
    ],
-   "std_q": 100.2975
+   "std_q": 109.6644
   }
  },
  "gate": {
@@ -88,6 +88,6 @@
   "note": "Gate superato = candidato revisionabile; nessuna attivazione automatica."
  },
  "checkpoint": "models/nowcast_ml/latest.npz",
- "checkpoint_sha256": "7d7286e9f93b11c93ccb4e92de06f13676f3b5ea76d195f607d5c90860e11d4e",
+ "checkpoint_sha256": "a58641a8f46101411f8a1af34bb049d49101e31302486e9368aebeec9234019f",
  "note": "Pesi appresi con training auto-supervisionato (frame successivo); NON attivo in MeteoRisk-Light-v2."
 }
