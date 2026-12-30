@@ -77,6 +77,78 @@ def score_metrics(y, prob):
     }
 
 
+def build_structure_predictions(rows, y, oof_log, oof_mlp, baseline_score, model_version,
+                                created_at, dataset_info, gate):
+    """Per-cell leave-one-event-out predictions (real OOF outputs, no leakage)."""
+    cells = []
+    events = {}
+    for i, r in enumerate(rows):
+        ev = str(r.get("event"))
+        et = str(r.get("event_time") or "")
+        day = et[:10] if len(et) >= 10 else ""
+        lab = int(y[i])
+        p_log = float(oof_log[i])
+        p_mlp = float(oof_mlp[i])
+        mz = float(r.get("max_dbz", baseline_score[i]))
+        cell = {
+            "id": "cell-%03d" % i,
+            "idx": i,
+            "event": ev,
+            "site": r.get("site"),
+            "event_time": et or None,
+            "day": day or None,
+            "lat": round(float(r.get("lat")), 5) if r.get("lat") is not None else None,
+            "lon": round(float(r.get("lon")), 5) if r.get("lon") is not None else None,
+            "label": lab,
+            "prob_logistic": round(p_log, 6),
+            "prob_mlp": round(p_mlp, 6),
+            "max_dbz": round(mz, 2),
+            "p95_dbz": round(float(r.get("p95_dbz")), 2) if r.get("p95_dbz") is not None else None,
+            "mean_dbz": round(float(r.get("mean_dbz")), 2) if r.get("mean_dbz") is not None else None,
+            "area_km2": round(float(r.get("area_km2")), 2) if r.get("area_km2") is not None else None,
+            "area45_km2": round(float(r.get("area45_km2")), 2) if r.get("area45_km2") is not None else None,
+            "frac45": round(float(r.get("frac45")), 4) if r.get("frac45") is not None else None,
+            "grad95_dbz_km": round(float(r.get("grad95_dbz_km")), 2) if r.get("grad95_dbz_km") is not None else None,
+            "texture_dbz": round(float(r.get("texture_dbz")), 2) if r.get("texture_dbz") is not None else None,
+            "compactness": round(float(r.get("compactness")), 4) if r.get("compactness") is not None else None,
+            "eccentricity": round(float(r.get("eccentricity")), 4) if r.get("eccentricity") is not None else None,
+            "range_km": round(float(r.get("range_km")), 2) if r.get("range_km") is not None else None,
+            "dmin_km": round(float(r.get("dmin_km")), 2) if r.get("dmin_km") is not None else None,
+            "centdist_km": round(float(r.get("centdist_km")), 2) if r.get("centdist_km") is not None else None,
+        }
+        cells.append(cell)
+        e = events.setdefault(ev, {
+            "event": ev, "site": r.get("site"), "day": day, "event_time": et or None,
+            "n": 0, "positives": 0, "max_dbz_max": None,
+            "logistic_max_prob": None, "mlp_max_prob": None,
+        })
+        e["n"] += 1
+        e["positives"] += lab
+        e["max_dbz_max"] = mz if e["max_dbz_max"] is None else max(e["max_dbz_max"], mz)
+        e["logistic_max_prob"] = p_log if e["logistic_max_prob"] is None else max(e["logistic_max_prob"], p_log)
+        e["mlp_max_prob"] = p_mlp if e["mlp_max_prob"] is None else max(e["mlp_max_prob"], p_mlp)
+    for e in events.values():
+        e["max_dbz_max"] = round(e["max_dbz_max"], 2) if e["max_dbz_max"] is not None else None
+        e["logistic_max_prob"] = round(e["logistic_max_prob"], 5) if e["logistic_max_prob"] is not None else None
+        e["mlp_max_prob"] = round(e["mlp_max_prob"], 5) if e["mlp_max_prob"] is not None else None
+    return {
+        "schema": "meteorisk-structure-ml-predictions-v1",
+        "engine": "structure_ml",
+        "evaluation": "leave_one_event_out",
+        "model_version": model_version,
+        "created_at": created_at,
+        "n": len(cells),
+        "positives": int(sum(c["label"] for c in cells)),
+        "n_events": len(events),
+        "days": sorted(set(c["day"] for c in cells if c.get("day"))),
+        "events": sorted(events.values(), key=lambda e: (e.get("event_time") or "", e["event"])),
+        "cells": cells,
+        "gate": gate,
+        "note": ("Probabilita out-of-fold leave-one-event-out (nessun leakage): logistic e MLP "
+                 "sono ristimati su ogni fold senza l'evento di test. 6 eventi/6 positivi = demo di pipeline."),
+    }
+
+
 def train_teacher(root, previous_teacher):
     """Teacher Doppler: cold random init, updated only if teacher_samples.npz exists."""
     path = Path(root) / "data" / "structure_ml" / "teacher_samples.npz"
@@ -177,6 +249,11 @@ def main(argv=None):
         write_json(model_dir / "history" / (stamp + ".json"), model_meta, compact=True)
         write_json(metrics_dir / "latest.json", metrics)
         write_json(metrics_dir / "history" / (stamp + ".json"), metrics)
+        write_json(root / "predictions" / "structure_ml" / "latest.json", {
+            "schema": "meteorisk-structure-ml-predictions-v1", "engine": "structure_ml",
+            "model_version": model_version, "created_at": created, "status": "not_trainable",
+            "reasons": reasons, "n": 0, "positives": 0, "events": [], "cells": [],
+        })
         print("NOT TRAINABLE:", reasons)
         return 0
 
@@ -267,6 +344,17 @@ def main(argv=None):
         "Modello appreso in shadow: con 6 eventi/6 positivi la valutazione e' una demo di pipeline, "
         "non evidenza statistica. Attivazione solo manuale dopo gate."
     )
+
+    # real OOF per-cell predictions for the interactive viewer (never fail training)
+    try:
+        pred_doc = build_structure_predictions(
+            rows, y, oof_log, oof_mlp, baseline_score, model_version, created, dataset_info, gate)
+        pred_path = root / "predictions" / "structure_ml" / "latest.json"
+        write_json(pred_path, pred_doc, compact=False)
+        print("predictions export: %s (%d celle, %d eventi)" % (
+            pred_path, pred_doc["n"], pred_doc["n_events"]), flush=True)
+    except Exception as exc:
+        print("WARN structure predictions export failed:", repr(exc), flush=True)
 
     # final student trained on all cells (warm start if previous checkpoint exists)
     mu_all, sd_all = F.standardize_fit(X)

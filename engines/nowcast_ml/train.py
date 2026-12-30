@@ -18,6 +18,7 @@ Outputs:
 The model is never activated automatically; `active` is always false.
 """
 import argparse
+import base64
 import datetime as dt
 import hashlib
 import json
@@ -189,6 +190,183 @@ def write_json(path, obj, compact=False):
         else:
             json.dump(obj, fh, ensure_ascii=False, indent=1)
         fh.write("\n")
+
+
+def _b64_q(arr):
+    """uint8 16x16 grid -> base64 (256 bytes row-major)."""
+    a = np.clip(np.rint(np.asarray(arr, np.float32)), 0, 255).astype(np.uint8)
+    return base64.b64encode(np.ascontiguousarray(a).tobytes()).decode("ascii")
+
+
+def _even_positions(n, k):
+    if n <= 0 or k <= 0:
+        return []
+    k = min(int(k), int(n))
+    if k == 1:
+        return [0]
+    return sorted(set(int(round(i * (n - 1) / (k - 1))) for i in range(k)))
+
+
+def _day_iso(raw):
+    s = str(raw or "")
+    if len(s) == 8 and s.isdigit():
+        return "%s-%s-%s" % (s[:4], s[4:6], s[6:8])
+    return s[:10] if len(s) >= 10 else s
+
+
+def _ms_iso(ms):
+    try:
+        return dt.datetime.fromtimestamp(int(ms) / 1000.0, dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    except (OverflowError, OSError, TypeError, ValueError):
+        return None
+
+
+def _grid_metrics(pred_q, obs_q, persist_q):
+    p = np.asarray(pred_q, np.float64)
+    y = np.asarray(obs_q, np.float64)
+    q = np.asarray(persist_q, np.float64)
+    axes = (1, 2) if p.ndim == 3 else (0, 1)
+    mse_m = ((p - y) ** 2).mean(axis=axes)
+    mse_p = ((q - y) ** 2).mean(axis=axes)
+    return mse_m, mse_p
+
+
+def build_nowcast_samples(model, seed, va_idx, batches, model_version, created_at,
+                          max_per_day=4, live_max_per_day=8):
+    """Real model outputs for the interactive viewer (validation seed + live batches).
+
+    Each sample stores four 16x16 uint8 grids as base64: last input frame,
+    prediction, observed +5 min target and persistence (= last input frame).
+    Per-day summaries are computed on ALL validation/live samples of that day,
+    while only a deterministic evenly-spaced subset (4/day seed, 8/day live) is
+    stored as full grids to keep the JSON small.
+    """
+    samples = []
+    val_days = []
+    live_days = []
+    if seed is not None and len(va_idx) > 0:
+        sX, sY, sRV = seed["X"], seed["Y"], seed["RV"]
+        days_arr = seed["day"] if "day" in seed else np.asarray(["seed"] * len(sX))
+        times_arr = seed["time_ms"] if "time_ms" in seed else None
+        blocks_arr = seed["blocks"] if "blocks" in seed else None
+        idx_arr = np.asarray(va_idx, dtype=int)
+        pred = model.predict(make_x(sX[idx_arr], sRV[idx_arr])).reshape(len(idx_arr), PATCH, PATCH)
+        pred_q_all = np.clip(np.rint(pred * 255.0), 0, 255).astype(np.uint8)
+        obs_q_all = sY[idx_arr].astype(np.uint8)
+        persist_q_all = sX[idx_arr, -1].astype(np.uint8)
+        mse_m_all, mse_p_all = _grid_metrics(pred_q_all, obs_q_all, persist_q_all)
+        day_strs = [_day_iso(d) for d in days_arr[idx_arr].tolist()]
+        for day in sorted(set(day_strs)):
+            pos = [i for i, d in enumerate(day_strs) if d == day]
+            if times_arr is not None:
+                pos.sort(key=lambda i: int(times_arr[idx_arr[i]]))
+            mm = float(mse_m_all[pos].mean())
+            mp = float(mse_p_all[pos].mean())
+            val_days.append({
+                "day": day, "source": "seed_val", "n": len(pos),
+                "mse_model_q": round(mm, 2), "mse_persist_q": round(mp, 2),
+                "skill_vs_persistence": round(1.0 - mm / mp, 4) if mp > 0 else None,
+            })
+            chosen = [pos[j] for j in _even_positions(len(pos), max_per_day)]
+            val_days[-1]["n_selected"] = len(chosen)
+            for i in chosen:
+                t_iso = _ms_iso(times_arr[idx_arr[i]]) if times_arr is not None else None
+                block = None
+                if blocks_arr is not None:
+                    block = [int(blocks_arr[idx_arr[i], 0]), int(blocks_arr[idx_arr[i], 1])]
+                m_m = float(mse_m_all[i])
+                m_p = float(mse_p_all[i])
+                samples.append({
+                    "id": "val-%s-%d" % (day.replace("-", ""), int(idx_arr[i])),
+                    "source": "seed_val", "split": "validation", "day": day,
+                    "target_time_iso": t_iso, "block": block,
+                    "input_q_b64": _b64_q(persist_q_all[i]),
+                    "persist_q_b64": _b64_q(persist_q_all[i]),
+                    "pred_q_b64": _b64_q(pred_q_all[i]),
+                    "obs_q_b64": _b64_q(obs_q_all[i]),
+                    "mse_model_q": round(m_m, 2),
+                    "mse_persist_q": round(m_p, 2),
+                    "skill_vs_persistence": round(1.0 - m_m / m_p, 4) if m_p > 0 else None,
+                    "obs_mean_q": round(float(obs_q_all[i].mean()), 2),
+                    "pred_mean_q": round(float(pred_q_all[i].mean()), 2),
+                    "persist_mean_q": round(float(persist_q_all[i].mean()), 2),
+                })
+
+    live_all = []
+    for b in batches or []:
+        Xb = b.get("X")
+        Yb = b.get("Y")
+        if Xb is None or Yb is None or len(Xb) == 0:
+            continue
+        rvb = b.get("rv")
+        if rvb is None or len(rvb) != len(Xb):
+            rvb = np.zeros((len(Xb), RV_DIM), np.float32)
+        pred = model.predict(make_x(Xb, rvb)).reshape(len(Xb), PATCH, PATCH)
+        pred_q_all = np.clip(np.rint(pred * 255.0), 0, 255).astype(np.uint8)
+        obs_q_all = np.asarray(Yb, np.uint8)
+        persist_q_all = np.asarray(Xb[:, -1], np.uint8)
+        mse_m_all, mse_p_all = _grid_metrics(pred_q_all, obs_q_all, persist_q_all)
+        t_iso = b.get("target_time_iso") or _ms_iso(b.get("target_time_ms"))
+        day = (t_iso or "live")[:10]
+        blocks = b.get("blocks") or []
+        for i in range(len(Xb)):
+            m_m = float(mse_m_all[i])
+            m_p = float(mse_p_all[i])
+            live_all.append({
+                "id": "live-%s-%d" % ((t_iso or "x").replace("-", "").replace(":", ""), i),
+                "source": "live", "split": "live", "day": day,
+                "target_time_iso": t_iso,
+                "block": [int(blocks[i][0]), int(blocks[i][1])] if i < len(blocks) else None,
+                "input_q_b64": _b64_q(persist_q_all[i]),
+                "persist_q_b64": _b64_q(persist_q_all[i]),
+                "pred_q_b64": _b64_q(pred_q_all[i]),
+                "obs_q_b64": _b64_q(obs_q_all[i]),
+                "mse_model_q": round(m_m, 2),
+                "mse_persist_q": round(m_p, 2),
+                "skill_vs_persistence": round(1.0 - m_m / m_p, 4) if m_p > 0 else None,
+                "obs_mean_q": round(float(obs_q_all[i].mean()), 2),
+                "pred_mean_q": round(float(pred_q_all[i].mean()), 2),
+                "persist_mean_q": round(float(persist_q_all[i].mean()), 2),
+            })
+    if live_all:
+        by_day = {}
+        for s in live_all:
+            by_day.setdefault(s["day"], []).append(s)
+        for day in sorted(by_day):
+            group = by_day[day]
+            mm = float(np.mean([s["mse_model_q"] for s in group]))
+            mp = float(np.mean([s["mse_persist_q"] for s in group]))
+            live_days.append({
+                "day": day, "source": "live", "n": len(group),
+                "mse_model_q": round(mm, 2), "mse_persist_q": round(mp, 2),
+                "skill_vs_persistence": round(1.0 - mm / mp, 4) if mp > 0 else None,
+            })
+            chosen = [group[j] for j in _even_positions(len(group), live_max_per_day)]
+            live_days[-1]["n_selected"] = len(chosen)
+            samples.extend(chosen)
+
+    return {
+        "schema": "meteorisk-nowcast-ml-samples-v1",
+        "engine": "nowcast_ml",
+        "model_version": model_version,
+        "created_at": created_at,
+        "lead_min": 5,
+        "patch_px": PATCH,
+        "grid_encoding": "base64 uint8 256 bytes row-major 16x16; q = round(255*log1p(clip(R_mmh,0,100))/log1p(100))",
+        "note": ("Campioni reali del modello: 4 patch/giorno dai giorni seed di validazione + fino a 8/giorno "
+                 "dai lotti live. La persistenza coincide con l'ultimo frame di input (skip residuale)."),
+        "n_samples": len(samples),
+        "val_days": val_days,
+        "live_days": live_days,
+        "samples": samples,
+    }
+
+
+def export_nowcast_samples(root, model, seed, va_idx, batches, model_version, created_at):
+    doc = build_nowcast_samples(model, seed, va_idx, batches, model_version, created_at)
+    path = Path(root) / "predictions" / "nowcast_ml" / "samples.json"
+    write_json(path, doc, compact=True)
+    return path, doc
 
 
 def write_not_trainable(root, stamp, reasons, dataset_info):
@@ -404,6 +582,15 @@ def main(argv=None):
         "Modello appreso (pesi reali) in shadow; nessuna attivazione automatica. "
         "Il gate si riferisce alla validazione su giorni seed tenuti fuori dal training."
     )
+
+    # real model outputs for the interactive viewer (never fail the training run)
+    try:
+        pred_path, pred_doc = export_nowcast_samples(
+            root, model, seed, va_idx, batches, model_version, created)
+        print("samples export: %s (%d campioni, %d giorni val)" % (
+            pred_path, pred_doc["n_samples"], len(pred_doc["val_days"])), flush=True)
+    except Exception as exc:
+        print("WARN nowcast samples export failed:", repr(exc), flush=True)
 
     model_meta = {
         "schema": "meteorisk-nowcast-ml-model-v1",

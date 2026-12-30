@@ -49,7 +49,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "actions@users.noreply.github.com"
-          git add data/structure_ml models/structure_ml metrics/structure_ml metrics/gate.json metrics/latest.json
+          git add data/structure_ml models/structure_ml metrics/structure_ml metrics/gate.json metrics/latest.json predictions/structure_ml
           if git diff --cached --quiet; then
             echo "no changes"
             exit 0

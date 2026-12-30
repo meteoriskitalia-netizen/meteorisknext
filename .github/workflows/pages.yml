@@ -2,7 +2,7 @@ name: Deploy results Pages
 
 # Sito statico con i risultati giorno per giorno dei motori ML (nowcast_ml,
 # structure_ml) e dei recorder (RainViewer, DWD).
-# Trigger: push su main (metriche/modelli/dati/site), workflow_run dei due
+# Trigger: push su main (metriche/modelli/dati/predizioni/site), workflow_run dei due
 # workflow di training (i loro push con GITHUB_TOKEN non generano eventi push,
 # quindi serve workflow_run per aggiornare il sito a ogni training), dispatch
 # manuale e ricorrenza giornaliera. SHA delle action allineati a
@@ -15,6 +15,7 @@ on:
       - "metrics/**"
       - "models/**"
       - "data/**"
+      - "predictions/**"
       - "site/**"
       - ".github/workflows/pages.yml"
   workflow_run:

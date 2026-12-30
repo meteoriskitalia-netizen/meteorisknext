@@ -1,23 +1,23 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Static generator for the meteorisknext results page (GitHub Pages).
+"""Interactive static generator for the meteorisknext results page (GitHub Pages).
 
-Reads the repository results/metrics/models/data files and writes:
-  - index.html  (self-contained: inline CSS + inline SVG, no external CDN, no JS)
+Reads metrics/, models/, data/ and predictions/ and writes:
+  - index.html  (self-contained: inline CSS + inline JS + embedded JSON data, no CDN)
   - data.json   (the same extracted data, machine readable)
 
 Only the Python standard library is used. Missing, empty or malformed files are
-tolerated: the page renders what is available and shows "n.d." elsewhere.
+tolerated: the page renders what is available and shows "n.d." / empty states.
 
 Usage:
   python site/build.py [--root <repo-root>] [--out <output-dir>]
 
 Defaults: --root is the parent of this file's directory; --out is <root>/site.
 """
-
 from __future__ import annotations
 
 import argparse
+import base64
 import datetime as dt
 import html
 import json
@@ -26,13 +26,14 @@ import re
 import sys
 from pathlib import Path
 
-SCHEMA = "meteorisknext-pages-v1"
+SCHEMA = "meteorisknext-pages-v2"
 REPO_SLUG = "meteoriskitalia-netizen/meteorisknext"
 REPO_URL = "https://github.com/" + REPO_SLUG
 V2_URL = "https://github.com/meteoriskitalia-netizen/MeteoRisk-Light-v2"
 V2_SITE = "https://meteoriskitalia-netizen.github.io/MeteoRisk-Light-v2/"
 RAINVIEWER_URL = "https://www.rainviewer.com/"
 DEFAULT_ROOT = Path(__file__).resolve().parents[1]
+SITE_DIR = Path(__file__).resolve().parent
 
 GATE_LABELS = {
     "n_val_ge_100": "n >= 100",
@@ -51,16 +52,21 @@ LIMITS = [
     "Motore A (nowcast_ml): validazione su 16 giorni del seed (288 patch 16x16 km, non un campo "
     "nazionale); conversione VMI dBZ -> mm/h approssimata (Marshall-Palmer); RainViewer non "
     "retrocoperto nel seed (zeri in training). Gate superato = candidato revisionabile, non attivazione.",
+    "Motore A - viewer: i campioni sono output reali del checkpoint committato (4 patch/giorno seed "
+    "di validazione, fino a 8/giorno live, selezione equispaziata). La persistenza coincide con "
+    "l'ultimo frame di input (skip residuale del modello): i due pannelli mostrano lo stesso frame.",
     "Motore B (structure_ml): 6 eventi / 6 positivi = demo di pipeline, non evidenza statistica; "
     "logistic non batte la baseline max_dbz; Teacher Doppler non addestrato (cold); recorder ORD 24 h "
-    "non implementato.",
+    "non implementato. Le probabilita per cella sono out-of-fold leave-one-event-out; lo slider di "
+    "soglia e la matrice di confusione sono esplorativi, non una soglia operativa calibrata.",
     "Recorder RainViewer: l'API pubblica espone solo ~2 h di storico (accumulo dal 2026-12-30); uso di "
     "ricerca non commerciale con attribuzione obbligatoria. Il recorder DWD salva solo le celle estratte "
     "in data/structure_ml/events/YYYY-MM.jsonl, non i volumi HDF5.",
     "Nessun modello e' attivo in MeteoRisk-Light-v2: active e' sempre false; l'attivazione sarebbe un "
     "passo manuale, esplicito e reversibile con fallback.",
-    "Pagina statica generata da site/build.py (solo Python stdlib) a partire da metrics/, models/ e "
-    "data/; nessuna CDN esterna, nessun JavaScript.",
+    "Pagina interattiva generata da site/build.py (solo Python stdlib; CSS e JS inline, nessuna CDN, "
+    "nessuna richiesta esterna). I dati vengono da metrics/, models/, data/ e predictions/; se un file "
+    "manca la sezione mostra n.d. o uno stato vuoto.",
 ]
 
 
@@ -196,13 +202,6 @@ def fmt_num(value, nd=2, sign=False):
     return s
 
 
-def fmt_pct(fraction, nd=2, sign=True):
-    f = as_float(fraction)
-    if f is None:
-        return "n.d."
-    return fmt_num(f * 100.0, nd, sign=sign) + "%"
-
-
 def fmt_int(value):
     f = as_float(value)
     if f is None:
@@ -236,6 +235,16 @@ def _is_positive_label(label):
     if isinstance(label, str):
         return label.strip().lower() in ("1", "true", "yes")
     return False
+
+
+def _valid_grid_b64(value):
+    if not isinstance(value, str) or not value:
+        return False
+    try:
+        raw = base64.b64decode(value.encode("ascii"), validate=False)
+    except Exception:
+        return False
+    return len(raw) == 256
 
 
 # ---------------------------------------------------------------------------
@@ -342,6 +351,8 @@ def _nowcast_run(doc):
         "live_samples_dataset": as_int(dataset.get("live_samples")),
         "gate_passed": gate_passed,
         "gate_status": gate.get("status"),
+        "gate_spec": gate.get("spec"),
+        "gate_note": gate.get("note"),
         "gate_reasons": [str(r) for r in reasons if r is not None],
         "gate_checks": {str(k): (v if isinstance(v, bool) else None) for k, v in checks.items()},
         "status": status,
@@ -373,6 +384,99 @@ def _nowcast_live_by_day(root):
                     n = len(row["blocks"])
                 slot["patches"] += max(0, n or 0)
     return out
+
+
+def _clean_nowcast_samples(doc):
+    empty = {"available": False, "schema": None, "model_version": None, "created_at": None,
+             "lead_min": None, "patch_px": 16, "grid_encoding": None, "note": None,
+             "n_samples": 0, "samples": [], "val_days": [], "live_days": []}
+    if not isinstance(doc, dict):
+        return empty
+    samples = []
+    for s in doc.get("samples") or []:
+        if not isinstance(s, dict):
+            continue
+        if not all(_valid_grid_b64(s.get(k)) for k in ("input_q_b64", "pred_q_b64", "obs_q_b64", "persist_q_b64")):
+            continue
+        block = s.get("block")
+        block = [as_int(block[0]), as_int(block[1])] if isinstance(block, list) and len(block) == 2 else None
+        samples.append({
+            "id": str(s.get("id") or "sample-%d" % len(samples)),
+            "source": str(s.get("source") or ""),
+            "split": str(s.get("split") or ""),
+            "day": str(s.get("day") or ""),
+            "target_time_iso": iso_z(s.get("target_time_iso")) if s.get("target_time_iso") else None,
+            "block": block,
+            "input_q_b64": s["input_q_b64"],
+            "persist_q_b64": s["persist_q_b64"],
+            "pred_q_b64": s["pred_q_b64"],
+            "obs_q_b64": s["obs_q_b64"],
+            "mse_model_q": as_float(s.get("mse_model_q")),
+            "mse_persist_q": as_float(s.get("mse_persist_q")),
+            "skill_vs_persistence": as_float(s.get("skill_vs_persistence")),
+            "obs_mean_q": as_float(s.get("obs_mean_q")),
+            "pred_mean_q": as_float(s.get("pred_mean_q")),
+            "persist_mean_q": as_float(s.get("persist_mean_q")),
+        })
+    days = []
+    for key in ("val_days", "live_days"):
+        for d in doc.get(key) or []:
+            if not isinstance(d, dict) or not d.get("day"):
+                continue
+            days.append({
+                "day": str(d.get("day")),
+                "source": str(d.get("source") or ("seed_val" if key == "val_days" else "live")),
+                "n": as_int(d.get("n")),
+                "n_selected": as_int(d.get("n_selected")),
+                "mse_model_q": as_float(d.get("mse_model_q")),
+                "mse_persist_q": as_float(d.get("mse_persist_q")),
+                "skill_vs_persistence": as_float(d.get("skill_vs_persistence")),
+            })
+    return {
+        "available": bool(samples),
+        "schema": doc.get("schema"),
+        "model_version": doc.get("model_version"),
+        "created_at": iso_z(doc.get("created_at")) if doc.get("created_at") else None,
+        "lead_min": as_int(doc.get("lead_min")),
+        "patch_px": as_int(doc.get("patch_px")) or 16,
+        "grid_encoding": doc.get("grid_encoding"),
+        "note": doc.get("note"),
+        "n_samples": len(samples),
+        "samples": samples,
+        "val_days": [d for d in days if d["source"] == "seed_val"],
+        "live_days": [d for d in days if d["source"] == "live"],
+    }
+
+
+def _clean_latest_prediction(doc):
+    if not isinstance(doc, dict) or not doc:
+        return {"available": False, "blocks": []}
+    blocks = []
+    for b in doc.get("blocks") or []:
+        if not isinstance(b, dict):
+            continue
+        blocks.append({
+            "block": b.get("block") if isinstance(b.get("block"), list) else None,
+            "block_center_px": b.get("block_center_px") if isinstance(b.get("block_center_px"), list) else None,
+            "pred_mean_q": as_float(b.get("pred_mean_q")),
+            "pred_max_q": as_float(b.get("pred_max_q")),
+            "pred_mean_mmh_approx": as_float(b.get("pred_mean_mmh_approx")),
+            "pred_max_mmh_approx": as_float(b.get("pred_max_mmh_approx")),
+            "persistence_mean_mmh_approx": as_float(b.get("persistence_mean_mmh_approx")),
+            "persistence_max_mmh_approx": as_float(b.get("persistence_max_mmh_approx")),
+            "mae_vs_persistence_q": as_float(b.get("mae_vs_persistence_q")),
+        })
+    return {
+        "available": bool(doc),
+        "status": doc.get("status"),
+        "model_version": doc.get("model_version"),
+        "created_at": iso_z(doc.get("created_at")) if doc.get("created_at") else None,
+        "latest_input_iso": iso_z(doc.get("latest_input_iso")) if doc.get("latest_input_iso") else None,
+        "valid_time_iso": iso_z(doc.get("valid_time_iso")) if doc.get("valid_time_iso") else None,
+        "rv_context": doc.get("rv_context") if isinstance(doc.get("rv_context"), dict) else None,
+        "blocks": blocks,
+        "grid_note": doc.get("grid_note"),
+    }
 
 
 def extract_nowcast(root, summary_doc):
@@ -412,10 +516,37 @@ def extract_nowcast(root, summary_doc):
         for r in chrono
         if r.get("skill") is not None
     ]
+    samples = _clean_nowcast_samples(read_json(root / "predictions" / "nowcast_ml" / "samples.json"))
+    val_chart = [
+        {
+            "date": d["day"],
+            "skill_pct": d["skill_vs_persistence"] * 100.0,
+            "mse_model": d.get("mse_model_q"),
+            "mse_persist": d.get("mse_persist_q"),
+            "n": d.get("n"),
+        }
+        for d in sorted(samples.get("val_days") or [], key=lambda x: x["day"])
+        if d.get("skill_vs_persistence") is not None
+    ]
+    live_chart = [
+        {
+            "date": d["day"],
+            "skill_pct": d["skill_vs_persistence"] * 100.0,
+            "mse_model": d.get("mse_model_q"),
+            "mse_persist": d.get("mse_persist_q"),
+            "n": d.get("n"),
+        }
+        for d in sorted(samples.get("live_days") or [], key=lambda x: x["day"])
+        if d.get("skill_vs_persistence") is not None
+    ]
     latest_run = runs[-1] if runs else None
     return {
         "rows": rows,
         "chart": chart,
+        "samples": samples,
+        "val_chart": val_chart,
+        "live_chart": live_chart,
+        "latest_prediction": _clean_latest_prediction(read_json(root / "predictions" / "nowcast_ml" / "latest.json")),
         "summary": {
             "available": bool(runs),
             "fallback": bool(runs) and all(r.get("fallback") for r in runs),
@@ -424,6 +555,8 @@ def extract_nowcast(root, summary_doc):
             "days": len(rows),
             "live_batches_total": sum(v["batches"] for v in live_by_day.values()),
             "live_patches_total": sum(v["patches"] for v in live_by_day.values()),
+            "samples_available": samples["available"],
+            "samples_n": samples["n_samples"],
         },
     }
 
@@ -511,11 +644,86 @@ def _structure_run(doc, teacher_fallback=None):
         "folds_ge10": as_int(validation.get("folds_with_ge10_positives")),
         "gate_passed": gate_passed,
         "gate_status": gate.get("status"),
+        "gate_spec": gate.get("spec"),
+        "gate_note": gate.get("note"),
         "gate_reasons": [str(r) for r in reasons if r is not None],
         "gate_checks": {str(k): (v if isinstance(v, bool) else None) for k, v in checks.items()},
         "teacher_state": doc.get("teacher_state") or teacher_fallback,
         "label": doc.get("label"),
         "fallback": bool(doc.get("_fallback")),
+    }
+
+
+def _clean_structure_predictions(doc):
+    empty = {"available": False, "schema": None, "evaluation": None, "model_version": None,
+             "created_at": None, "n": 0, "positives": 0, "n_events": 0, "days": [], "note": None,
+             "cells": [], "events": []}
+    if not isinstance(doc, dict):
+        return empty
+    cells = []
+    for i, c in enumerate(doc.get("cells") or []):
+        if not isinstance(c, dict):
+            continue
+        lab = as_int(c.get("label"))
+        pl = as_float(c.get("prob_logistic"))
+        pm = as_float(c.get("prob_mlp"))
+        mz = as_float(c.get("max_dbz"))
+        if lab not in (0, 1) or pl is None or pm is None or mz is None:
+            continue
+        cells.append({
+            "id": str(c.get("id") or ("cell-%03d" % i)),
+            "idx": as_int(c.get("idx")) if as_int(c.get("idx")) is not None else i,
+            "event": str(c.get("event") or ""),
+            "site": c.get("site"),
+            "event_time": str(c.get("event_time") or "") or None,
+            "day": str(c.get("day") or (str(c.get("event_time") or "")[:10])) or None,
+            "lat": as_float(c.get("lat")),
+            "lon": as_float(c.get("lon")),
+            "label": lab,
+            "prob_logistic": pl,
+            "prob_mlp": pm,
+            "max_dbz": mz,
+            "p95_dbz": as_float(c.get("p95_dbz")),
+            "mean_dbz": as_float(c.get("mean_dbz")),
+            "area_km2": as_float(c.get("area_km2")),
+            "area45_km2": as_float(c.get("area45_km2")),
+            "frac45": as_float(c.get("frac45")),
+            "grad95_dbz_km": as_float(c.get("grad95_dbz_km")),
+            "texture_dbz": as_float(c.get("texture_dbz")),
+            "compactness": as_float(c.get("compactness")),
+            "eccentricity": as_float(c.get("eccentricity")),
+            "range_km": as_float(c.get("range_km")),
+            "dmin_km": as_float(c.get("dmin_km")),
+            "centdist_km": as_float(c.get("centdist_km")),
+        })
+    events = []
+    for e in doc.get("events") or []:
+        if not isinstance(e, dict):
+            continue
+        events.append({
+            "event": str(e.get("event") or ""),
+            "site": e.get("site"),
+            "day": e.get("day"),
+            "event_time": e.get("event_time"),
+            "n": as_int(e.get("n")),
+            "positives": as_int(e.get("positives")),
+            "max_dbz_max": as_float(e.get("max_dbz_max")),
+            "logistic_max_prob": as_float(e.get("logistic_max_prob")),
+            "mlp_max_prob": as_float(e.get("mlp_max_prob")),
+        })
+    return {
+        "available": bool(cells),
+        "schema": doc.get("schema"),
+        "evaluation": doc.get("evaluation"),
+        "model_version": doc.get("model_version"),
+        "created_at": iso_z(doc.get("created_at")) if doc.get("created_at") else None,
+        "n": as_int(doc.get("n")) if as_int(doc.get("n")) is not None else len(cells),
+        "positives": as_int(doc.get("positives")),
+        "n_events": as_int(doc.get("n_events")),
+        "days": doc.get("days") if isinstance(doc.get("days"), list) else [],
+        "note": doc.get("note"),
+        "cells": cells,
+        "events": events,
     }
 
 
@@ -557,12 +765,15 @@ def extract_structure(root, summary_doc):
             chart.append({
                 "date": r["date"],
                 "logistic": r.get("auc_logistic"),
+                "mlp": r.get("auc_mlp"),
                 "baseline": r.get("auc_baseline"),
             })
+    predictions = _clean_structure_predictions(read_json(root / "predictions" / "structure_ml" / "latest.json"))
     latest_run = runs[-1] if runs else None
     return {
         "rows": rows,
         "chart": chart,
+        "predictions": predictions,
         "summary": {
             "available": bool(runs),
             "fallback": bool(runs) and all(r.get("fallback") for r in runs),
@@ -570,16 +781,19 @@ def extract_structure(root, summary_doc):
             "runs_total": len(runs),
             "days": len(rows),
             "teacher_state": teacher_state or (latest_run or {}).get("teacher_state"),
+            "predictions_available": predictions["available"],
+            "predictions_n": len(predictions["cells"]),
         },
     }
 
 
 # ---------------------------------------------------------------------------
-# extraction: recorders (RainViewer + DWD)
+# extraction: recorders (RainViewer + DWD + seed)
 # ---------------------------------------------------------------------------
 
 def extract_recorder(root):
     rv = {}
+    frames = []
     rv_dir = root / "data" / "rainviewer"
     if rv_dir.is_dir():
         for p in sorted(rv_dir.glob("*.jsonl")):
@@ -588,7 +802,6 @@ def extract_recorder(root):
             except OSError:
                 file_bytes = 0
             rows = read_jsonl(p)
-            frames = len(rows)
             times = []
             echo = []
             tiles = 0
@@ -609,6 +822,14 @@ def extract_recorder(root):
                 tb = as_int(r.get("tiles_bytes"))
                 if tb:
                     tiles += tb
+                frames.append({
+                    "frame_iso": iso_z(t) if t else (r.get("frame_iso") or None),
+                    "frame_time": as_int(r.get("frame_time")),
+                    "echo_frac": e,
+                    "tiles_bytes": tb,
+                    "n_tiles": as_int(r.get("n_tiles")),
+                    "kind": r.get("kind"),
+                })
             if re.match(r"^\d{4}-\d{2}-\d{2}$", p.stem):
                 date = p.stem
             elif times:
@@ -619,7 +840,7 @@ def extract_recorder(root):
                 "frames": 0, "files": [], "bytes": 0, "tiles_bytes": 0,
                 "echo_sum": 0.0, "echo_n": 0, "first": None, "last": None,
             })
-            slot["frames"] += frames
+            slot["frames"] += len(rows)
             slot["files"].append(p.name)
             slot["bytes"] += file_bytes
             slot["tiles_bytes"] += tiles
@@ -632,6 +853,8 @@ def extract_recorder(root):
                 slot["echo_n"] += len(echo)
     for slot in rv.values():
         slot["echo_pct"] = (slot["echo_sum"] / slot["echo_n"] * 100.0) if slot["echo_n"] else None
+    frames.sort(key=lambda f: (f.get("frame_iso") or "", f.get("frame_time") or 0))
+    frames = frames[-300:]
 
     dwd = {}
     event_files = []
@@ -665,16 +888,25 @@ def extract_recorder(root):
     seed_pos = 0
     seed_events = set()
     seed_days = set()
+    seed_by_day = {}
     for r in seed_rows:
         if not isinstance(r, dict):
             continue
-        if _is_positive_label(r.get("label")):
+        pos = _is_positive_label(r.get("label"))
+        if pos:
             seed_pos += 1
         if r.get("event") is not None:
             seed_events.add(str(r.get("event")))
         et = parse_iso(r.get("event_time"))
         if et is not None:
-            seed_days.add(et.strftime("%Y-%m-%d"))
+            day = et.strftime("%Y-%m-%d")
+            seed_days.add(day)
+            slot = seed_by_day.setdefault(day, {"cells": 0, "positives": 0, "events": set()})
+            slot["cells"] += 1
+            if pos:
+                slot["positives"] += 1
+            if r.get("event") is not None:
+                slot["events"].add(str(r.get("event")))
     seed_info = {
         "n_cells": len(seed_rows),
         "n_positives": seed_pos,
@@ -692,11 +924,12 @@ def extract_recorder(root):
         "processed_events": len(processed) if isinstance(processed, list) else 0,
     }
 
-    days = sorted(set(rv.keys()) | set(dwd.keys()), reverse=True)
+    days = sorted(set(rv.keys()) | set(dwd.keys()) | set(seed_by_day.keys()), reverse=True)
     rows = []
     for date in days:
         r = rv.get(date, {})
         d = dwd.get(date, {})
+        s = seed_by_day.get(date, {})
         rows.append({
             "date": date,
             "rv_frames": r.get("frames"),
@@ -709,6 +942,9 @@ def extract_recorder(root):
             "dwd_positives": d.get("positives", 0) if d else 0,
             "dwd_events": len(d.get("events", set())) if d else 0,
             "dwd_files": sorted(d.get("files", set())) if d else [],
+            "seed_cells": s.get("cells", 0) if s else 0,
+            "seed_positives": s.get("positives", 0) if s else 0,
+            "seed_events": len(s.get("events", set())) if s else 0,
         })
 
     rv_items = list(rv.values())
@@ -730,8 +966,9 @@ def extract_recorder(root):
         "dwd_event_files": event_files,
         "seed": seed_info,
         "state": state_info,
+        "frames_n": len(frames),
     }
-    return {"rows": rows, "summary": summary}
+    return {"rows": rows, "summary": summary, "frames": frames}
 
 
 # ---------------------------------------------------------------------------
@@ -758,12 +995,12 @@ def collect_all(root):
         t = parse_iso(latest.get("created_at"))
         if t is not None:
             cands.append(t)
-    t = parse_iso(recorder["summary"].get("rv_last"))
-    if t is not None:
-        cands.append(t)
-    t = parse_iso(recorder["summary"]["state"].get("updated_at"))
-    if t is not None:
-        cands.append(t)
+    for t in (parse_iso(recorder["summary"].get("rv_last")),
+              parse_iso(recorder["summary"]["state"].get("updated_at")),
+              parse_iso(nowcast.get("samples", {}).get("created_at")),
+              parse_iso(structure.get("predictions", {}).get("created_at"))):
+        if t is not None:
+            cands.append(t)
     data_updated = max(cands) if cands else None
 
     return {
@@ -785,756 +1022,220 @@ def collect_all(root):
             "note": summary_doc.get("note"),
             "summary_generated_at": summary_doc.get("generated_at"),
         },
-        "nowcast_ml": {"rows": nowcast["rows"], "chart": nowcast["chart"]},
-        "structure_ml": {"rows": structure["rows"], "chart": structure["chart"]},
+        "gate": {
+            "generated_at": gate_doc.get("generated_at"),
+            "any_gate_passed": gate_doc.get("any_gate_passed"),
+            "activated": gate_doc.get("activated"),
+            "nowcast_ml": gate_doc.get("nowcast_ml") if isinstance(gate_doc.get("nowcast_ml"), dict) else {},
+            "structure_ml": gate_doc.get("structure_ml") if isinstance(gate_doc.get("structure_ml"), dict) else {},
+            "note": gate_doc.get("note"),
+        },
+        "nowcast_ml": {
+            "rows": nowcast["rows"],
+            "chart": nowcast["chart"],
+            "val_chart": nowcast["val_chart"],
+            "live_chart": nowcast["live_chart"],
+            "samples": nowcast["samples"],
+            "latest_prediction": nowcast["latest_prediction"],
+        },
+        "structure_ml": {
+            "rows": structure["rows"],
+            "chart": structure["chart"],
+            "predictions": structure["predictions"],
+        },
         "recorder": recorder,
         "limits": LIMITS,
     }
 
 
 # ---------------------------------------------------------------------------
-# HTML rendering helpers
-# ---------------------------------------------------------------------------
-
-def badge(text, kind="neutral"):
-    return '<span class="badge %s">%s</span>' % (kind, esc(text))
-
-
-def gate_badge_html(passed, reasons=None, checks=None):
-    if passed is True:
-        extra = ""
-        if isinstance(checks, dict) and checks:
-            ok = sum(1 for v in checks.values() if v is True)
-            extra = ' <span class="small muted">%d/%d check</span>' % (ok, len(checks))
-        return '<span class="badge ok">Gate superato</span>' + extra
-    if passed is False:
-        rr = reasons or [k for k, v in (checks or {}).items() if v is False]
-        labels = ", ".join(GATE_LABELS.get(str(r), str(r)) for r in rr[:4])
-        out = '<span class="badge bad">Gate non superato</span>'
-        if labels:
-            out += '<span class="stack small muted">%s</span>' % esc(labels)
-        return out
-    return '<span class="badge neutral">Gate n.d.</span>'
-
-
-def status_badge_html(status, active):
-    st = str(status or "n.d.")
-    if active is True:
-        cls = "warn"
-    elif "shadow" in st:
-        cls = "shadow"
-    else:
-        cls = "neutral"
-    out = badge(st, cls)
-    out += " " + badge("active: true" if active is True else "active: false", "warn" if active is True else "neutral")
-    return out
-
-
-def nd_span():
-    return '<span class="muted">n.d.</span>'
-
-
-def skill_cell(skill):
-    if skill is None:
-        return nd_span()
-    cls = "good" if skill >= 0 else "bad"
-    return '<strong class="%s">%s</strong>' % (cls, esc(fmt_pct(skill)))
-
-
-def _checks_summary(checks):
-    if isinstance(checks, dict) and checks:
-        ok = sum(1 for v in checks.values() if v is True)
-        return "%d/%d check" % (ok, len(checks))
-    return ""
-
-
-def _gate_text(passed, reasons=None, checks=None):
-    if passed is True:
-        extra = _checks_summary(checks)
-        return "superato" + (" (%s)" % extra if extra else "")
-    if passed is False:
-        return "non superato"
-    return "n.d."
-
-
-# ---------------------------------------------------------------------------
-# inline SVG charts
-# ---------------------------------------------------------------------------
-
-def _ticks(lo, hi, target=4):
-    if not (math.isfinite(lo) and math.isfinite(hi)):
-        return 0.0, 1.0, [0.0, 1.0]
-    if hi <= lo:
-        hi = lo + 1.0
-    span = hi - lo
-    raw = span / max(1, target)
-    mag = 10 ** math.floor(math.log10(raw)) if raw > 0 else 1.0
-    step = 10 * mag
-    for m in (1, 2, 2.5, 5, 10):
-        if span / (m * mag) <= target + 0.5:
-            step = m * mag
-            break
-    lo_t = math.floor(lo / step) * step
-    hi_t = math.ceil(hi / step) * step
-    ticks = []
-    count = int(round((hi_t - lo_t) / step))
-    for i in range(count + 1):
-        ticks.append(round(lo_t + i * step, 10))
-    return lo_t, hi_t, ticks
-
-
-def _svg_desc_points(points):
-    return "; ".join("%s %s%%" % (d, fmt_num(v, 2, True)) for d, v in points)
-
-
-def svg_skill_chart(points, chart_id="chart-skill"):
-    """Inline SVG: daily skill (% vs persistence) for Engine A."""
-    W, H = 660, 250
-    L, R, T, B = 60, 28, 30, 48
-    pw, ph = W - L - R, H - T - B
-    vals = [float(v) for _, v in points]
-    a = min(min(vals), 0.0)
-    b = max(max(vals), 0.0)
-    pad = max(0.6, (b - a) * 0.14)
-    lo, hi, ticks = _ticks(a - pad, b + pad, 4)
-    if lo > 0:
-        lo = 0.0
-    if hi < 0:
-        hi = 0.0
-
-    def y(v):
-        return T + ph * (hi - v) / (hi - lo)
-
-    n = len(points)
-
-    def x(i):
-        return L + pw * (0.5 if n == 1 else i / (n - 1))
-
-    parts = [
-        '<svg viewBox="0 0 %d %d" role="img" aria-labelledby="%s-title %s-desc" xmlns="http://www.w3.org/2000/svg">' % (W, H, chart_id, chart_id),
-        '<title id="%s-title">Motore A: skill vs persistenza per giorno</title>' % chart_id,
-        '<desc id="%s-desc">%s</desc>' % (chart_id, esc("Skill percentuale del modello rispetto alla persistenza, per giorno UTC: " + _svg_desc_points(points))),
-    ]
-    for tv in ticks:
-        yy = y(tv)
-        parts.append('<line x1="%d" y1="%.1f" x2="%d" y2="%.1f" stroke="#24314d" stroke-width="1"/>' % (L, yy, W - R, yy))
-        parts.append('<text x="%d" y="%.1f" text-anchor="end" font-size="11" fill="#9fb0cc">%s</text>' % (L - 8, yy + 4, esc(fmt_num(tv, 1, False) + "%")))
-    y0 = y(0.0)
-    parts.append('<line x1="%d" y1="%.1f" x2="%d" y2="%.1f" stroke="#64748b" stroke-width="1.3" stroke-dasharray="4 4"/>' % (L, y0, W - R, y0))
-    if n == 1:
-        d, v = points[0]
-        v = float(v)
-        cx = x(0)
-        bw = 46.0
-        yy = y(v)
-        color = "#34d399" if v >= 0 else "#fb7185"
-        top_y = min(y0, yy)
-        h = max(2.0, abs(yy - y0))
-        parts.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="4" fill="%s"/>' % (cx - bw / 2, top_y, bw, h, color))
-        ly = yy - 9 if v >= 0 else yy + 17
-        parts.append('<text x="%.1f" y="%.1f" text-anchor="middle" font-size="12" font-weight="700" fill="%s">%s</text>' % (cx, ly, color, esc(fmt_num(v, 2, True) + "%")))
-        parts.append('<text x="%.1f" y="%d" text-anchor="middle" font-size="11" fill="#9fb0cc">%s</text>' % (cx, H - 18, esc(_short_date(d))))
-    else:
-        pts = " ".join("%.1f,%.1f" % (x(i), y(float(v))) for i, (_, v) in enumerate(points))
-        parts.append('<polyline points="%s" fill="none" stroke="#5eead4" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>' % pts)
-        for i, (d, v) in enumerate(points):
-            v = float(v)
-            color = "#34d399" if v >= 0 else "#fb7185"
-            cx, cy = x(i), y(v)
-            parts.append('<circle cx="%.1f" cy="%.1f" r="4" fill="%s" stroke="#0b1020" stroke-width="1.5"/>' % (cx, cy, color))
-            if n <= 8:
-                ly = cy - 10 if v >= 0 else cy + 17
-                parts.append('<text x="%.1f" y="%.1f" text-anchor="middle" font-size="11" font-weight="600" fill="%s">%s</text>' % (cx, ly, color, esc(fmt_num(v, 1, True) + "%")))
-        step = max(1, int(math.ceil(n / 8.0)))
-        for i, (d, _) in enumerate(points):
-            if i % step == 0 or i == n - 1:
-                parts.append('<text x="%.1f" y="%d" text-anchor="middle" font-size="11" fill="#9fb0cc">%s</text>' % (x(i), H - 18, esc(_short_date(d))))
-    parts.append("</svg>")
-    return "".join(parts)
-
-
-def svg_auc_chart(points, chart_id="chart-auc"):
-    """Inline SVG: daily LOEO ROC-AUC (logistic vs baseline max_dbz) for Engine B."""
-    W, H = 660, 250
-    L, R_, T, B = 56, 68, 32, 48
-    pw, ph = W - L - R_, H - T - B
-    ticks = [0.0, 0.25, 0.5, 0.75, 1.0]
-
-    def y(v):
-        return T + ph * (1.0 - v)
-
-    n = len(points)
-
-    def x(i):
-        return L + pw * (0.5 if n == 1 else i / (n - 1))
-
-    desc_bits = []
-    for p in points:
-        desc_bits.append("%s logistic %s, baseline max_dbz %s" % (p["date"], fmt_num(p.get("logistic"), 4), fmt_num(p.get("baseline"), 4)))
-    parts = [
-        '<svg viewBox="0 0 %d %d" role="img" aria-labelledby="%s-title %s-desc" xmlns="http://www.w3.org/2000/svg">' % (W, H, chart_id, chart_id),
-        '<title id="%s-title">Motore B: ROC-AUC LOEO per giorno (logistic vs baseline max_dbz)</title>' % chart_id,
-        '<desc id="%s-desc">%s</desc>' % (chart_id, esc("ROC-AUC leave-one-event-out per giorno UTC: " + "; ".join(desc_bits))),
-    ]
-    for tv in ticks:
-        yy = y(tv)
-        parts.append('<line x1="%d" y1="%.1f" x2="%d" y2="%.1f" stroke="#24314d" stroke-width="1"/>' % (L, yy, W - R_, yy))
-        parts.append('<text x="%d" y="%.1f" text-anchor="end" font-size="11" fill="#9fb0cc">%s</text>' % (L - 8, yy + 4, esc(fmt_num(tv, 2, False))))
-    if n == 1:
-        p = points[0]
-        cx = x(0)
-        for k, (key, color) in enumerate((("logistic", "#5eead4"), ("baseline", "#fbbf24"))):
-            v = as_float(p.get(key))
-            bx = cx - 44 + k * 46
-            if v is None:
-                parts.append('<text x="%.1f" y="%.1f" text-anchor="middle" font-size="11" fill="#7f90ad">n.d.</text>' % (bx + 20, H - 18))
-                continue
-            yy = y(v)
-            h = max(2.0, y(0.0) - yy)
-            parts.append('<rect x="%.1f" y="%.1f" width="40" height="%.1f" rx="4" fill="%s"/>' % (bx, yy, h, color))
-            parts.append('<text x="%.1f" y="%.1f" text-anchor="middle" font-size="12" font-weight="700" fill="%s">%s</text>' % (bx + 20, yy - 8, color, esc(fmt_num(v, 4))))
-        parts.append('<text x="%.1f" y="%d" text-anchor="middle" font-size="11" fill="#9fb0cc">%s</text>' % (cx, H - 18, esc(_short_date(p["date"]))))
-    else:
-        for key, color, dashed in (("baseline", "#fbbf24", True), ("logistic", "#5eead4", False)):
-            segs = []
-            cur = []
-            for i, p in enumerate(points):
-                v = as_float(p.get(key))
-                if v is None:
-                    if len(cur) >= 2:
-                        segs.append(cur)
-                    cur = []
-                else:
-                    cur.append((x(i), y(v)))
-            if len(cur) >= 2:
-                segs.append(cur)
-            for seg in segs:
-                pts = " ".join("%.1f,%.1f" % (px, py) for px, py in seg)
-                dash = ' stroke-dasharray="6 5"' if dashed else ""
-                parts.append('<polyline points="%s" fill="none" stroke="%s" stroke-width="2.2"%s stroke-linejoin="round" stroke-linecap="round"/>' % (pts, color, dash))
-        last_for_label = {}
-        for i, p in enumerate(points):
-            for key, color in (("logistic", "#5eead4"), ("baseline", "#fbbf24")):
-                v = as_float(p.get(key))
-                if v is None:
-                    continue
-                cx, cy = x(i), y(v)
-                r = 4.6 if key == "logistic" else 4.0
-                parts.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="%s" stroke="#0b1020" stroke-width="1.5"/>' % (cx, cy, r, color))
-                last_for_label[key] = (i, cx, cy, v)
-        for key, color in (("logistic", "#5eead4"), ("baseline", "#fbbf24")):
-            item = last_for_label.get(key)
-            if not item:
-                continue
-            i, cx, cy, v = item
-            if i == n - 1:
-                tx, anchor = cx + 9, "start"
-                ty = cy + 15 if key == "logistic" else cy - 7
-            else:
-                tx, anchor = cx, "middle"
-                ty = cy + 16 if key == "logistic" else cy - 9
-            parts.append('<text x="%.1f" y="%.1f" text-anchor="%s" font-size="11" font-weight="600" fill="%s">%s</text>' % (tx, ty, anchor, color, esc(fmt_num(v, 4))))
-        step = max(1, int(math.ceil(n / 8.0)))
-        for i, p in enumerate(points):
-            if i % step == 0 or i == n - 1:
-                parts.append('<text x="%.1f" y="%d" text-anchor="middle" font-size="11" fill="#9fb0cc">%s</text>' % (x(i), H - 18, esc(_short_date(p["date"]))))
-    parts.append("</svg>")
-    return "".join(parts)
-
-
-# ---------------------------------------------------------------------------
 # HTML page
 # ---------------------------------------------------------------------------
 
-CSS = """
-:root{
-  color-scheme:dark;
-  --bg:#0b1020;--panel:#121a2e;--panel-2:#0f1729;--line:#24314d;--line-2:#1a243b;
-  --text:#e7eefc;--muted:#9fb0cc;--faint:#7f90ad;
-  --accent:#5eead4;--accent-2:#8ab4ff;--good:#34d399;--bad:#fb7185;--warn:#fbbf24;
-  --chip:#1a2642;--radius:12px
-}
-*,*::before,*::after{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{margin:0;background-color:#0b1020;background-image:linear-gradient(180deg,#0b1020 0%,#0b1020 45%,#0e1426 100%);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
-a{color:var(--accent-2);text-underline-offset:2px}
-a:hover{color:#c7dcff}
-code{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:.84em;overflow-wrap:anywhere;word-break:break-word}
-.skip{position:absolute;left:-999px;top:0;background:var(--accent);color:#04211c;padding:8px 12px;border-radius:0 0 8px 0;font-weight:700;z-index:10}
-.skip:focus{left:0}
-.wrap{max-width:1080px;margin:0 auto;padding:22px 16px 36px}
-.eyebrow{margin:0 0 4px;color:var(--accent);font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
-h1{margin:0 0 8px;font-size:clamp(1.35rem,2.6vw,1.95rem);line-height:1.2;letter-spacing:-.01em}
-h2{margin:0 0 4px;font-size:1.18rem;line-height:1.3}
-h3{margin:0 0 6px;font-size:1.02rem;line-height:1.3}
-.lead{margin:0 0 8px;color:#c8d4ea;max-width:78ch}
-.meta{margin:0 0 10px;color:var(--muted);font-size:.86rem;overflow-wrap:anywhere}
-.meta strong{color:var(--text)}
-.note{margin:12px 0 0;padding:10px 12px;border:1px solid #6b5314;background:#221b0c;color:#fde68a;border-radius:10px;font-size:.9rem}
-.note strong{color:#fef3c7}
-section{margin-top:28px}
-.sub{margin:0 0 10px;color:var(--muted);font-size:.88rem;max-width:88ch}
-.cards{display:grid;grid-template-columns:1fr;gap:12px}
-.card{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
-.card .kv{margin-top:8px}
-.badges{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
-.badge{display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:var(--chip);color:var(--text);font-size:.76rem;font-weight:650;line-height:1.45;white-space:nowrap}
-.badge.ok{color:#a7f3d0;border-color:#1f6f57;background:#0d2b24}
-.badge.bad{color:#fecdd3;border-color:#8a3141;background:#2c121a}
-.badge.warn{color:#fde68a;border-color:#6b5314;background:#241c0c}
-.badge.shadow{color:#c7d2fe;border-color:#3b4a86;background:#182246}
-.badge.neutral{color:var(--muted)}
-.kv{display:grid;grid-template-columns:minmax(74px,auto) minmax(0,1fr);gap:2px 10px;margin:0;font-size:.86rem}
-.kv dt{color:var(--muted)}
-.kv dd{margin:0;overflow-wrap:anywhere}
-.kv .big{font-size:1.02rem;font-weight:700}
-.table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
-table{width:100%;border-collapse:collapse;min-width:860px;font-size:.86rem}
-caption{caption-side:top;text-align:left;padding:10px 12px;color:var(--muted);font-size:.82rem}
-th,td{padding:8px 10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line-2);white-space:nowrap}
-thead th{background:var(--panel-2);color:var(--muted);font-size:.72rem;letter-spacing:.04em;text-transform:uppercase;font-weight:700;white-space:normal;min-width:64px}
-tbody th{font-weight:700}
-tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
-.wrapcell{white-space:normal;min-width:150px}
-.small{font-size:.78rem}
-.muted{color:var(--muted)}
-.good{color:var(--good)}
-.bad{color:var(--bad)}
-.warn{color:var(--warn)}
-.stack{display:block}
-.chart-card{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
-.chart-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:6px}
-.chart-wrap svg{display:block;width:100%;min-width:480px;height:auto}
-.charts{display:grid;grid-template-columns:1fr;gap:12px}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;list-style:none;margin:8px 0 0;padding:0;font-size:.8rem;color:var(--muted)}
-.legend li{display:flex;align-items:center;gap:6px}
-.swatch{display:inline-block;width:11px;height:11px;border-radius:3px;flex:none}
-.empty{margin:8px 0 0;padding:12px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:.86rem}
-ul.limits{margin:0;padding-left:20px;color:#c8d4ea;font-size:.9rem;overflow-wrap:anywhere}
-ul.limits li{margin-bottom:7px;max-width:92ch}
-.foot{margin-top:30px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:.82rem;overflow-wrap:anywhere}
-.foot p{margin:0 0 6px}
-.links{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 8px;padding:0;list-style:none}
-@media (min-width:760px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (min-width:900px){.charts{grid-template-columns:1fr 1fr}}
-@media (max-width:600px){.wrap{padding:16px 10px 28px}.card,.chart-card{padding:12px}table{font-size:.82rem}}
-""".strip()
+def _read_asset(name, fallback=""):
+    try:
+        return (SITE_DIR / name).read_text(encoding="utf-8")
+    except (OSError, UnicodeError):
+        return fallback
 
 
-def _card_open(title):
-    return '<article class="card">' + "<h3>%s</h3>" % title
+def _badge(text, kind="neutral"):
+    return '<span class="badge %s">%s</span>' % (kind, esc(text))
 
 
-def _kv(rows):
-    out = ['<dl class="kv">']
-    for k, v in rows:
-        out.append("<dt>%s</dt><dd>%s</dd>" % (esc(k), v))
-    out.append("</dl>")
-    return "".join(out)
-
-
-def _render_summary_cards(data):
-    a_sum = data["summary"]["nowcast_ml"]
-    b_sum = data["summary"]["structure_ml"]
-    rec = data["summary"]["recorder"]
-    a = a_sum.get("latest") or {}
-    b = b_sum.get("latest") or {}
-    seed = rec.get("seed") or {}
-    state = rec.get("state") or {}
-
-    cards = []
-
-    # --- Engine A card
-    if a_sum.get("available") and a:
-        status_html = status_badge_html(a.get("status"), a.get("active"))
-        gate_kind = "ok" if a.get("gate_passed") is True else ("bad" if a.get("gate_passed") is False else "neutral")
-        gate_label = "Gate superato" if a.get("gate_passed") is True else ("Gate non superato" if a.get("gate_passed") is False else "Gate n.d.")
-        gate_badges = badge(gate_label, gate_kind)
-        val_txt = "%s patch · %s giorni" % (fmt_int(a.get("val_n")), fmt_int(a.get("val_days")))
-        mse_html = '<span class="big">%s</span> <span class="muted">vs persistenza</span> %s <span class="muted">(q²)</span>' % (
-            esc(fmt_num(a.get("mse_model"), 2)), esc(fmt_num(a.get("mse_persist"), 2)))
-        if a.get("delta_ci90_low") is not None or a.get("delta_ci90_high") is not None:
-            mse_html += '<span class="stack small muted">ΔMSE IC90 [%s; %s]</span>' % (
-                esc(fmt_num(a.get("delta_ci90_low"), 2)), esc(fmt_num(a.get("delta_ci90_high"), 2)))
-        live_txt = "n.d."
-        if a.get("live_n") is not None:
-            live_txt = "%s campioni" % fmt_int(a.get("live_n"))
-            if a.get("live_days") is not None:
-                live_txt += " · %s g" % fmt_int(a.get("live_days"))
-            if a.get("live_skill") is not None:
-                live_txt += " · skill %s dopo update" % fmt_pct(a.get("live_skill"))
-        gate_txt = esc(_gate_text(a.get("gate_passed"), a.get("gate_reasons"), a.get("gate_checks")))
-        if a.get("gate_passed") is True:
-            gate_txt += " <span class=\"muted\">— candidato revisionabile, non attivo</span>"
-        elif a.get("gate_passed") is False and a.get("gate_reasons"):
-            gate_txt += '<span class="stack small muted">%s</span>' % esc(", ".join(GATE_LABELS.get(r, r) for r in a["gate_reasons"]))
-        cards.append(_card_open("Motore A · nowcast_ml") +
-                     '<div class="badges">%s %s</div>' % (status_html, gate_badges) +
-                     _kv([
-                         ("Modello", "<code>%s</code>" % esc(a.get("model_version"))),
-                         ("Validazione seed", esc(val_txt)),
-                         ("MSE", mse_html),
-                         ("Skill", '%s <span class="muted">vs persistenza</span>' % skill_cell(a.get("skill"))),
-                         ("Live (ultima run)", esc(live_txt)),
-                         ("Gate", gate_txt),
-                     ]) + "</article>")
-    else:
-        cards.append(_card_open("Motore A · nowcast_ml") + '<div class="badges">%s</div>' % badge("nessun dato", "neutral") +
-                     '<p class="empty">Nessuna metrica di nowcast_ml trovata in metrics/ o models/.</p></article>')
-
-    # --- Engine B card
-    if b_sum.get("available") and b:
-        status_html = status_badge_html(b.get("state"), b.get("active"))
-        gate_kind = "ok" if b.get("gate_passed") is True else ("bad" if b.get("gate_passed") is False else "neutral")
-        gate_label = "Gate superato" if b.get("gate_passed") is True else ("Gate non superato" if b.get("gate_passed") is False else "Gate n.d.")
-        gate_badges = badge(gate_label, gate_kind)
-        data_txt = "%s celle · %s positivi · %s eventi" % (
-            fmt_int(b.get("n_cells")), fmt_int(b.get("n_positives")), fmt_int(b.get("n_events")))
-        auc_html = '<span class="big">%s</span> <span class="muted">logistic vs</span> %s <span class="muted">baseline max_dbz</span>' % (
-            esc(fmt_num(b.get("auc_logistic"), 4)), esc(fmt_num(b.get("auc_baseline"), 4)))
-        auc_html += '<span class="stack small muted">PR-AUC %s vs %s · MLP ROC-AUC %s</span>' % (
-            esc(fmt_num(b.get("pr_auc_logistic"), 4)), esc(fmt_num(b.get("pr_auc_baseline"), 4)), esc(fmt_num(b.get("auc_mlp"), 4)))
-        gate_txt = esc(_gate_text(b.get("gate_passed"), b.get("gate_reasons"), b.get("gate_checks")))
-        if b.get("gate_passed") is False and b.get("gate_reasons"):
-            gate_txt += '<span class="stack small muted">mancano: %s</span>' % esc(", ".join(GATE_LABELS.get(r, r) for r in b["gate_reasons"]))
-        cards.append(_card_open("Motore B · structure_ml") +
-                     '<div class="badges">%s %s</div>' % (status_html, gate_badges) +
-                     _kv([
-                         ("Modello", "<code>%s</code>" % esc(b.get("model_version"))),
-                         ("Dati (seed+recorder)", esc(data_txt)),
-                         ("LOEO ROC-AUC", auc_html),
-                         ("Gate", gate_txt),
-                         ("Teacher", "<code>%s</code>" % esc(b.get("teacher_state") or "n.d.")),
-                     ]) + "</article>")
-    else:
-        cards.append(_card_open("Motore B · structure_ml") + '<div class="badges">%s</div>' % badge("nessun dato", "neutral") +
-                     '<p class="empty">Nessuna metrica di structure_ml trovata in metrics/ o models/.</p></article>')
-
-    # --- RainViewer card
-    rv_txt = "%s frame · %s file · %s giorni" % (
-        fmt_int(rec.get("rv_frames_total")), fmt_int(rec.get("rv_files_total")), fmt_int(rec.get("rv_days")))
-    rv_range = "n.d."
-    if rec.get("rv_first") or rec.get("rv_last"):
-        rv_range = "%s → %s" % (fmt_dt(rec.get("rv_first")), fmt_dt(rec.get("rv_last")))
-    cards.append(_card_open("Recorder · RainViewer") +
-                 '<div class="badges">%s %s</div>' % (badge("contesto di ricerca", "neutral"), badge("non commerciale", "neutral")) +
-                 _kv([
-                     ("Archivio", esc(rv_txt)),
-                     ("Primo → ultimo frame", esc(rv_range)),
-                     ("Ultimo aggiornamento", esc(fmt_dt(rec.get("rv_last")))),
-                     ("Attribuzione", '<a href="%s" rel="noopener">Weather data by RainViewer</a>' % RAINVIEWER_URL),
-                 ]) + "</article>")
-
-    # --- DWD recorder card
-    seed_txt = "n.d."
-    if seed.get("n_cells"):
-        days = seed.get("days") or []
-        days_txt = ""
-        if days:
-            if len(days) >= 2:
-                days_txt = " (%s–%s)" % (_short_date(days[0]), _short_date(days[-1]))
-            else:
-                days_txt = " (%s)" % _short_date(days[0])
-        seed_txt = "%s celle · %s positivi · %s eventi%s" % (
-            fmt_int(seed.get("n_cells")), fmt_int(seed.get("n_positives")), fmt_int(seed.get("n_events")), days_txt)
-    last_meso = state.get("last_meso_file") or "n.d."
-    state_upd = fmt_dt(state.get("updated_at"))
-    cards.append(_card_open("Recorder · DWD") +
-                 '<div class="badges">%s %s</div>' % (badge("recorder DWD", "neutral"), badge("ORD 24 h: non implementato", "warn")) +
-                 _kv([
-                     ("Ultimo XML meso", "<code>%s</code> · %s" % (esc(last_meso), esc(state_upd))),
-                     ("Celle da recorder", "%s celle · %s positivi · %s file events" % (
-                         fmt_int(rec.get("dwd_recorded_cells")), fmt_int(rec.get("dwd_recorded_positives")),
-                         fmt_int(len(rec.get("dwd_event_files") or [])))),
-                     ("Seed statico", esc(seed_txt)),
-                     ("Teacher", "<code>%s</code>" % esc(b_sum.get("teacher_state") or "n.d.")),
-                 ]) + "</article>")
-
-    return '<div class="cards">' + "".join(cards) + "</div>"
-
-
-def _render_charts(data):
-    a_chart = data["nowcast_ml"]["chart"]
-    b_chart = data["structure_ml"]["chart"]
-    out = []
-
-    # Chart A
-    if a_chart:
-        pts = [(p["date"], p["skill_pct"]) for p in a_chart]
-        svg = svg_skill_chart(pts, "chart-skill")
-        note = "Skill % = 1 − MSE_modello / MSE_persistenza (validazione seed, giorni tenuti fuori dal training)."
-        if len(pts) == 1:
-            note += " Un solo giorno disponibile: valore mostrato come barra; l'andamento comparirà con i prossimi giorni."
-        out.append('<article class="chart-card"><h3 id="chart-skill-h">Motore A · skill vs persistenza (%% per giorno)</h3>'
-                   '<div class="chart-wrap" role="group" aria-labelledby="chart-skill-h">%s</div>'
-                   '<p class="small muted">%s</p></article>' % (svg, esc(note)))
-    else:
-        out.append('<article class="chart-card"><h3>Motore A · skill vs persistenza (%% per giorno)</h3>'
-                   '<p class="empty">Nessun dato di skill disponibile.</p></article>')
-
-    # Chart B
-    if b_chart:
-        svg = svg_auc_chart(b_chart, "chart-auc")
-        legend = ('<ul class="legend" aria-label="Legenda grafico Motore B">'
-                  '<li><span class="swatch" style="background:#5eead4"></span> logistic (candidato)</li>'
-                  '<li><span class="swatch" style="background:#fbbf24"></span> baseline max_dbz</li></ul>')
-        note = "ROC-AUC leave-one-event-out (LOEO), 108 celle / 6 positivi: demo di pipeline, non evidenza statistica."
-        if len(b_chart) == 1:
-            note += " Un solo giorno disponibile: valori mostrati come barre."
-        out.append('<article class="chart-card"><h3 id="chart-auc-h">Motore B · ROC-AUC LOEO (logistic vs max_dbz)</h3>'
-                   '<div class="chart-wrap" role="group" aria-labelledby="chart-auc-h">%s</div>%s'
-                   '<p class="small muted">%s</p></article>' % (svg, legend, esc(note)))
-    else:
-        out.append('<article class="chart-card"><h3>Motore B · ROC-AUC LOEO (logistic vs max_dbz)</h3>'
-                   '<p class="empty">Nessun dato di ROC-AUC disponibile.</p></article>')
-
-    return '<div class="charts">' + "".join(out) + "</div>"
-
-
-def _render_nowcast_table(data):
-    rows = data["nowcast_ml"]["rows"]
-    a_sum = data["summary"]["nowcast_ml"]
-    cap = ("Motore A — nowcast_ml: una riga per giorno UTC (ultima run del giorno; %s run in totale, %s giorni). "
-           "Fonte: metrics/nowcast_ml/history/. Righe più recenti in alto." % (
-               fmt_int(a_sum.get("runs_total")), fmt_int(a_sum.get("days"))))
-    head = ("<thead><tr>"
-            '<th scope="col">Data (UTC)</th>'
-            '<th scope="col">Ultima run</th>'
-            '<th scope="col">Patch val. (n · giorni)</th>'
-            '<th scope="col">Lotto live (lotti · patch)</th>'
-            '<th scope="col">MSE modello / persistenza (q²)</th>'
-            '<th scope="col">Skill vs persistenza</th>'
-            '<th scope="col">Gate</th>'
-            '<th scope="col">Stato</th>'
-            "</tr></thead>")
-    body = []
-    for r in rows:
-        runs_txt = "%s UTC" % esc(r.get("time_hm") or "n.d.")
-        if r.get("runs_that_day"):
-            runs_txt += ' <span class="small muted">· %s run</span>' % fmt_int(r.get("runs_that_day"))
-        runs_txt += '<span class="stack small muted"><code>%s</code></span>' % esc(r.get("model_version"))
-        val_txt = "n.d."
-        if r.get("val_n") is not None or r.get("val_days") is not None:
-            val_txt = "%s · %s gg" % (fmt_int(r.get("val_n")), fmt_int(r.get("val_days")))
-        if r.get("live_batches_day") is not None:
-            live_txt = "%s · %s" % (fmt_int(r.get("live_batches_day")), fmt_int(r.get("live_patches_day")))
-            if r.get("live_skill") is not None:
-                live_txt += '<span class="stack small muted">skill live %s</span>' % esc(fmt_pct(r.get("live_skill")))
-        else:
-            live_txt = nd_span()
-        mse_txt = "%s / %s" % (fmt_num(r.get("mse_model"), 2), fmt_num(r.get("mse_persist"), 2))
-        skill_txt = skill_cell(r.get("skill"))
-        if r.get("delta_ci90_low") is not None or r.get("delta_ci90_high") is not None:
-            skill_txt += '<span class="stack small muted">ΔMSE IC90 [%s; %s]</span>' % (
-                esc(fmt_num(r.get("delta_ci90_low"), 2)), esc(fmt_num(r.get("delta_ci90_high"), 2)))
-        gate_txt = gate_badge_html(r.get("gate_passed"), r.get("gate_reasons"), r.get("gate_checks"))
-        state_txt = status_badge_html(r.get("status"), r.get("active"))
-        body.append(
-            "<tr>"
-            '<th scope="row">%s</th>'
-            "<td>%s</td>"
-            "<td>%s</td>"
-            "<td>%s</td>"
-            "<td>%s</td>"
-            "<td>%s</td>"
-            '<td class="wrapcell">%s</td>'
-            '<td class="wrapcell">%s</td>'
-            "</tr>" % (
-                esc(r.get("date")), runs_txt, esc(val_txt), live_txt, esc(mse_txt), skill_txt, gate_txt, state_txt))
-    if not body:
-        body.append('<tr><td colspan="8" class="muted">Nessun dato di nowcast_ml disponibile.</td></tr>')
-    return ('<div class="table-wrap" role="region" aria-label="Tabella Motore A nowcast_ml" tabindex="0">'
-            "<table><caption>%s</caption>%s<tbody>%s</tbody></table></div>" % (esc(cap), head, "".join(body)))
-
-
-def _render_structure_table(data):
-    rows = data["structure_ml"]["rows"]
-    b_sum = data["summary"]["structure_ml"]
-    cap = ("Motore B — structure_ml: una riga per giorno UTC (ultima run del giorno; %s run in totale, %s giorni). "
-           "Valutazione leave-one-event-out (LOEO); baseline obbligatorio max_dbz. Fonte: metrics/structure_ml/history/." % (
-               fmt_int(b_sum.get("runs_total")), fmt_int(b_sum.get("days"))))
-    head = ("<thead><tr>"
-            '<th scope="col">Data (UTC)</th>'
-            '<th scope="col">Ultima run</th>'
-            '<th scope="col">Celle</th>'
-            '<th scope="col">Positivi (eventi)</th>'
-            '<th scope="col">ROC-AUC logistic / max_dbz</th>'
-            '<th scope="col">PR-AUC logistic / max_dbz</th>'
-            '<th scope="col">MLP ROC-AUC</th>'
-            '<th scope="col">Gate</th>'
-            '<th scope="col">Stato</th>'
-            "</tr></thead>")
-    body = []
-    for r in rows:
-        runs_txt = "%s UTC" % esc(r.get("time_hm") or "n.d.")
-        if r.get("runs_that_day"):
-            runs_txt += ' <span class="small muted">· %s run</span>' % fmt_int(r.get("runs_that_day"))
-        runs_txt += '<span class="stack small muted"><code>%s</code></span>' % esc(r.get("model_version"))
-        pos_txt = fmt_int(r.get("n_positives"))
-        if r.get("n_events") is not None:
-            pos_txt += " (%s eventi)" % fmt_int(r.get("n_events"))
-        auc_txt = "%s / %s" % (fmt_num(r.get("auc_logistic"), 4), fmt_num(r.get("auc_baseline"), 4))
-        if r.get("delta_vs_max_dbz") is not None:
-            auc_txt += '<span class="stack small muted">Δ %s</span>' % esc(fmt_num(r.get("delta_vs_max_dbz"), 4, True))
-        pr_txt = "%s / %s" % (fmt_num(r.get("pr_auc_logistic"), 4), fmt_num(r.get("pr_auc_baseline"), 4))
-        mlp_txt = fmt_num(r.get("auc_mlp"), 4)
-        gate_txt = gate_badge_html(r.get("gate_passed"), r.get("gate_reasons"), r.get("gate_checks"))
-        state_txt = status_badge_html(r.get("state"), r.get("active"))
-        if r.get("teacher_state"):
-            state_txt += '<span class="stack small muted">teacher: <code>%s</code></span>' % esc(r.get("teacher_state"))
-        body.append(
-            "<tr>"
-            '<th scope="row">%s</th>'
-            "<td>%s</td>"
-            "<td>%s</td>"
-            "<td>%s</td>"
-            "<td>%s</td>"
-            "<td>%s</td>"
-            "<td>%s</td>"
-            '<td class="wrapcell">%s</td>'
-            '<td class="wrapcell">%s</td>'
-            "</tr>" % (
-                esc(r.get("date")), runs_txt, esc(fmt_int(r.get("n_cells"))), esc(pos_txt),
-                auc_txt, esc(pr_txt), esc(mlp_txt), gate_txt, state_txt))
-    if not body:
-        body.append('<tr><td colspan="9" class="muted">Nessun dato di structure_ml disponibile.</td></tr>')
-    return ('<div class="table-wrap" role="region" aria-label="Tabella Motore B structure_ml" tabindex="0">'
-            "<table><caption>%s</caption>%s<tbody>%s</tbody></table></div>" % (esc(cap), head, "".join(body)))
-
-
-def _render_recorder_table(data):
-    rows = data["recorder"]["rows"]
-    rec = data["summary"]["recorder"]
-    seed = rec.get("seed") or {}
-    state = rec.get("state") or {}
-    cap = ("Recorder: una riga per giorno UTC con dati registrati. RainViewer = frame JSONL in data/rainviewer/; "
-           "DWD = celle etichettate in data/structure_ml/events/*.jsonl (i volumi HDF5 non sono committati).")
-    head = ("<thead><tr>"
-            '<th scope="col">Data (UTC)</th>'
-            '<th scope="col">RainViewer frame (file)</th>'
-            '<th scope="col">Primo → ultimo frame</th>'
-            '<th scope="col">Echo medio</th>'
-            '<th scope="col">DWD celle (positive)</th>'
-            '<th scope="col">DWD eventi</th>'
-            '<th scope="col">File DWD (events/*.jsonl)</th>'
-            "</tr></thead>")
-    body = []
-    for r in rows:
-        rv_files = r.get("rv_files") or []
-        rv_txt = fmt_int(r.get("rv_frames")) if r.get("rv_frames") is not None else "n.d."
-        if rv_files or r.get("rv_bytes") is not None:
-            rv_txt += '<span class="stack small muted">%s · %s</span>' % (esc(", ".join(rv_files) or "n.d."), esc(fmt_bytes(r.get("rv_bytes"))))
-        if r.get("rv_first") and r.get("rv_last"):
-            f = parse_iso(r.get("rv_first"))
-            l = parse_iso(r.get("rv_last"))
-            if f and l:
-                if f.strftime("%Y-%m-%d") == l.strftime("%Y-%m-%d"):
-                    rng = "%s–%s UTC" % (f.strftime("%H:%M"), l.strftime("%H:%M"))
-                else:
-                    rng = "%s → %s" % (f.strftime("%Y-%m-%d %H:%M"), l.strftime("%Y-%m-%d %H:%M"))
-            else:
-                rng = "n.d."
-        else:
-            rng = "n.d."
-        echo = fmt_pct(as_float(r.get("rv_echo_pct")) / 100.0, 1, sign=False) if r.get("rv_echo_pct") is not None else "n.d."
-        dwd_cells = "%s (%s)" % (fmt_int(r.get("dwd_cells")), fmt_int(r.get("dwd_positives")))
-        dwd_events = fmt_int(r.get("dwd_events"))
-        dwd_files = ", ".join(r.get("dwd_files") or []) or "—"
-        body.append(
-            "<tr>"
-            '<th scope="row">%s</th>'
-            "<td>%s</td>"
-            "<td>%s</td>"
-            "<td>%s</td>"
-            "<td>%s</td>"
-            "<td>%s</td>"
-            "<td>%s</td>"
-            "</tr>" % (
-                esc(r.get("date")), rv_txt, esc(rng), esc(echo), esc(dwd_cells), esc(dwd_events), esc(dwd_files)))
-    if not body:
-        body.append('<tr><td colspan="7" class="muted">Nessun dato di recorder disponibile.</td></tr>')
-    notes = []
-    seed_txt = "n.d."
-    if seed.get("n_cells"):
-        seed_txt = "%s celle, %s positivi, %s eventi" % (
-            fmt_int(seed.get("n_cells")), fmt_int(seed.get("n_positives")), fmt_int(seed.get("n_events")))
-    notes.append("Recorder DWD: ultimo XML mesociclone controllato <code>%s</code> (stato aggiornato %s); celle registrate dal recorder: %s (positive %s) in %s file <code>events/*.jsonl</code>. Seed statico separato: %s in <code>data/structure_ml/seed_cells_108.json</code>. ORD 24 h non implementato." % (
-        esc(state.get("last_meso_file") or "n.d."), esc(fmt_dt(state.get("updated_at"))),
-        fmt_int(rec.get("dwd_recorded_cells")), fmt_int(rec.get("dwd_recorded_positives")),
-        fmt_int(len(rec.get("dwd_event_files") or [])), esc(seed_txt)))
-    notes.append("RainViewer: %s frame totali in %s file (%s); primo frame %s, ultimo %s. Dati usati solo come contesto di ricerca non commerciale." % (
-        fmt_int(rec.get("rv_frames_total")), fmt_int(rec.get("rv_files_total")), esc(fmt_bytes(rec.get("rv_bytes_total"))),
-        esc(fmt_dt(rec.get("rv_first"))), esc(fmt_dt(rec.get("rv_last")))))
-    note_html = "".join('<p class="small muted">%s</p>' % n for n in notes)
-    return ('<div class="table-wrap" role="region" aria-label="Tabella recorder RainViewer e DWD" tabindex="0">'
-            "<table><caption>%s</caption>%s<tbody>%s</tbody></table></div>" % (esc(cap), head, "".join(body)) +
-            '<div style="margin-top:8px">%s</div>' % note_html)
+def _gate_labels_js():
+    return json.dumps(GATE_LABELS, ensure_ascii=False)
 
 
 def render_page(data):
+    css = _read_asset("style.css", "body{font-family:system-ui,sans-serif;background:#0b1020;color:#e7eefc;margin:0;padding:16px}")
+    js = _read_asset("app.js", "document.getElementById('site-data').insertAdjacentHTML('afterend','<p>app.js mancante</p>');")
     gen = data.get("generated_at")
     upd = data.get("data_updated_at")
-    updated_txt = fmt_dt(upd)
-    gen_txt = fmt_dt(gen)
-    notes = data.get("summary", {}).get("note")
+    limits_html = "".join("<li>%s</li>\n" % esc(x) for x in (data.get("limits") or LIMITS))
+    gate_rows = []
+    for key, label in (("n_val_ge_100", "n >= 100"), ("skill_ge_0", "skill >= 0"),
+                       ("relative_skill_ge_2pct", "skill >= 2%"), ("delta_ci90_low_gt_0", "IC90 delta MSE > 0"),
+                       ("folds_with_ge10_positives_ge_2", ">=2 fold con >=10 positivi"),
+                       ("candidate_roc_auc_gt_max_dbz", "ROC-AUC > max_dbz"),
+                       ("candidate_pr_auc_gt_max_dbz", "PR-AUC > max_dbz"),
+                       ("calibration_ece_le_0.10", "ECE <= 0,10")):
+        gate_rows.append("<tr><td><code>%s</code></td><td>%s</td></tr>" % (esc(key), esc(label)))
+    gate_table = "".join(gate_rows)
+    json_blob = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
     parts = []
-    parts.append("<!doctype html>\n")
-    parts.append('<html lang="it">\n<head>\n<meta charset="utf-8">\n')
+    parts.append("<!doctype html>\n<html lang=\"it\">\n<head>\n<meta charset=\"utf-8\">\n")
     parts.append('<meta name="viewport" content="width=device-width, initial-scale=1">\n')
     parts.append('<meta name="color-scheme" content="dark">\n')
-    parts.append("<title>MeteoRisk Next — risultati giornalieri motori ML (shadow)</title>\n")
-    parts.append('<meta name="description" content="Risultati giorno per giorno dei motori ML nowcast_ml e structure_ml e dei recorder RainViewer e DWD. Nessun modello è attivo in produzione.">\n')
+    parts.append("<title>MeteoRisk Next — motori ML in shadow: dashboard interattiva</title>\n")
+    parts.append('<meta name="description" content="Dashboard interattiva dei motori ML nowcast_ml e structure_ml e dei recorder RainViewer e DWD: grafici, campioni reali, ROC, calibrazione, soglia e tabelle filtrabili. Nessun modello è attivo in produzione.">\n')
     parts.append('<link rel="icon" href="data:,">\n')
-    parts.append("<style>\n" + CSS + "\n</style>\n</head>\n<body>\n")
+    parts.append("<style>\n" + css + "\n</style>\n</head>\n<body>\n")
     parts.append('<a class="skip" href="#contenuto">Salta al contenuto</a>\n')
     parts.append('<div class="wrap">\n')
-
-    # header
     parts.append('<header class="hero">\n')
     parts.append('<p class="eyebrow">MeteoRisk Next · laboratorio ML</p>\n')
-    parts.append("<h1>Motori ML in shadow — risultati giorno per giorno</h1>\n")
-    parts.append('<p class="lead">Due motori di apprendimento (<strong>nowcast_ml</strong> e <strong>structure_ml</strong>) e i loro recorder (RainViewer, DWD): metriche, gate pre-registrati e stato giorno per giorno. Entrambi i motori restano in <strong>shadow</strong>.</p>\n')
+    parts.append('<h1>Motori ML in shadow — come si comportano</h1>\n')
+    parts.append('<p class="lead">Dashboard interattiva di <strong>nowcast_ml</strong> (Motore A), <strong>structure_ml</strong> (Motore B) e dei recorder (RainViewer, DWD): grafici con tooltip e zoom, campioni reali input/predizione/osservato/persistenza, curva ROC, calibrazione, soglia interattiva e tabelle filtrabili. Entrambi i motori restano in <strong>shadow</strong>.</p>\n')
     parts.append('<p class="meta">Ultimo dato: <strong>%s</strong> · Pagina generata: <time datetime="%s">%s</time> · <a href="data.json">data.json</a> · <a href="%s" rel="noopener">repo GitHub</a> · <a href="%s" rel="noopener">MeteoRisk-Light-v2</a></p>\n' % (
-        esc(updated_txt), esc(gen or ""), esc(gen_txt), REPO_URL, V2_SITE))
+        esc(fmt_dt(upd)), esc(gen or ""), esc(fmt_dt(gen)), REPO_URL, V2_SITE))
     parts.append('<p class="note" role="note"><strong>Nessun modello è attivo in produzione</strong> (MeteoRisk-Light-v2): <code>active: false</code> per entrambi i motori. Gate superato = candidato revisionabile, non attivazione automatica; l\'attivazione sarebbe un passo manuale, esplicito e reversibile.</p>\n')
     parts.append("</header>\n")
 
+    parts.append('<nav class="tabs" role="tablist" aria-label="Sezioni della dashboard">\n')
+    tabs = [
+        ("panoramica", "Panoramica"),
+        ("motore-a", "Motore A · nowcast_ml"),
+        ("motore-b", "Motore B · structure_ml"),
+        ("recorder", "Recorder & confronti"),
+        ("metodo", "Metodologia e limiti"),
+    ]
+    for i, (tid, label) in enumerate(tabs):
+        parts.append('<button class="tab" role="tab" id="tab-%s" aria-controls="panel-%s" aria-selected="%s" tabindex="%s" data-tab="%s">%s</button>\n' % (
+            tid, tid, "true" if i == 0 else "false", "0" if i == 0 else "-1", tid, esc(label)))
+    parts.append("</nav>\n")
+    parts.append('<noscript><p class="note">Questa dashboard usa JavaScript inline (nessuna CDN) per grafici e interazioni. Abilita JavaScript per vederla; i dati grezzi sono in <a href="data.json">data.json</a>.</p></noscript>\n')
+
     parts.append('<main id="contenuto">\n')
 
-    parts.append('<section aria-labelledby="stato-h">\n<h2 id="stato-h">Stato attuale</h2>\n')
-    parts.append('<p class="sub">Riepilogo dell\'ultima run di ciascun motore e dello stato dei recorder. Tutti gli orari sono UTC.</p>\n')
-    parts.append(_render_summary_cards(data))
-    parts.append("\n</section>\n")
+    # --- Panoramica
+    parts.append('<section class="tabpanel" role="tabpanel" id="panel-panoramica" aria-labelledby="tab-panoramica" tabindex="0">\n')
+    parts.append('<h2 id="stato-h">Stato attuale</h2>\n')
+    parts.append('<p class="sub">Riepilogo dell\'ultima run di ciascun motore e dello stato dei recorder. Tutti gli orari sono UTC. Le card si aggiornano dai file in <code>metrics/</code>, <code>models/</code>, <code>data/</code> e <code>predictions/</code>.</p>\n')
+    parts.append('<div id="status-cards" class="cards" aria-label="Stato attuale dei motori e dei recorder"></div>\n')
+    parts.append('<div id="overview-compare" class="panel" aria-live="polite"></div>\n')
+    parts.append('<div class="quicknav"><button type="button" class="btn" data-goto="motore-a">Come si comporta il Motore A →</button> <button type="button" class="btn" data-goto="motore-b">Come si comporta il Motore B →</button> <button type="button" class="btn" data-goto="recorder">Recorder &amp; confronti →</button></div>\n')
+    parts.append('</section>\n')
 
-    parts.append('<section aria-labelledby="andamento-h">\n<h2 id="andamento-h">Andamento giornaliero</h2>\n')
-    parts.append('<p class="sub">Grafici inline (SVG) costruiti dai dati del repo; i valori esatti sono nelle tabelle qui sotto.</p>\n')
-    parts.append(_render_charts(data))
-    parts.append("\n</section>\n")
-
-    parts.append('<section aria-labelledby="motore-a-h">\n<h2 id="motore-a-h">Motore A — nowcast_ml (giorno per giorno)</h2>\n')
+    # --- Motore A
+    parts.append('<section class="tabpanel" role="tabpanel" id="panel-motore-a" aria-labelledby="tab-motore-a" tabindex="0" hidden>\n')
+    parts.append('<h2>Motore A — nowcast_ml</h2>\n')
     parts.append('<p class="sub">MLP residuale numpy auto-supervisionato (3 patch DPC 1 km + 18 feature RainViewer → frame successivo, +5 min). Validazione su 16 giorni del seed tenuti fuori dal training; il gate si riferisce a quella validazione. Tutte le run restano <code>active: false</code>.</p>\n')
-    parts.append(_render_nowcast_table(data))
-    parts.append("\n</section>\n")
+    parts.append('<div class="card">\n')
+    parts.append('<div class="card-head"><h3>Andamento giornaliero interattivo</h3><div class="controls">'
+                 '<label class="ctl">Fonte <select id="a-chart-source" aria-label="Fonte dati grafico Motore A"></select></label>'
+                 '<div class="seg" role="group" aria-label="Finestra temporale"><button type="button" class="win-btn" data-a-window="7d">7 g</button><button type="button" class="win-btn" data-a-window="30d">30 g</button><button type="button" class="win-btn" data-a-window="all">Tutto</button></div>'
+                 '<button type="button" class="btn ghost" id="a-reset-zoom">Reset zoom</button></div></div>\n')
+    parts.append('<p class="small muted" id="a-chart-note"></p>\n')
+    parts.append('<div class="charts">\n')
+    parts.append('<div class="chart-card"><h4>Skill vs persistenza (%)</h4><div id="a-legend-skill" class="legend" aria-label="Legenda skill"></div><div id="a-chart-skill" class="chart-box" tabindex="0" role="img" aria-label="Grafico skill vs persistenza per giorno"></div></div>\n')
+    parts.append('<div class="chart-card"><h4>MSE modello vs persistenza (q²)</h4><div id="a-legend-mse" class="legend" aria-label="Legenda MSE"></div><div id="a-chart-mse" class="chart-box" tabindex="0" role="img" aria-label="Grafico MSE modello e persistenza per giorno"></div></div>\n')
+    parts.append('</div>\n<p class="small muted">Suggerimenti: passa il mouse per il tooltip, clicca per fissarlo, clicca la legenda per nascondere una serie, trascina sul grafico per zoomare, usa ←/→ da tastiera quando il grafico ha il focus. Skill = 1 − MSE_modello / MSE_persistenza.</p>\n')
+    parts.append('</div>\n')
 
-    parts.append('<section aria-labelledby="motore-b-h">\n<h2 id="motore-b-h">Motore B — structure_ml (giorno per giorno)</h2>\n')
+    parts.append('<div class="card">\n<h3>Come si comporta — campioni reali (input, predizione, osservato, persistenza)</h3>\n')
+    parts.append('<div class="controls" id="a-sample-controls">'
+                 '<label class="ctl">Giorno <select id="a-sample-day" aria-label="Giorno del campione"></select></label>'
+                 '<label class="ctl">Campione <select id="a-sample-select" aria-label="Campione"></select></label>'
+                 '<button type="button" class="btn" id="a-sample-prev" aria-label="Campione precedente">← Precedente</button>'
+                 '<button type="button" class="btn" id="a-sample-next" aria-label="Campione successivo">Successivo →</button>'
+                 '</div>\n')
+    parts.append('<p class="small muted" id="a-sample-info" role="status" aria-live="polite"></p>\n')
+    parts.append('<div id="a-sample-empty" class="empty" hidden></div>\n')
+    parts.append('<div class="panels" id="a-panels">\n')
+    for key, title in (("input", "Input (ultimo frame)"), ("pred", "Predizione +5 min"), ("obs", "Osservato +5 min"), ("persist", "Persistenza (baseline)")):
+        parts.append('<figure class="panel"><figcaption>%s</figcaption><canvas class="grid-canvas" id="cv-%s" width="256" height="256" role="img" aria-label="Patch %s"></canvas><div class="panel-meta" id="meta-%s"></div></figure>\n' % (esc(title), key, esc(title), key))
+    parts.append('</div>\n')
+    parts.append('<div class="scale-row"><span class="small muted">Scala pioggia (mm/h, log):</span><span class="colorbar" aria-hidden="true"></span><span class="small muted">0 → 0,1 → 1 → 5 → 20 → 100 mm/h</span></div>\n')
+    parts.append('<p class="small muted">La persistenza è l\'ultimo frame di input (skip residuale del modello): i pannelli Input e Persistenza mostrano lo stesso frame, per definizione. Le celle sono 16×16 px = 16×16 km a 1 km; la scala colori usa q = round(255·log1p(R)/log1p(100)).</p>\n')
+    parts.append('</div>\n')
+
+    parts.append('<div class="card">\n<h3>Ultima inferenza shadow (blocchi attivi)</h3>\n<div id="a-live-inference"></div>\n</div>\n')
+
+    parts.append('<div class="card">\n<div class="card-head"><h3>Run giornaliere Motore A</h3></div>\n')
+    parts.append('<div class="controls"><label class="ctl">Filtra <input type="search" id="a-table-filter" placeholder="data, stato, gate, versione…" aria-label="Filtra tabella Motore A"></label>'
+                 '<label class="ctl">Gate <select id="a-table-gate" aria-label="Filtro gate Motore A"><option value="all">tutti</option><option value="passed">superato</option><option value="failed">non superato</option></select></label></div>\n')
+    parts.append('<div id="a-table" class="table-wrap"></div>\n</div>\n')
+    parts.append('</section>\n')
+
+    # --- Motore B
+    parts.append('<section class="tabpanel" role="tabpanel" id="panel-motore-b" aria-labelledby="tab-motore-b" tabindex="0" hidden>\n')
+    parts.append('<h2>Motore B — structure_ml</h2>\n')
     parts.append('<p class="sub">Student 2D (logistic L2 + MLP) su 12 feature di celle ≥35 dBZ, etichette da eventi mesociclone DWD; valutazione leave-one-event-out (LOEO) contro la baseline obbligatoria <code>max_dbz</code>. Con 6 positivi è una demo di pipeline, non evidenza statistica.</p>\n')
-    parts.append(_render_structure_table(data))
-    parts.append("\n</section>\n")
+    parts.append('<div class="card">\n<div class="card-head"><h3>ROC, AUC e soglia interattiva</h3><div class="controls">'
+                 '<label class="ctl">Modello per soglia/calibrazione <select id="b-model-select" aria-label="Modello selezionato"><option value="logistic">logistic (candidato)</option><option value="mlp">MLP</option></select></label>'
+                 '</div></div>\n')
+    parts.append('<div class="charts">\n')
+    parts.append('<div class="chart-card"><h4>Curva ROC (LOEO, 108 celle / 6 positivi)</h4><div id="b-legend-roc" class="legend" aria-label="Legenda ROC"></div><div id="b-chart-roc" class="chart-box" tabindex="0" role="img" aria-label="Curva ROC leave-one-event-out"></div><p class="small muted">Hover per FPR/TPR/soglia, clic per fissare. Clic su un punto della curva logistic/MLP per impostare la soglia. Trascina non necessario: la ROC usa tutti i punti.</p></div>\n')
+    parts.append('<div class="chart-card"><h4>Confronto AUC: logistic / MLP / baseline max_dbz</h4><div id="b-chart-auc" class="chart-box" tabindex="0" role="img" aria-label="Barre ROC-AUC"></div><p class="small muted">ROC-AUC pooled LOEO. Baseline obbligatorio: singola feature <code>max_dbz</code>.</p></div>\n')
+    parts.append('<div class="chart-card"><h4>Calibrazione: probabilità predette vs etichetta</h4><div id="b-legend-cal" class="legend" aria-label="Legenda calibrazione"></div><div id="b-chart-cal" class="chart-box" tabindex="0" role="img" aria-label="Istogramma probabilità predette ed etichette"></div><div id="b-reliability" class="table-wrap small"></div></div>\n')
+    parts.append('<div class="chart-card" id="b-threshold-card"><h4>Matrice di confusione e metriche alla soglia</h4>\n')
+    parts.append('<div class="thr-row"><label for="b-threshold" class="ctl">Soglia probabilità</label><input type="range" id="b-threshold" min="0" max="1" step="0.01" value="0.5" aria-label="Soglia probabilità"><output id="b-threshold-val" for="b-threshold">0,50</output></div>\n')
+    parts.append('<div id="b-confusion" class="confusion" aria-live="polite"></div>\n<div id="b-thr-metrics" class="metrics-grid" aria-live="polite"></div>\n')
+    parts.append('<p class="small muted">Esito calcolato sulle 108 celle con probabilità out-of-fold del modello selezionato. Soglia e matrice sono esplorative: con 6 positivi non c\'è una soglia operativa calibrata.</p></div>\n')
+    parts.append('</div>\n</div>\n')
 
-    parts.append('<section aria-labelledby="recorder-h">\n<h2 id="recorder-h">Recorder — RainViewer e DWD (giorno per giorno)</h2>\n')
-    parts.append('<p class="sub">Frame RainViewer archiviati per giorno e celle DWD registrate dal recorder. Il file JSONL DWD è mensile (<code>events/YYYY-MM.jsonl</code>); i volumi HDF5 scaricati in directory temporanea non vengono committati.</p>\n')
-    parts.append(_render_recorder_table(data))
-    parts.append("\n</section>\n")
+    parts.append('<div class="card">\n<div class="card-head"><h3>Celle etichettate — probabilità, label ed esito</h3></div>\n')
+    parts.append('<div class="controls">'
+                 '<label class="ctl">Filtra <input type="search" id="b-cell-filter" placeholder="cella, evento, sito, data…" aria-label="Filtra celle"></label>'
+                 '<label class="ctl">Evento <select id="b-cell-event" aria-label="Filtro evento"><option value="all">tutti</option></select></label>'
+                 '<label class="ctl">Label <select id="b-cell-label" aria-label="Filtro label"><option value="all">tutte</option><option value="1">positive (1)</option><option value="0">negative (0)</option></select></label>'
+                 '<label class="ctl">Esito <select id="b-cell-outcome" aria-label="Filtro esito"><option value="all">tutti</option><option value="TP">TP</option><option value="FP">FP</option><option value="FN">FN</option><option value="TN">TN</option></select></label>'
+                 '</div>\n')
+    parts.append('<p class="small muted" id="b-cell-count" role="status" aria-live="polite"></p>\n')
+    parts.append('<div id="b-cell-table" class="table-wrap cells-wrap"></div>\n</div>\n')
 
-    parts.append('<section aria-labelledby="limiti-h">\n<h2 id="limiti-h">Limiti e note</h2>\n<ul class="limits">\n')
-    for lim in data.get("limits") or LIMITS:
-        parts.append("<li>%s</li>\n" % esc(lim))
-    parts.append("</ul>\n</section>\n")
+    parts.append('<div class="card">\n<div class="card-head"><h3>Run giornaliere Motore B</h3></div>\n')
+    parts.append('<div class="controls"><label class="ctl">Filtra <input type="search" id="b-table-filter" placeholder="data, stato, gate, versione…" aria-label="Filtra tabella Motore B"></label>'
+                 '<label class="ctl">Gate <select id="b-table-gate" aria-label="Filtro gate Motore B"><option value="all">tutti</option><option value="passed">superato</option><option value="failed">non superato</option></select></label></div>\n')
+    parts.append('<div id="b-table" class="table-wrap"></div>\n</div>\n')
+    parts.append('</section>\n')
 
-    parts.append("</main>\n")
+    # --- Recorder & confronti
+    parts.append('<section class="tabpanel" role="tabpanel" id="panel-recorder" aria-labelledby="tab-recorder" tabindex="0" hidden>\n')
+    parts.append('<h2>Recorder &amp; confronti</h2>\n')
+    parts.append('<p class="sub">Conteggi per giorno dei recorder (RainViewer, DWD, seed statico), andamento dell\'echo RainViewer e confronto affiancato dei due motori con i rispettivi baseline e gate.</p>\n')
+    parts.append('<div class="charts">\n')
+    parts.append('<div class="chart-card"><h4>RainViewer — frame archiviati per giorno</h4><div id="rec-legend-frames" class="legend"></div><div id="rec-chart-frames" class="chart-box" tabindex="0" role="img" aria-label="Barre frame RainViewer per giorno"></div></div>\n')
+    parts.append('<div class="chart-card"><h4>Celle etichettate per giorno (DWD recorder + seed)</h4><div id="rec-legend-cells" class="legend"></div><div id="rec-chart-cells" class="chart-box" tabindex="0" role="img" aria-label="Barre celle etichettate per giorno"></div></div>\n')
+    parts.append('</div>\n')
+    parts.append('<div class="card"><h4>RainViewer — frazione di echo nel tempo (%)</h4><div class="controls"><div class="seg" role="group" aria-label="Finestra temporale echo"><button type="button" class="win-btn" data-rec-window="6h">6 h</button><button type="button" class="win-btn" data-rec-window="24h">24 h</button><button type="button" class="win-btn" data-rec-window="all">Tutto</button></div><button type="button" class="btn ghost" id="rec-reset-zoom">Reset zoom</button></div><div id="rec-legend-echo" class="legend"></div><div id="rec-chart-echo" class="chart-box" tabindex="0" role="img" aria-label="Andamento echo RainViewer"></div><p class="small muted">Ogni punto è un frame RainViewer registrato (echo_frac × 100). Hover per il valore, clic per fissare, trascina per zoom, ←/→ da tastiera.</p></div>\n')
+    parts.append('<div id="rec-compare" class="panel"></div>\n')
+    parts.append('<div class="card"><h3>Recorder — dettaglio giornaliero</h3><div class="controls"><label class="ctl">Filtra <input type="search" id="rec-table-filter" placeholder="data, file…" aria-label="Filtra tabella recorder"></label></div><div id="rec-table" class="table-wrap"></div></div>\n')
+    parts.append('</section>\n')
 
-    # footer
+    # --- Metodologia
+    parts.append('<section class="tabpanel" role="tabpanel" id="panel-metodo" aria-labelledby="tab-metodo" tabindex="0" hidden>\n')
+    parts.append('<h2>Metodologia e limiti</h2>\n')
+    parts.append('<div class="card"><h3>Come usare la dashboard</h3><ul class="howto">'
+                 '<li><strong>Schede</strong>: Panoramica, Motore A, Motore B, Recorder &amp; confronti, Metodologia e limiti. Da tastiera: ←/→ sulla barra delle schede.</li>'
+                 '<li><strong>Grafici</strong>: hover/tap per il tooltip; clic per fissarlo; clic sulla legenda per nascondere una serie; pulsanti 7 g / 30 g / Tutto; trascina sul grafico per zoomare (poi Reset zoom). Con focus sul grafico: ←/→ sposta il tooltip, Invio fissa, Esc rilascia.</li>'
+                 '<li><strong>Motore A</strong>: scegli giorno e campione per vedere input, predizione, osservato e persistenza; MSE e skill del campione sono mostrati sotto. La persistenza coincide con l\'ultimo frame di input.</li>'
+                 '<li><strong>Motore B</strong>: scegli logistic o MLP e muovi lo slider di soglia; matrice di confusione, metriche e colonna Esito si aggiornano. Clic su un punto ROC di logistic/MLP imposta la soglia.</li>'
+                 '<li><strong>Tabelle</strong>: clic sulle intestazioni per ordinare, usa i filtri per data/gate/stato/esito/evento.</li>'
+                 '</ul></div>\n')
+    parts.append('<div class="card"><h3>Gate pre-registrati</h3><p class="small muted">Specifiche da <code>src/verify_gate.py</code>; nessun gate attiva automaticamente un modello.</p><div class="table-wrap"><table class="plain"><thead><tr><th scope="col">Chiave check</th><th scope="col">Significato</th></tr></thead><tbody>%s</tbody></table></div><div id="gate-method" class="gate-method"></div></div>\n' % gate_table)
+    parts.append('<div class="card"><h3>Dati e fonti</h3><ul class="limits">'
+                 '<li><strong>Motore A</strong>: <code>metrics/nowcast_ml/</code> (metriche e gate), <code>models/nowcast_ml/</code> (checkpoint), <code>data/nowcast_ml/seed_patches.npz</code> (seed 1458 patch, 81 giorni), <code>data/nowcast_ml/live/*.jsonl</code> (lotti live), <code>predictions/nowcast_ml/samples.json</code> (campioni reali per il viewer), <code>predictions/nowcast_ml/latest.json</code> (inferenza shadow).</li>'
+                 '<li><strong>Motore B</strong>: <code>metrics/structure_ml/</code>, <code>models/structure_ml/</code>, <code>data/structure_ml/seed_cells_108.json</code>, <code>data/structure_ml/events/*.jsonl</code> (celle registrate dal recorder DWD), <code>predictions/structure_ml/latest.json</code> (probabilità out-of-fold per cella).</li>'
+                 '<li><strong>Recorder</strong>: <code>data/rainviewer/*.jsonl</code> (frame e echo), <code>data/structure_ml/recorder_state.json</code>, <code>metrics/latest.json</code> e <code>metrics/gate.json</code>.</li>'
+                 '</ul></div>\n')
+    parts.append('<div class="card"><h3>Limiti e note</h3><ul class="limits">%s</ul></div>\n' % limits_html)
+    parts.append('<div class="card"><h3>Attribuzioni</h3><p class="small muted">Weather data by RainViewer — <a href="%s" rel="noopener">https://www.rainviewer.com/</a> (uso di ricerca non commerciale). DWD Open Data: celle derivate dai volumi <code>sweep_vol_z</code>/<code>sweep_vol_v</code> e XML <code>mesocyclones</code>. DPC Radar API pubblica (VMI).</p></div>\n' % RAINVIEWER_URL)
+    parts.append('</section>\n')
+    parts.append('</main>\n')
+
     parts.append('<footer class="foot">\n<ul class="links">\n')
     parts.append('<li><a href="%s" rel="noopener">GitHub · %s</a></li>\n' % (REPO_URL, REPO_SLUG))
     parts.append('<li><a href="%s" rel="noopener">MeteoRisk-Light-v2 (sito)</a></li>\n' % V2_SITE)
@@ -1542,13 +1243,13 @@ def render_page(data):
     parts.append('<li><a href="%s/blob/main/docs/LEARNING_ENGINE.md" rel="noopener">docs/LEARNING_ENGINE.md</a></li>\n' % REPO_URL)
     parts.append('<li><a href="%s/blob/main/.github/workflows/pages.yml" rel="noopener">workflow pages.yml</a></li>\n' % REPO_URL)
     parts.append('<li><a href="data.json">data.json</a></li>\n')
-    parts.append("</ul>\n")
-    parts.append('<p>Dati: <code>metrics/</code>, <code>models/</code>, <code>data/</code>. Generato da <code>site/build.py</code> (Python stdlib, nessuna dipendenza, nessuna CDN esterna, nessun JavaScript).</p>\n')
-    parts.append('<p>Weather data by RainViewer — <a href="%s" rel="noopener">https://www.rainviewer.com/</a> (uso di ricerca non commerciale). DWD Open Data: celle derivate dai volumi <code>sweep_vol_z</code>/<code>sweep_vol_v</code> e XML <code>mesocyclones</code>.</p>\n' % RAINVIEWER_URL)
-    if notes:
-        parts.append("<p>%s</p>\n" % esc(notes))
-    parts.append("</footer>\n")
-    parts.append("</div>\n</body>\n</html>\n")
+    parts.append('</ul>\n')
+    parts.append('<p>Dati: <code>metrics/</code>, <code>models/</code>, <code>data/</code>, <code>predictions/</code>. Generato da <code>site/build.py</code> (Python stdlib, nessuna dipendenza, nessuna CDN esterna; CSS e JS inline).</p>\n')
+    parts.append('<p>Weather data by RainViewer — <a href="%s" rel="noopener">https://www.rainviewer.com/</a> (uso di ricerca non commerciale).</p>\n' % RAINVIEWER_URL)
+    parts.append('</footer>\n</div>\n')
+    parts.append('<script type="application/json" id="site-data">%s</script>\n' % json_blob)
+    parts.append('<script>\n' + js + '\n</script>\n')
+    parts.append('</body>\n</html>\n')
     return "".join(parts)
 
 
@@ -1557,7 +1258,7 @@ def render_page(data):
 # ---------------------------------------------------------------------------
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="Build the meteorisknext static GitHub Pages site")
+    ap = argparse.ArgumentParser(description="Build the interactive meteorisknext GitHub Pages site")
     ap.add_argument("--root", default=str(DEFAULT_ROOT), help="repository root (default: parent of site/)")
     ap.add_argument("--out", default=None, help="output directory (default: <root>/site)")
     ap.add_argument("--quiet", action="store_true")
@@ -1576,8 +1277,9 @@ def main(argv=None):
         b = data["summary"]["structure_ml"]
         rec = data["summary"]["recorder"]
         print("[build_pages] root=%s out=%s" % (root, out))
-        print("[build_pages] nowcast_ml: %s giorni (%s run) | structure_ml: %s giorni (%s run) | recorder: %s giorni (RainViewer %s frame, DWD %s celle) | data_updated=%s" % (
-            a.get("days"), a.get("runs_total"), b.get("days"), b.get("runs_total"),
+        print("[build_pages] nowcast_ml: %s giorni (%s run, samples=%s/%s) | structure_ml: %s giorni (%s run, cells=%s) | recorder: %s giorni (RainViewer %s frame, DWD %s celle) | data_updated=%s" % (
+            a.get("days"), a.get("runs_total"), a.get("samples_available"), a.get("samples_n"),
+            b.get("days"), b.get("runs_total"), b.get("predictions_n"),
             len(data["recorder"]["rows"]), rec.get("rv_frames_total"), rec.get("dwd_recorded_cells"),
             data.get("data_updated_at")))
         print("[build_pages] wrote %s (%d bytes) and %s (%d bytes)" % (
