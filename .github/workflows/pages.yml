@@ -1,9 +1,12 @@
 name: Deploy results Pages
 
 # Sito statico con i risultati giorno per giorno dei motori ML (nowcast_ml,
-# structure_ml) e dei recorder (RainViewer, DWD). Rigenerato a ogni push su main
-# che tocca dati/metriche/modelli/site, su dispatch manuale e ogni giorno.
-# SHA delle action allineati a MeteoRisk-Light-v2/.github/workflows/deploy-pages.yml.
+# structure_ml) e dei recorder (RainViewer, DWD).
+# Trigger: push su main (metriche/modelli/dati/site), workflow_run dei due
+# workflow di training (i loro push con GITHUB_TOKEN non generano eventi push,
+# quindi serve workflow_run per aggiornare il sito a ogni training), dispatch
+# manuale e ricorrenza giornaliera. SHA delle action allineati a
+# MeteoRisk-Light-v2/.github/workflows/deploy-pages.yml.
 
 on:
   push:
@@ -14,6 +17,11 @@ on:
       - "data/**"
       - "site/**"
       - ".github/workflows/pages.yml"
+  workflow_run:
+    workflows:
+      - "Train nowcast ML (Engine A)"
+      - "Train structure ML (Engine B, DWD recorder + student)"
+    types: [completed]
   workflow_dispatch:
   schedule:
     - cron: "25 5 * * *"
@@ -29,12 +37,14 @@ concurrency:
 
 jobs:
   build:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          ref: main
           fetch-depth: 1
 
       - name: Setup Python
