@@ -2,10 +2,10 @@
  "schema": "meteorisk-nowcast-ml-model-v1",
  "engine": "nowcast_ml",
  "model_type": "numpy_mlp_patch_nowcast",
- "model_version": "nowcast_ml-20261230T220835Z",
+ "model_version": "nowcast_ml-20261230T221229Z",
  "status": "shadow_candidate",
  "active": false,
- "created_at": "2026-12-30T22:08:35Z",
+ "created_at": "2026-12-30T22:12:29Z",
  "lead_min": 5,
  "input_frames": 3,
  "frame_spacing_min": 5,
@@ -26,7 +26,7 @@
  "n_params": 47792,
  "warm_start": true,
  "training_mode": "warm_start_incremental",
- "previous_model_version": "nowcast_ml-20261230T213122Z",
+ "previous_model_version": "nowcast_ml-20261230T220835Z",
  "dataset": {
   "seed": {
    "present": true,
@@ -37,41 +37,41 @@
    "n_val": 288,
    "days": 81
   },
-  "live_batches": 2,
-  "live_samples": 8,
+  "live_batches": 3,
+  "live_samples": 12,
   "live_fetch": {
    "attempted": true,
    "appended": true,
    "error": null,
-   "target_time_iso": "2026-12-30T22:00:00Z",
+   "target_time_iso": "2026-12-30T22:05:00Z",
    "n_patches": 4,
    "rv_meta": {
     "matched": true,
-    "frame_time": 1798667400,
-    "age_s": 300
+    "frame_time": 1798668000,
+    "age_s": 0
    }
   }
  },
  "validation": {
   "n": 288,
   "n_days": 16,
-  "mse_model_q": 246.8947,
+  "mse_model_q": 250.4841,
   "mse_persistence_q": 290.5652,
-  "mae_model_q": 8.5471,
+  "mae_model_q": 8.5269,
   "mae_persistence_q": 8.215,
-  "skill_vs_persistence": 0.150295,
+  "skill_vs_persistence": 0.137942,
   "delta_mse_q_bootstrap": {
    "n_days": 16,
-   "delta_mse_q": 43.6706,
+   "delta_mse_q": 40.0811,
    "ci90": [
-    4.6554,
-    93.8733
+    2.1658,
+    91.2595
    ],
    "ci95": [
-    0.6041,
-    104.9284
+    -1.6552,
+    103.4258
    ],
-   "std_q": 109.6644
+   "std_q": 110.5787
   }
  },
  "gate": {
@@ -88,6 +88,6 @@
   "note": "Gate superato = candidato revisionabile; nessuna attivazione automatica."
  },
  "checkpoint": "models/nowcast_ml/latest.npz",
- "checkpoint_sha256": "a58641a8f46101411f8a1af34bb049d49101e31302486e9368aebeec9234019f",
+ "checkpoint_sha256": "6df94f9b6cfcdc8a21a71938aa96723739622f6ab2cb4fce2803fc8aa254e684",
  "note": "Pesi appresi con training auto-supervisionato (frame successivo); NON attivo in MeteoRisk-Light-v2."
 }
