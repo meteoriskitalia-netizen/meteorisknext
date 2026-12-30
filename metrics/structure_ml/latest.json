@@ -1,8 +1,8 @@
 {
  "schema": "meteorisk-structure-ml-metrics-v1",
  "engine": "structure_ml",
- "model_version": "structure_ml-20261230T221303Z",
- "created_at": "2026-12-30T22:13:03Z",
+ "model_version": "structure_ml-20261230T232927Z",
+ "created_at": "2026-12-30T23:29:27Z",
  "active": false,
  "dataset": {
   "n_cells": 108,
@@ -205,9 +205,9 @@
   "note": "Con 6 eventi/6 positivi la valutazione e' demo di pipeline, non evidenza statistica."
  },
  "warm_start": true,
- "previous_model_version": "structure_ml-20261230T220450Z",
+ "previous_model_version": "structure_ml-20261230T221303Z",
  "teacher_state": "cold_waiting_for_doppler_patches",
- "elapsed_s": 0.09,
+ "elapsed_s": 0.1,
  "state": "learned_shadow",
  "note": "Modello appreso in shadow: con 6 eventi/6 positivi la valutazione e' una demo di pipeline, non evidenza statistica. Attivazione solo manuale dopo gate."
 }

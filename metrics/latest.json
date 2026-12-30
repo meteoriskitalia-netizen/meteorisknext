@@ -1,6 +1,6 @@
 {
  "schema": "meteorisk-next-summary-v1",
- "generated_at": "2026-12-30T23:29:02Z",
+ "generated_at": "2026-12-30T23:29:28Z",
  "rainviewer": {
   "files": 1,
   "frames": 29,
@@ -35,7 +35,7 @@
   }
  },
  "structure_ml": {
-  "model_version": "structure_ml-20261230T221303Z",
+  "model_version": "structure_ml-20261230T232927Z",
   "state": "learned_shadow",
   "active": false,
   "warm_start": true,
