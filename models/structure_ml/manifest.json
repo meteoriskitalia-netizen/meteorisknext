@@ -1,12 +1,12 @@
 {
  "schema": "meteorisk-structure-ml-manifest-v1",
- "updated_at": "2026-12-30T21:29:41Z",
- "model_version": "structure_ml-20261230T212941Z",
+ "updated_at": "2026-12-30T22:04:50Z",
+ "model_version": "structure_ml-20261230T220450Z",
  "student": {
   "file": "models/structure_ml/student_latest.json",
   "state": "learned_shadow",
   "active": false,
-  "sha256": "5a0f33c224b9786f353e130e94dbab8d3206309beaec31181eacf51b75e2fde5"
+  "sha256": "8cb8cd2abe419ffec22eef1dc991009a7acaa811d30680644d89ed66714ee00f"
  },
  "teacher": {
   "file": "models/structure_ml/teacher_latest.json",
