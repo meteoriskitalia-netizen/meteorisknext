@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: nowcast-ml-train
+  group: ml-train-shared
   cancel-in-progress: false
 
 jobs:
