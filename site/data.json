@@ -1,0 +1,294 @@
+{
+ "schema": "meteorisknext-pages-v1",
+ "generated_at": "2026-12-30T22:00:07Z",
+ "data_updated_at": "2026-12-30T21:40:00Z",
+ "links": {
+  "repo": "https://github.com/meteoriskitalia-netizen/meteorisknext",
+  "meteorisk_v2_repo": "https://github.com/meteoriskitalia-netizen/MeteoRisk-Light-v2",
+  "meteorisk_v2_site": "https://meteoriskitalia-netizen.github.io/MeteoRisk-Light-v2/",
+  "rainviewer": "https://www.rainviewer.com/"
+ },
+ "summary": {
+  "nowcast_ml": {
+   "available": true,
+   "fallback": false,
+   "latest": {
+    "date": "2026-12-30",
+    "time_hm": "21:31",
+    "created_at": "2026-12-30T21:31:22Z",
+    "model_version": "nowcast_ml-20261230T213122Z",
+    "warm_start": true,
+    "training_mode": "warm_start_incremental",
+    "val_n": 288,
+    "val_days": 16,
+    "mse_model": 250.6702,
+    "mse_persist": 290.5652,
+    "mae_model": 8.6326,
+    "mae_persist": 8.215,
+    "skill": 0.137301,
+    "delta_ci90_low": 3.6555,
+    "delta_ci90_high": 85.7399,
+    "live_n": 4,
+    "live_days": 1,
+    "live_skill": 0.092946,
+    "live_batches_dataset": 1,
+    "live_samples_dataset": 4,
+    "gate_passed": true,
+    "gate_status": "passed",
+    "gate_reasons": [],
+    "gate_checks": {
+     "n_val_ge_100": true,
+     "skill_ge_0": true,
+     "relative_skill_ge_2pct": true,
+     "delta_ci90_low_gt_0": true
+    },
+    "status": "shadow_candidate",
+    "active": false,
+    "note": "Modello appreso (pesi reali) in shadow; nessuna attivazione automatica. Il gate si riferisce alla validazione su giorni seed tenuti fuori dal training.",
+    "fallback": false
+   },
+   "runs_total": 1,
+   "days": 1,
+   "live_batches_total": 1,
+   "live_patches_total": 4
+  },
+  "structure_ml": {
+   "available": true,
+   "fallback": false,
+   "latest": {
+    "date": "2026-12-30",
+    "time_hm": "21:29",
+    "created_at": "2026-12-30T21:29:41Z",
+    "model_version": "structure_ml-20261230T212941Z",
+    "state": "learned_shadow",
+    "active": false,
+    "warm_start": false,
+    "n_cells": 108,
+    "n_positives": 6,
+    "n_events": 6,
+    "dataset_days": [
+     "2026-12-29",
+     "2026-12-30"
+    ],
+    "auc_logistic": 0.77451,
+    "pr_auc_logistic": 0.1474,
+    "ece_logistic": 0.04728,
+    "brier_logistic": 0.072927,
+    "auc_mlp": 0.51634,
+    "pr_auc_mlp": 0.06996,
+    "auc_baseline": 0.82843,
+    "pr_auc_baseline": 0.29443,
+    "best_candidate": "logistic",
+    "delta_vs_max_dbz": -0.05392,
+    "n_folds": 6,
+    "folds_ge10": 0,
+    "gate_passed": false,
+    "gate_status": "not_passed",
+    "gate_reasons": [
+     "folds_with_ge10_positives_ge_2",
+     "candidate_roc_auc_gt_max_dbz",
+     "candidate_pr_auc_gt_max_dbz"
+    ],
+    "gate_checks": {
+     "folds_with_ge10_positives_ge_2": false,
+     "candidate_roc_auc_gt_max_dbz": false,
+     "candidate_pr_auc_gt_max_dbz": false,
+     "calibration_ece_le_0.10": true
+    },
+    "teacher_state": "cold_waiting_for_doppler_patches",
+    "label": null,
+    "fallback": false
+   },
+   "runs_total": 1,
+   "days": 1,
+   "teacher_state": "cold_waiting_for_doppler_patches"
+  },
+  "recorder": {
+   "rv_frames_total": 19,
+   "rv_days": 1,
+   "rv_files_total": 1,
+   "rv_bytes_total": 16776,
+   "rv_first": "2026-12-30T18:40:00Z",
+   "rv_last": "2026-12-30T21:40:00Z",
+   "dwd_recorded_cells": 0,
+   "dwd_recorded_positives": 0,
+   "dwd_recorded_events": 0,
+   "dwd_event_files": [],
+   "seed": {
+    "n_cells": 108,
+    "n_positives": 6,
+    "n_events": 6,
+    "days": [
+     "2026-12-29",
+     "2026-12-30"
+    ]
+   },
+   "state": {
+    "last_meso_file": "meso_20261230_2125.xml",
+    "updated_at": "2026-12-30T21:32:40Z",
+    "processed_events": 0
+   }
+  },
+  "any_gate_passed": true,
+  "activated": false,
+  "note": "Nessun modello e' attivo in MeteoRisk-Light-v2; i gate sono pre-registrati e l'attivazione e' manuale.",
+  "summary_generated_at": "2026-12-30T21:34:48Z"
+ },
+ "nowcast_ml": {
+  "rows": [
+   {
+    "date": "2026-12-30",
+    "time_hm": "21:31",
+    "created_at": "2026-12-30T21:31:22Z",
+    "model_version": "nowcast_ml-20261230T213122Z",
+    "warm_start": true,
+    "training_mode": "warm_start_incremental",
+    "val_n": 288,
+    "val_days": 16,
+    "mse_model": 250.6702,
+    "mse_persist": 290.5652,
+    "mae_model": 8.6326,
+    "mae_persist": 8.215,
+    "skill": 0.137301,
+    "delta_ci90_low": 3.6555,
+    "delta_ci90_high": 85.7399,
+    "live_n": 4,
+    "live_days": 1,
+    "live_skill": 0.092946,
+    "live_batches_dataset": 1,
+    "live_samples_dataset": 4,
+    "gate_passed": true,
+    "gate_status": "passed",
+    "gate_reasons": [],
+    "gate_checks": {
+     "n_val_ge_100": true,
+     "skill_ge_0": true,
+     "relative_skill_ge_2pct": true,
+     "delta_ci90_low_gt_0": true
+    },
+    "status": "shadow_candidate",
+    "active": false,
+    "note": "Modello appreso (pesi reali) in shadow; nessuna attivazione automatica. Il gate si riferisce alla validazione su giorni seed tenuti fuori dal training.",
+    "fallback": false,
+    "runs_that_day": 1,
+    "live_batches_day": 1,
+    "live_patches_day": 4
+   }
+  ],
+  "chart": [
+   {
+    "date": "2026-12-30",
+    "skill_pct": 13.7301
+   }
+  ]
+ },
+ "structure_ml": {
+  "rows": [
+   {
+    "date": "2026-12-30",
+    "time_hm": "21:29",
+    "created_at": "2026-12-30T21:29:41Z",
+    "model_version": "structure_ml-20261230T212941Z",
+    "state": "learned_shadow",
+    "active": false,
+    "warm_start": false,
+    "n_cells": 108,
+    "n_positives": 6,
+    "n_events": 6,
+    "dataset_days": [
+     "2026-12-29",
+     "2026-12-30"
+    ],
+    "auc_logistic": 0.77451,
+    "pr_auc_logistic": 0.1474,
+    "ece_logistic": 0.04728,
+    "brier_logistic": 0.072927,
+    "auc_mlp": 0.51634,
+    "pr_auc_mlp": 0.06996,
+    "auc_baseline": 0.82843,
+    "pr_auc_baseline": 0.29443,
+    "best_candidate": "logistic",
+    "delta_vs_max_dbz": -0.05392,
+    "n_folds": 6,
+    "folds_ge10": 0,
+    "gate_passed": false,
+    "gate_status": "not_passed",
+    "gate_reasons": [
+     "folds_with_ge10_positives_ge_2",
+     "candidate_roc_auc_gt_max_dbz",
+     "candidate_pr_auc_gt_max_dbz"
+    ],
+    "gate_checks": {
+     "folds_with_ge10_positives_ge_2": false,
+     "candidate_roc_auc_gt_max_dbz": false,
+     "candidate_pr_auc_gt_max_dbz": false,
+     "calibration_ece_le_0.10": true
+    },
+    "teacher_state": "cold_waiting_for_doppler_patches",
+    "label": null,
+    "fallback": false,
+    "runs_that_day": 1
+   }
+  ],
+  "chart": [
+   {
+    "date": "2026-12-30",
+    "logistic": 0.77451,
+    "baseline": 0.82843
+   }
+  ]
+ },
+ "recorder": {
+  "rows": [
+   {
+    "date": "2026-12-30",
+    "rv_frames": 19,
+    "rv_files": [
+     "2026-12-30.jsonl"
+    ],
+    "rv_bytes": 16776,
+    "rv_first": "2026-12-30T18:40:00Z",
+    "rv_last": "2026-12-30T21:40:00Z",
+    "rv_echo_pct": 10.904052631578946,
+    "dwd_cells": 0,
+    "dwd_positives": 0,
+    "dwd_events": 0,
+    "dwd_files": []
+   }
+  ],
+  "summary": {
+   "rv_frames_total": 19,
+   "rv_days": 1,
+   "rv_files_total": 1,
+   "rv_bytes_total": 16776,
+   "rv_first": "2026-12-30T18:40:00Z",
+   "rv_last": "2026-12-30T21:40:00Z",
+   "dwd_recorded_cells": 0,
+   "dwd_recorded_positives": 0,
+   "dwd_recorded_events": 0,
+   "dwd_event_files": [],
+   "seed": {
+    "n_cells": 108,
+    "n_positives": 6,
+    "n_events": 6,
+    "days": [
+     "2026-12-29",
+     "2026-12-30"
+    ]
+   },
+   "state": {
+    "last_meso_file": "meso_20261230_2125.xml",
+    "updated_at": "2026-12-30T21:32:40Z",
+    "processed_events": 0
+   }
+  }
+ },
+ "limits": [
+  "Dati invernali (dicembre 2026) e campioni piccoli: i risultati non sono rappresentativi della stagione convettiva.",
+  "Motore A (nowcast_ml): validazione su 16 giorni del seed (288 patch 16x16 km, non un campo nazionale); conversione VMI dBZ -> mm/h approssimata (Marshall-Palmer); RainViewer non retrocoperto nel seed (zeri in training). Gate superato = candidato revisionabile, non attivazione.",
+  "Motore B (structure_ml): 6 eventi / 6 positivi = demo di pipeline, non evidenza statistica; logistic non batte la baseline max_dbz; Teacher Doppler non addestrato (cold); recorder ORD 24 h non implementato.",
+  "Recorder RainViewer: l'API pubblica espone solo ~2 h di storico (accumulo dal 2026-12-30); uso di ricerca non commerciale con attribuzione obbligatoria. Il recorder DWD salva solo le celle estratte in data/structure_ml/events/YYYY-MM.jsonl, non i volumi HDF5.",
+  "Nessun modello e' attivo in MeteoRisk-Light-v2: active e' sempre false; l'attivazione sarebbe un passo manuale, esplicito e reversibile con fallback.",
+  "Pagina statica generata da site/build.py (solo Python stdlib) a partire da metrics/, models/ e data/; nessuna CDN esterna, nessun JavaScript."
+ ]
+}
