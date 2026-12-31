@@ -1,11 +1,11 @@
 {
  "schema": "meteorisk-next-summary-v1",
- "generated_at": "2026-12-31T11:43:08Z",
+ "generated_at": "2026-12-31T13:44:41Z",
  "rainviewer": {
   "files": 2,
-  "frames": 103,
+  "frames": 115,
   "first_frame": "2026-12-30T18:40:00Z",
-  "last_frame": "2026-12-31T11:40:00Z"
+  "last_frame": "2026-12-31T13:40:00Z"
  },
  "nowcast_ml": {
   "model_version": "nowcast_ml-20261231T110149Z",

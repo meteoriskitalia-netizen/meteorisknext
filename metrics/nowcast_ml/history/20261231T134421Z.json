@@ -1,0 +1,201 @@
+{
+ "schema": "meteorisk-nowcast-ml-metrics-v1",
+ "engine": "nowcast_ml",
+ "model_version": "nowcast_ml-20261231T134421Z",
+ "created_at": "2026-12-31T13:44:21Z",
+ "active": false,
+ "training_mode": "warm_start_incremental",
+ "warm_start": true,
+ "previous_model_version": "nowcast_ml-20261231T110149Z",
+ "dataset": {
+  "seed": {
+   "present": true,
+   "path": "/home/runner/work/meteorisknext/meteorisknext/data/nowcast_ml/seed_patches.npz",
+   "sha256": "128976cf3dfcfffc7b27716bf063eb7da2e91209b8c6dda92f3aab7aea7f9766",
+   "n": 1458,
+   "n_train": 1170,
+   "n_val": 288,
+   "days": 81
+  },
+  "live_batches": 8,
+  "live_samples": 32,
+  "live_fetch": {
+   "attempted": true,
+   "appended": true,
+   "error": null,
+   "target_time_iso": "2026-12-31T13:35:00Z",
+   "n_patches": 4,
+   "rv_meta": {
+    "matched": true,
+    "frame_time": 1798723800,
+    "age_s": 0
+   }
+  }
+ },
+ "training": {
+  "n_params": 47792,
+  "seed_epochs": 12,
+  "incremental_epochs": 4,
+  "replay_size": 512,
+  "batch": 64,
+  "lr": 0.001,
+  "seed_loss_history": [],
+  "incremental_loss_history": [
+   0.006096,
+   0.005751,
+   0.00553,
+   0.005412
+  ],
+  "elapsed_s": 5.66
+ },
+ "validation": {
+  "n": 288,
+  "n_days": 16,
+  "mse_model_q": 253.3322,
+  "mse_persistence_q": 290.5652,
+  "mae_model_q": 8.7295,
+  "mae_persistence_q": 8.215,
+  "skill_vs_persistence": 0.12814,
+  "delta_mse_q_bootstrap": {
+   "n_days": 16,
+   "delta_mse_q": 37.233,
+   "ci90": [
+    0.0383,
+    87.7499
+   ],
+   "ci95": [
+    -3.6994,
+    99.2477
+   ],
+   "std_q": 108.061
+  }
+ },
+ "seed_train_diagnostic": {
+  "n": 1170,
+  "n_days": 65,
+  "mse_model_q": 376.2861,
+  "mse_persistence_q": 545.8272,
+  "mae_model_q": 11.5811,
+  "mae_persistence_q": 12.4644,
+  "skill_vs_persistence": 0.310613,
+  "delta_mse_q_bootstrap": {
+   "n_days": 65,
+   "delta_mse_q": 169.5411,
+   "ci90": [
+    102.6389,
+    252.1528
+   ],
+   "ci95": [
+    93.6672,
+    271.2165
+   ],
+   "std_q": 374.7435
+  }
+ },
+ "live_before_update": {
+  "n": 32,
+  "n_days": 2,
+  "mse_model_q": 341.9049,
+  "mse_persistence_q": 448.7744,
+  "mae_model_q": 13.3326,
+  "mae_persistence_q": 12.7583,
+  "skill_vs_persistence": 0.238136,
+  "delta_mse_q_bootstrap": {
+   "n_days": 2,
+   "delta_mse_q": 106.8695,
+   "ci90": [
+    55.744,
+    157.995
+   ],
+   "ci95": [
+    55.744,
+    157.995
+   ],
+   "std_q": 72.3024
+  }
+ },
+ "live_after_update_diagnostic": {
+  "n": 32,
+  "n_days": 2,
+  "mse_model_q": 319.9299,
+  "mse_persistence_q": 448.7744,
+  "mae_model_q": 12.6938,
+  "mae_persistence_q": 12.7583,
+  "skill_vs_persistence": 0.287103,
+  "delta_mse_q_bootstrap": {
+   "n_days": 2,
+   "delta_mse_q": 128.8446,
+   "ci90": [
+    78.6275,
+    179.0616
+   ],
+   "ci95": [
+    78.6275,
+    179.0616
+   ],
+   "std_q": 71.0176
+  }
+ },
+ "gate": {
+  "passed": true,
+  "status": "passed",
+  "checks": {
+   "n_val_ge_100": true,
+   "skill_ge_0": true,
+   "relative_skill_ge_2pct": true,
+   "delta_ci90_low_gt_0": true
+  },
+  "reasons": [],
+  "diagnostics": {
+   "mae_model_q": 8.7295,
+   "mae_persistence_q": 8.215,
+   "mae_skill_vs_persistence": -0.062629,
+   "csi": null,
+   "fss": null
+  },
+  "spec": "nowcast_ml: n>=100, skill>=2%, delta_ci90_low>0 (MSE q-units, paired bootstrap by day)",
+  "note": "Gate superato = candidato revisionabile; nessuna attivazione automatica. MAE/CSI/FSS sono diagnostica e non modificano le soglie pre-registrate."
+ },
+ "status": "shadow_candidate",
+ "note": "Modello appreso (pesi reali) in shadow; nessuna attivazione automatica. Il gate si riferisce alla validazione su giorni seed tenuti fuori dal training.",
+ "promotion": {
+  "generated_at": "2026-12-31T13:44:26Z",
+  "version": "nowcast_ml-20261231T134421Z",
+  "candidate_archive": {
+   "path": "/home/runner/work/meteorisknext/meteorisknext/models/nowcast_ml/checkpoints/legacy/nowcast_ml-20261231T134421Z.npz",
+   "sha256": "7356280d1427689aa97a4959f9ca305969c4a3d32d5db09fee3ac2f6aac22cc4",
+   "created": true
+  },
+  "decision": {
+   "rule": "non_regression: candidate_val_mse_q <= current_val_mse_q on identical validation samples",
+   "promote": false,
+   "reason": "candidate_worse",
+   "candidate": {
+    "n": 288,
+    "n_days": 16,
+    "n_leads": 1,
+    "mse_model_q": 253.3322,
+    "mse_persistence_q": 290.5652,
+    "skill_vs_persistence": 0.12813991489689747
+   },
+   "current": {
+    "n": 288,
+    "n_days": 16,
+    "n_leads": 1,
+    "mse_model_q": 247.5065,
+    "mse_persistence_q": 290.5652,
+    "skill_vs_persistence": 0.1481894597150657
+   },
+   "delta_mse_model_q": 5.8257
+  },
+  "promoted": false,
+  "current_path": "/home/runner/work/meteorisknext/meteorisknext/models/nowcast_ml/latest.npz",
+  "current_sha256_before": "85a2d8fded95b9ffe4f84502803ac4caa1ed92279329afab4e1260566359c8da",
+  "current_sha256_after": "85a2d8fded95b9ffe4f84502803ac4caa1ed92279329afab4e1260566359c8da",
+  "current_archived": {
+   "path": "/home/runner/work/meteorisknext/meteorisknext/models/nowcast_ml/checkpoints/legacy/nowcast_ml-20261231T110149Z.npz",
+   "sha256": "85a2d8fded95b9ffe4f84502803ac4caa1ed92279329afab4e1260566359c8da",
+   "created": true
+  }
+ }
+}

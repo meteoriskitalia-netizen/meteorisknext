@@ -1,0 +1,76 @@
+{
+ "schema": "meteorisk-nowcast-ml-model-v1",
+ "engine": "nowcast_ml",
+ "model_type": "numpy_mlp_patch_nowcast",
+ "model_version": "nowcast_ml-20261231T134421Z",
+ "status": "candidate_rejected",
+ "active": false,
+ "created_at": "2026-12-31T13:44:21Z",
+ "promoted": false,
+ "promotion": {
+  "rule": "non_regression: candidate_val_mse_q <= current_val_mse_q on identical validation samples",
+  "promote": false,
+  "reason": "candidate_worse",
+  "candidate": {
+   "n": 288,
+   "n_days": 16,
+   "n_leads": 1,
+   "mse_model_q": 253.3322,
+   "mse_persistence_q": 290.5652,
+   "skill_vs_persistence": 0.12813991489689747
+  },
+  "current": {
+   "n": 288,
+   "n_days": 16,
+   "n_leads": 1,
+   "mse_model_q": 247.5065,
+   "mse_persistence_q": 290.5652,
+   "skill_vs_persistence": 0.1481894597150657
+  },
+  "delta_mse_model_q": 5.8257
+ },
+ "checkpoint": "models/nowcast_ml/candidates/20261231T134421Z.npz",
+ "checkpoint_sha256": "7356280d1427689aa97a4959f9ca305969c4a3d32d5db09fee3ac2f6aac22cc4",
+ "validation": {
+  "n": 288,
+  "n_days": 16,
+  "mse_model_q": 253.3322,
+  "mse_persistence_q": 290.5652,
+  "mae_model_q": 8.7295,
+  "mae_persistence_q": 8.215,
+  "skill_vs_persistence": 0.12814,
+  "delta_mse_q_bootstrap": {
+   "n_days": 16,
+   "delta_mse_q": 37.233,
+   "ci90": [
+    0.0383,
+    87.7499
+   ],
+   "ci95": [
+    -3.6994,
+    99.2477
+   ],
+   "std_q": 108.061
+  }
+ },
+ "gate": {
+  "passed": true,
+  "status": "passed",
+  "checks": {
+   "n_val_ge_100": true,
+   "skill_ge_0": true,
+   "relative_skill_ge_2pct": true,
+   "delta_ci90_low_gt_0": true
+  },
+  "reasons": [],
+  "diagnostics": {
+   "mae_model_q": 8.7295,
+   "mae_persistence_q": 8.215,
+   "mae_skill_vs_persistence": -0.062629,
+   "csi": null,
+   "fss": null
+  },
+  "spec": "nowcast_ml: n>=100, skill>=2%, delta_ci90_low>0 (MSE q-units, paired bootstrap by day)",
+  "note": "Gate superato = candidato revisionabile; nessuna attivazione automatica. MAE/CSI/FSS sono diagnostica e non modificano le soglie pre-registrate."
+ }
+}
