@@ -6,40 +6,159 @@ Adapted from the verified workspace prototype work_euro_tracker/proto_doppler_le
 Dependencies: numpy, scipy, h5py (installed only for structure_ml recorder/training).
 """
 import math
+import re
 
 import numpy as np
 from scipy import ndimage
 
 
+def _sval(v):
+    if isinstance(v, (bytes, np.bytes_)):
+        return v.decode("utf-8", "replace")
+    if isinstance(v, np.generic):
+        return v.item()
+    if isinstance(v, np.ndarray) and v.size == 1:
+        return _sval(v.reshape(-1)[0])
+    return v
+
+
+def _iso_utc(date_s, time_s):
+    """ODIM date (YYYYMMDD) + time (HHMMSS) -> ISO8601 UTC or None."""
+    if not date_s or not time_s:
+        return None
+    d, t = str(date_s), str(time_s)
+    if len(d) != 8 or len(t) < 6:
+        return None
+    return "%s-%s-%sT%s:%s:%sZ" % (d[0:4], d[4:6], d[6:8], t[0:2], t[2:4], t[4:6])
+
+
+def _parse_source(source):
+    """ODIM `what/source` like 'WMO:10950,NOD:demem' -> (wmo, node, site)."""
+    wmo = node = site = None
+    for part in str(source or "").replace(";", ",").split(","):
+        if ":" not in part:
+            continue
+        k, v = part.split(":", 1)
+        k, v = k.strip().upper(), v.strip()
+        if k == "WMO":
+            wmo = v
+        elif k == "NOD":
+            node = v
+            m = re.match(r"^([a-z]{2})([a-z0-9]+)$", v.lower())
+            site = m.group(2) if m else v.lower()
+    return wmo, node, site
+
+
 def load_scan(path):
+    """Decode one ODIM_H5 SCAN file (single elevation) into arrays + metadata.
+
+    Legacy keys are preserved; B2A adds radar/ODIM metadata used by the event
+    manifest and the Doppler pipeline (nyquist, wavelength, source, ISO times,
+    center azimuth, gain/offset/nodata/undetect). Missing optional attributes
+    are returned as None instead of raising.
+    """
     import h5py
     with h5py.File(path, "r") as f:
         g = f["dataset1"]
         w = g["data1/what"].attrs
         raw = g["data1/data"][:]
-        q = w["quantity"].decode() if isinstance(w["quantity"], bytes) else str(w["quantity"])
-        gain = float(w["gain"])
-        offset = float(w["offset"])
-        nodata = float(w["nodata"])
-        undetect = float(w["undetect"])
+        q = _sval(w["quantity"])
+        gain = float(_sval(w.get("gain", 1.0)))
+        offset = float(_sval(w.get("offset", 0.0)))
+        nodata = float(_sval(w.get("nodata", 255.0)))
+        undetect = float(_sval(w.get("undetect", 0.0)))
         val = raw.astype("float32") * gain + offset
         valid = (raw != nodata) & (raw != undetect)
         wg = g["where"].attrs
-        nr, nb = int(wg["nrays"]), int(wg["nbins"])
-        a1 = int(wg["a1gate"])
-        hg = g["how"].attrs
-        az = np.array(hg["startazA"], dtype=float) if "startazA" in hg else None
-        if az is None or len(az) != nr:
-            az = ((np.arange(nr) + a1) % nr) * 360.0 / nr
-        start = g["what"].attrs["starttime"].decode() if isinstance(g["what"].attrs["starttime"], bytes) else str(g["what"].attrs["starttime"])
-        end = g["what"].attrs["endtime"].decode() if isinstance(g["what"].attrs["endtime"], bytes) else str(g["what"].attrs["endtime"])
+        nr, nb = int(_sval(wg["nrays"])), int(_sval(wg["nbins"]))
+        a1 = int(_sval(wg.get("a1gate", 0)))
+        hg = g["how"].attrs if "how" in g else {}
+        az_start = np.array(hg["startazA"], dtype=float) if "startazA" in hg else None
+        if az_start is None or len(az_start) != nr:
+            az_start = ((np.arange(nr) + a1) % nr) * 360.0 / nr
+            az_center = az_start.copy()
+        else:
+            if "stopazA" in hg and len(hg["stopazA"]) == nr:
+                az_center = ((az_start + np.array(hg["stopazA"], dtype=float)) / 2.0) % 360.0
+            else:
+                az_center = az_start
+        dw = g["what"].attrs
+        start = _sval(dw.get("starttime", ""))
+        end = _sval(dw.get("endtime", ""))
+        start_date = _sval(dw.get("startdate", ""))
+        end_date = _sval(dw.get("enddate", ""))
         fw = f["where"].attrs
+        rw = f["what"].attrs if "what" in f else {}
+        rh = f["how"].attrs if "how" in f else {}
+        src_raw = _sval(rw.get("source", ""))
+        wmo, node, site = _parse_source(src_raw)
+        ni = hg.get("NI") if "NI" in hg else None
+        ni_source = "dataset1/how/NI" if ni is not None else None
+        if ni is None and "NI" in rh:
+            ni = rh.get("NI")
+            ni_source = "how/NI"
+        ni = float(ni) if ni is not None and np.isfinite(float(ni)) else None
+        wl = hg.get("wavelength", rh.get("wavelength"))
+        wl = float(wl) if wl is not None else None
         return {
-            "q": q, "el": float(wg["elangle"]), "az": az, "nb": nb, "nr": nr,
-            "r0": float(wg["rstart"]), "rs": float(wg["rscale"]), "val": val, "valid": valid,
-            "t": start, "end": end, "lat": float(fw["lat"]), "lon": float(fw["lon"]),
-            "h": float(fw["height"]),
+            # legacy keys (unchanged semantics)
+            "q": q, "el": float(_sval(wg["elangle"])), "az": az_start, "nb": nb, "nr": nr,
+            "r0": float(_sval(wg.get("rstart", 0.0))), "rs": float(_sval(wg["rscale"])),
+            "val": val, "valid": valid,
+            "t": start, "end": end, "lat": float(_sval(fw["lat"])), "lon": float(_sval(fw["lon"])),
+            "h": float(_sval(fw.get("height", 0.0))),
+            # B2A metadata
+            "a1gate": a1, "az_center": az_center, "az_start": az_start,
+            "t_start_utc": _iso_utc(start_date, start),
+            "t_end_utc": _iso_utc(end_date, end),
+            "t_volume_utc": _iso_utc(rw.get("date"), rw.get("time")),
+            "product": _sval(dw.get("product", "")),
+            "source": src_raw, "wmo": wmo, "node": node, "site": site,
+            "gain": gain, "offset": offset, "nodata": nodata, "undetect": undetect,
+            "ni": ni, "ni_source": ni_source, "wavelength_cm": wl,
+            "highprf": float(_sval(hg.get("highprf"))) if hg.get("highprf") is not None else None,
+            "lowprf": float(_sval(hg.get("lowprf"))) if hg.get("lowprf") is not None else None,
+            "scan_index": int(_sval(hg.get("scan_index"))) if hg.get("scan_index") is not None else None,
+            "task": _sval(hg.get("task", "")),
         }
+
+
+def scan_metadata(scan):
+    """Compact JSON-safe metadata summary of a decoded scan (no arrays)."""
+    val = scan["val"]
+    valid = scan["valid"]
+    n = int(valid.size)
+    nv = int(valid.sum())
+    if nv:
+        vmin = float(val[valid].min())
+        vmax = float(val[valid].max())
+    else:
+        vmin = vmax = None
+    return {
+        "quantity": scan.get("q"),
+        "elevation_deg": round(float(scan.get("el", 0.0)), 4),
+        "nrays": int(scan.get("nr", 0)),
+        "nbins": int(scan.get("nb", 0)),
+        "rstart_m": float(scan.get("r0", 0.0)),
+        "rscale_m": float(scan.get("rs", 0.0)),
+        "timestamp_start_utc": scan.get("t_start_utc"),
+        "timestamp_end_utc": scan.get("t_end_utc"),
+        "radar_site": scan.get("site"),
+        "source": scan.get("source"),
+        "gain": scan.get("gain"),
+        "offset": scan.get("offset"),
+        "nodata": scan.get("nodata"),
+        "undetect": scan.get("undetect"),
+        "nyquist": scan.get("ni"),
+        "nyquist_source": scan.get("ni_source"),
+        "scan_index": scan.get("scan_index"),
+        "product": scan.get("product"),
+        "task": scan.get("task"),
+        "n_valid": nv,
+        "valid_fraction": round(nv / n, 6) if n else 0.0,
+        "value_min": None if vmin is None else round(vmin, 3),
+        "value_max": None if vmax is None else round(vmax, 3),
+    }
 
 
 def sec(t):

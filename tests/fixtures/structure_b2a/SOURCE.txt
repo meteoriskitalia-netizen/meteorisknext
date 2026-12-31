@@ -1,0 +1,11 @@
+Real DWD Open Data fixtures (mesocyclones XML), retrieved 2026-12-31 from
+https://opendata.dwd.de/weather/radar/mesocyclones/
+License: DWD Open Data, spatial data services re-usable under CC BY 4.0 with attribution
+("Deutscher Wetterdienst (DWD) Open Data"); see https://www.dwd.de/EN/service/legal_notice/legal_notice_node.html
+
+Files (verbatim bytes, sha256):
+- meso_20261231_1005_real.xml      2402 B  6b1f97ee2aed9b3c1388d3080def167c25c4a24d82c9b9ca41e8fe70d173887c  (1 event, sites tur+mem)
+- meso_20261231_1245_real.xml      2345 B  6d9cf1fcfc44f565ab77a3cd97ed2b10b2434b9b800bf2423a86bf20f5d6e646  (1 event, elevations "1.5,4.5")
+- meso_20261230_0900_real.xml      2399 B  470e939a49008e9b9a6da2d5d081aabb5ee3bf81cd6b3a5d327f6c54a0ee9b98  (1 event, sites asb+boo)
+- meso_20261231_1400_multi_real.xml 4544 B 90820e944e417866972ccef85ec6bc9e969703d19cf2efe254bd0b95e229f470  (2 events same time+site eis, ~28 km apart)
+- meso_empty_real.xml               173 B   (valid empty XML, only radar-stations)

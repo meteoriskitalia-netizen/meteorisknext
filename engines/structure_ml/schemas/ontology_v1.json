@@ -1,0 +1,126 @@
+{
+  "schema_id": "motore_b_ontology_v1",
+  "version": "1.0.0",
+  "created_utc": "2026-12-31T15:00:00Z",
+  "title": "Motore B multilabel storm-structure ontology",
+  "multilabel": true,
+  "classes_may_overlap": true,
+  "one_hot_forbidden": true,
+  "state_values": ["NOT_PRESENT", "UNCERTAIN", "UNKNOWN", "PRESENT"],
+  "state_definitions": {
+    "PRESENT": "Evidenza sufficiente per la classe secondo la definizione; le classi possono coesistere.",
+    "NOT_PRESENT": "Evidenza positiva di assenza nel perimetro osservato (non semplice mancanza di dato).",
+    "UNCERTAIN": "Evidenza disponibile ma ambigua, contraddittoria o insufficiente a decidere; astensione motivata.",
+    "UNKNOWN": "Dato mancante o non valutabile (copertura/qualita assenti); astensione, NON assenza."
+  },
+  "rules": {
+    "no_automatic_class_from_single_feature": "Nessuna classe puo' essere assegnata automaticamente (L0/L1) sulla base di una singola feature o di un solo tipo di evidenza: servono almeno 2 tipi di evidenza distinti e, dove richiesto, i tipi obbligatori elencati per classe.",
+    "classes_are_independent": "Ogni classe ha il proprio stato; non esiste una classe esclusiva.",
+    "abstention_is_explicit": "UNKNOWN/UNCERTAIN/NOT_PRESENT vanno scritti esplicitamente per ogni classe (non omessi).",
+    "thresholds_not_here": "Nessuna soglia numerica universale vive in questa ontologia: criteri quantitativi e soglie sono in configurazioni versionate (label_config) da calibrare sui dati reali.",
+    "no_truth_from_single_model": "Una predizione del modello non e' un'etichetta di verita' (livello massimo L0/L1 finche' non rivisto/confermato).",
+    "reliability_levels_file": "schemas/label_schema_v1.json"
+  },
+  "evidence_kinds": [
+    "reflectivity",
+    "doppler",
+    "temporal",
+    "morphology",
+    "radar_geometry",
+    "environment",
+    "external",
+    "model"
+  ],
+  "classes": [
+    {
+      "id": "convective_cell",
+      "index": 1,
+      "name_it": "Cella convettiva",
+      "name_en": "Convective cell",
+      "definition": "Eco radar localizzato associato a precipitazione convettiva, con struttura e continuita' osservabili nel tempo; non e' equivalente a 'temporale severo'.",
+      "evidence_examples": ["DBZH core above background", "vertical/reflectivity structure", "spatial extent and persistence in a sequence"],
+      "present_requires_automatic": {"min_distinct_evidence_kinds": 2, "must_include_any_of": ["reflectivity"]},
+      "notes": "Candidato di base; richiede almeno riflettivita' piu' un secondo tipo di evidenza (geometria/morfologia/temporale)."
+    },
+    {
+      "id": "intense_convective_cell",
+      "index": 2,
+      "name_it": "Cella temporalesca intensa",
+      "name_en": "Intense convective cell",
+      "definition": "Cella convettiva con intensita' elevata documentata da piu' misure coerenti (es. riflettivita' elevata, estensione verticale, contenuto idrico); le soglie quantitative non sono fissate in ontologia.",
+      "evidence_examples": ["high DBZH core", "vertical extent / echo top", "VIL or hail indicators", "rapid intensification in sequence"],
+      "present_requires_automatic": {"min_distinct_evidence_kinds": 2, "must_include_any_of": ["reflectivity"]},
+      "notes": "La parola 'intensa' richiede configurazione soglie versionata e confronto con dati reali."
+    },
+    {
+      "id": "organized_convective_cell",
+      "index": 3,
+      "name_it": "Cella convettiva organizzata",
+      "name_en": "Organized convective cell",
+      "definition": "Struttura convettiva che mostra organizzazione spaziale e persistenza temporale (multi-cella, linea, sistema con moto coerente), non una singola cella isolata.",
+      "evidence_examples": ["persistent multi-cell structure", "tracking continuity", "linear or clustered morphology", "Doppler shear/organization evidence"],
+      "present_requires_automatic": {"min_distinct_evidence_kinds": 2, "must_include_any_of": ["temporal", "morphology", "doppler"]},
+      "notes": "Richiede sequenza o morfologia, non un singolo frame."
+    },
+    {
+      "id": "supercell",
+      "index": 4,
+      "name_it": "Supercella",
+      "name_en": "Supercell",
+      "definition": "Temporale organizzato e longevo con updraft rotante persistente; la classificazione automatica richiede evidenza Doppler di rotazione e persistenza e resta un'ipotesi L0/L1 finche' non rivista o confermata indipendentemente.",
+      "evidence_examples": ["persistent Doppler rotation signature", "temporal persistence of the same tracked storm", "morphology/hook-like structure", "independent confirmation"],
+      "present_requires_automatic": {"min_distinct_evidence_kinds": 2, "must_include_any_of": ["doppler"]},
+      "notes": "Un evento DWD 'mesocyclone' XML e' una rilevazione automatica del provider (proxy), non una supercella confermata; non assegnare mai da una singola feature di riflettivita'."
+    },
+    {
+      "id": "rotation_signature",
+      "index": 5,
+      "name_it": "Segnale di rotazione",
+      "name_en": "Rotation signature",
+      "definition": "Firma di rotazione nel campo di velocita' radiale Doppler (es. coppia di shear azimutale con segni opposti, persistente su piu' scansioni/elevazioni); e' una misura di segnale, non una diagnosi di mesociclone.",
+      "evidence_examples": ["dealiased VRADH azimuthal shear couplet", "vertical consistency across elevations", "persistence across consecutive scans", "radar geometry/beam height"],
+      "present_requires_automatic": {"min_distinct_evidence_kinds": 2, "must_include_any_of": ["doppler"]},
+      "notes": "La pipeline Doppler di B2A produce solo misure/evidenze (shear, span, persistenza, QC); le soglie scientifiche si definiscono dopo l'analisi dei dati reali."
+    },
+    {
+      "id": "squall_line",
+      "index": 6,
+      "name_it": "Linea temporalesca",
+      "name_en": "Squall line",
+      "definition": "Sistema convettivo lineare (celle allineate) persistente e con estensione significativa, identificato da morfologia e sequenza temporale.",
+      "evidence_examples": ["linear arrangement of convective cells", "persistence and propagation in a sequence", "Doppler/organization evidence"],
+      "present_requires_automatic": {"min_distinct_evidence_kinds": 2, "must_include_any_of": ["morphology", "temporal"]},
+      "notes": "Non assegnabile da un singolo frame o da una singola cella."
+    },
+    {
+      "id": "bow_echo",
+      "index": 7,
+      "name_it": "Bow echo",
+      "name_en": "Bow echo",
+      "definition": "Segmento convettivo con forma ad arco e evoluzione coerente all'interno di una linea o sistema organizzato.",
+      "evidence_examples": ["bow-shaped reflectivity segment", "evolution of the bow in a sequence", "morphology + tracking"],
+      "present_requires_automatic": {"min_distinct_evidence_kinds": 2, "must_include_any_of": ["morphology", "temporal"]},
+      "notes": "Richiede almeno morfologia e tempo; non assegnabile da una singola misura scalare."
+    },
+    {
+      "id": "hail_potential",
+      "index": 8,
+      "name_it": "Potenziale grandine",
+      "name_en": "Hail potential",
+      "definition": "Indicatori radar compatibili con grandine (potenziale, non conferma di grandine al suolo); la conferma richiede fonte indipendente.",
+      "evidence_examples": ["high reflectivity aloft / core", "MESH/VIL-based indicator", "vertical structure", "independent ground report for confirmation"],
+      "present_requires_automatic": {"min_distinct_evidence_kinds": 2, "must_include_any_of": ["reflectivity"]},
+      "notes": "Il nome e' 'potenziale': L0/L1 non sono conferma di grandine; L3 richiede fonte indipendente."
+    },
+    {
+      "id": "dissipation",
+      "index": 9,
+      "name_it": "Dissipazione",
+      "name_en": "Dissipation",
+      "definition": "Decadimento documentato di una struttura precedentemente identificata e tracciata (riduzione di intensita'/estensione/organizzazione fino a scomparsa), non la semplice assenza di eco.",
+      "evidence_examples": ["tracked identity before and during decay", "decreasing intensity/extent over a sequence", "loss of organization/rotation signature", "morphology change"],
+      "present_requires_automatic": {"min_distinct_evidence_kinds": 2, "must_include_any_of": ["temporal"]},
+      "notes": "Richiede identita' persistente (tracking) e confronto temporale; l'assenza di eco in un frame non basta."
+    }
+  ]
+}

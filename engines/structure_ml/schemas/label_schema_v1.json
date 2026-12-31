@@ -1,0 +1,61 @@
+{
+  "schema_id": "motore_b_label_schema_v1",
+  "version": "1.0.0",
+  "created_utc": "2026-12-31T15:00:00Z",
+  "description": "Schema delle etichette multilabel del Motore B con livelli di affidabilita' L0-L3. B2A definisce lo schema; le etichette esistenti (seed, righe recorder) NON vengono migrate automaticamente.",
+  "required_fields": [
+    "label_id", "ontology_version", "event_id", "timestamp_utc", "source",
+    "reliability_level", "method", "labels", "evidence", "created_at"
+  ],
+  "field_types": {
+    "label_id": "string (non vuoto, univoco)",
+    "ontology_version": "motore_b_ontology_v1",
+    "event_id": "string (identificativo persistente dell'evento indipendente)",
+    "observation_id": "string|null (osservazione/volume/cella di riferimento)",
+    "timestamp_utc": "ISO8601 UTC con Z",
+    "source": "string (fonte dell'etichetta, es. 'dwd_mesocyclone_xml', 'dwd_vradh_pipeline', 'expert_review', 'independent_report')",
+    "reliability_level": "L0|L1|L2|L3",
+    "method": "string (metodo/regola/modello, con versione se applicabile)",
+    "labels": "oggetto con esattamente le 9 classi di ontology_v1 e stato in state_values",
+    "class_evidence": "oggetto classe -> lista di evidenze {kind, detail, ...} per le classi non UNKNOWN (obbligatorio per PRESENT/UNCERTAIN/NOT_PRESENT)",
+    "evidence": "lista globale di evidenze {kind, detail, ...} (kind in ontology.evidence_kinds)",
+    "review": "oggetto richiesto per L2: {reviewer, reviewed_at, decision in confirmed|rejected|modified}",
+    "confirmation": "oggetto richiesto per L3: {independent_source, reference, confirmed_at, is_independent: true}",
+    "created_at": "ISO8601 UTC con Z",
+    "notes": "string libera",
+    "labels_config_version": "string (versione delle soglie/configurazioni usate, se presenti)"
+  },
+  "reliability_levels": {
+    "L0": {
+      "name": "pattern_auto",
+      "definition": "Pattern rilevato automaticamente (regola/parser/modello). NON e' verita' meteorologica confermata.",
+      "requires": ["source", "timestamp_utc", "event_id", "method", "evidence (>=1)"],
+      "is_confirmed_meteorological_truth": false
+    },
+    "L1": {
+      "name": "radar_supported_classification",
+      "definition": "Classificazione supportata da evidenza radar (riflettivita', Doppler, morfologia, sequenza, geometria). Non ancora rivista da esperto.",
+      "requires": ["source", "timestamp_utc", "event_id", "method", ">=1 evidenza di tipo radar"],
+      "is_confirmed_meteorological_truth": false
+    },
+    "L2": {
+      "name": "expert_reviewed",
+      "definition": "Etichetta rivista da un esperto identificato, con decisione registrata.",
+      "requires": ["review.reviewer", "review.reviewed_at", "review.decision"],
+      "is_confirmed_meteorological_truth": true
+    },
+    "L3": {
+      "name": "independently_confirmed",
+      "definition": "Fenomeno confermato da una fonte indipendente dalla catena radar/modello che ha prodotto l'etichetta.",
+      "requires": ["confirmation.independent_source", "confirmation.reference", "confirmation.confirmed_at", "confirmation.is_independent == true"],
+      "is_confirmed_meteorological_truth": true
+    }
+  },
+  "rules": {
+    "L0_not_truth": "L0 non e' verita' meteorologica confermata e non va presentato come tale.",
+    "per_class_state": "Ogni record ha le 9 classi esplicite; le classi possono sovrapporsi.",
+    "auto_present_needs_two_evidence_kinds": "Per L0/L1, una classe PRESENT richiede almeno 2 tipi di evidenza distinti e i tipi obbligatori della classe (ontology.classes[].present_requires_automatic).",
+    "L2_L3_fields": "L2 richiede review; L3 richiede confirmation con is_independent=true e fonte diversa dalla source dell'etichetta.",
+    "no_silent_migration": "Le etichette legacy (seed_cells_108, righe recorder B1) restano come sono; l'adozione dello schema B2A avviene solo su nuovi record versionati."
+  }
+}

@@ -1,0 +1,286 @@
+{
+ "schema": "structure_ml_event_manifest_v1",
+ "event_key": "dwd-eis-20261231T125000Z-d89a54",
+ "dwd_event_id": "9",
+ "event_time_utc": "2026-12-31T12:50:00",
+ "source": "DWD Open Data (CC BY 4.0)",
+ "site": "eis",
+ "sites": [
+  "eis",
+  "isn"
+ ],
+ "event_point": {
+  "lat": 48.515749,
+  "lon": 11.897665
+ },
+ "label": {
+  "level": "L0",
+  "source": "dwd_mesocyclone_xml_point_rule_5km",
+  "semantics": "proximity_to_dwd_mesocyclone_point_within_5km_not_rotation_measured"
+ },
+ "files": [
+  {
+   "name": "ras07-stqual-vol5minng01_sweeph5onem_dbzh_00-2026123112455700-eis-10780-hd5",
+   "kind": "dbzh",
+   "bytes": 169364,
+   "sha256": "79eef78b37418337431e8d44def5f1277e76994ebeb8d89a06ff286f2905691b"
+  },
+  {
+   "name": "ras07-stqual-vol5minng01_sweeph5onem_dbzh_01-2026123112462100-eis-10780-hd5",
+   "kind": "dbzh",
+   "bytes": 179575,
+   "sha256": "258dbaca10697549359d520b5ee3ccd7374280fc17d805e66490b3d595307fcd"
+  },
+  {
+   "name": "ras07-stqual-vol5minng01_sweeph5onem_dbzh_02-2026123112464400-eis-10780-hd5",
+   "kind": "dbzh",
+   "bytes": 196566,
+   "sha256": "280a69d57e243098f2f9d8998ab4366f920cab638878f536ede642804a62474c"
+  },
+  {
+   "name": "ras07-stqual-vol5minng01_sweeph5onem_dbzh_03-2026123112470700-eis-10780-hd5",
+   "kind": "dbzh",
+   "bytes": 214234,
+   "sha256": "d607aa4e7a0b56fc90993ddff1958623b98e9cea4e79c8e894e3db40530dc9b9"
+  },
+  {
+   "name": "ras07-stqual-vol5minng01_sweeph5onem_dbzh_04-2026123112473000-eis-10780-hd5",
+   "kind": "dbzh",
+   "bytes": 215137,
+   "sha256": "14451e4efe547ed4e4a6b67977095b31f8412673a2166c8ddb29039e792bb7d9"
+  },
+  {
+   "name": "ras07-stqual-vol5minng01_sweeph5onem_dbzh_05-2026123112480100-eis-10780-hd5",
+   "kind": "dbzh",
+   "bytes": 255616,
+   "sha256": "09444c39fd8a914b9fba72afbf86947453f81fd18bc4ab7e3daaa192e36db3b4"
+  },
+  {
+   "name": "ras07-stqual-vol5minng01_sweeph5onem_dbzh_06-2026123112482200-eis-10780-hd5",
+   "kind": "dbzh",
+   "bytes": 150633,
+   "sha256": "9760b0be935630b457f39ec17fff82108af0aa1791f62b3f3a5d174b696fb018"
+  },
+  {
+   "name": "ras07-stqual-vol5minng01_sweeph5onem_dbzh_07-2026123112483600-eis-10780-hd5",
+   "kind": "dbzh",
+   "bytes": 113962,
+   "sha256": "1d33d4cde3edc37bcbca349bfffc3d6f627825653a92412a55d711427727eb23"
+  },
+  {
+   "name": "ras07-stqual-vol5minng01_sweeph5onem_dbzh_08-2026123112484900-eis-10780-hd5",
+   "kind": "dbzh",
+   "bytes": 99442,
+   "sha256": "ba3bd3ea5f280bf47fdaaa1243c1513f582d139d82e2e929015bb049573e2ce9"
+  },
+  {
+   "name": "ras07-stqual-vol5minng01_sweeph5onem_dbzh_09-2026123112490200-eis-10780-hd5",
+   "kind": "dbzh",
+   "bytes": 85069,
+   "sha256": "3b7a00ab01836bb64610d439bcfd18a1e665e75394f758cdebb972d11ff39f32"
+  },
+  {
+   "name": "ras07-stqual-vol5minng01_sweeph5onem_vradh_00-2026123112455700-eis-10780-hd5",
+   "kind": "vradh",
+   "bytes": 140890,
+   "sha256": "6d38c86bcc61d31dff6850c838fc18312a65a4accf03c4625a4d35a97de04c28"
+  },
+  {
+   "name": "ras07-stqual-vol5minng01_sweeph5onem_vradh_01-2026123112462100-eis-10780-hd5",
+   "kind": "vradh",
+   "bytes": 148200,
+   "sha256": "0f5034cc15373ed772907ed189590c3cb0ab3443e5115d7ffa96ddef21802242"
+  },
+  {
+   "name": "ras07-stqual-vol5minng01_sweeph5onem_vradh_02-2026123112464400-eis-10780-hd5",
+   "kind": "vradh",
+   "bytes": 158240,
+   "sha256": "ae434f009be619bcb4135f45aa671a13ea86f0b782e51cae47a14ed98319eabf"
+  },
+  {
+   "name": "ras07-stqual-vol5minng01_sweeph5onem_vradh_03-2026123112470700-eis-10780-hd5",
+   "kind": "vradh",
+   "bytes": 168956,
+   "sha256": "73b3e00d27305a9410d1668de926d31f5c9e31a4092c263238bc3425a3efaacf"
+  },
+  {
+   "name": "ras07-stqual-vol5minng01_sweeph5onem_vradh_04-2026123112473000-eis-10780-hd5",
+   "kind": "vradh",
+   "bytes": 184295,
+   "sha256": "d5d6db540466da8f7bc06935881ab270462503d3c1b3710c0b08bfea143ad5c6"
+  },
+  {
+   "name": "ras07-stqual-vol5minng01_sweeph5onem_vradh_05-2026123112480100-eis-10780-hd5",
+   "kind": "vradh",
+   "bytes": 215764,
+   "sha256": "6dc645a8236e055a2f138d4a2db24db196c5d8e21644b0acad4c050d7555f8fa"
+  },
+  {
+   "name": "ras07-stqual-vol5minng01_sweeph5onem_vradh_06-2026123112482200-eis-10780-hd5",
+   "kind": "vradh",
+   "bytes": 130831,
+   "sha256": "e747858f2ecae25fd0bd5895e6fa8768d70fa7455ac9bf03c84d6317e183834b"
+  },
+  {
+   "name": "ras07-stqual-vol5minng01_sweeph5onem_vradh_07-2026123112483600-eis-10780-hd5",
+   "kind": "vradh",
+   "bytes": 103640,
+   "sha256": "39deb7800070d08ffcdf196f7d66ee2efd7fd78f3065aff5565f242f96b92978"
+  },
+  {
+   "name": "ras07-stqual-vol5minng01_sweeph5onem_vradh_08-2026123112484900-eis-10780-hd5",
+   "kind": "vradh",
+   "bytes": 92678,
+   "sha256": "591c70fdaf51c2ffeadda88e944be012d015d4b5b7346b15888ac17072529911"
+  },
+  {
+   "name": "ras07-stqual-vol5minng01_sweeph5onem_vradh_09-2026123112490200-eis-10780-hd5",
+   "kind": "vradh",
+   "bytes": 81903,
+   "sha256": "5668fc0012d38e4875104237e86cb7ec02143994851f86489dd2a058e286a86d"
+  }
+ ],
+ "scan_summary": {
+  "dbzh": {
+   "n_scans": 10,
+   "quantities": [
+    "DBZH"
+   ],
+   "elevations_deg": [
+    0.4999,
+    1.4996,
+    2.4994,
+    3.4991,
+    4.4989,
+    5.4987,
+    7.998,
+    12.0026,
+    17.0013,
+    24.9994
+   ],
+   "nrays": [
+    360
+   ],
+   "nbins": [
+    240,
+    496,
+    720
+   ],
+   "rstart_m": [
+    0.0
+   ],
+   "rscale_m": [
+    250.0
+   ],
+   "gain": [
+    0.002929821616590115
+   ],
+   "offset": [
+    -64.00292982161659
+   ],
+   "nodata": [
+    65535.0
+   ],
+   "undetect": [
+    0.0
+   ],
+   "nyquist": [
+    31.883249705939278,
+    31.883249705939285,
+    32.01609657971403
+   ],
+   "nyquist_source": [
+    "dataset1/how/NI"
+   ],
+   "valid_fraction_min_max": [
+    0.241215,
+    0.412731
+   ],
+   "n_valid_total": 624110,
+   "value_min": -44.174,
+   "value_max": 60.851,
+   "timestamp_start_utc": "2026-12-31T12:45:35Z",
+   "timestamp_end_utc": "2026-12-31T12:49:02Z",
+   "products": [
+    "SCAN"
+   ]
+  },
+  "vradh": {
+   "n_scans": 10,
+   "quantities": [
+    "VRADH"
+   ],
+   "elevations_deg": [
+    0.4999,
+    1.4996,
+    2.4994,
+    3.4991,
+    4.4989,
+    5.4987,
+    7.998,
+    12.0026,
+    17.0013,
+    24.9994
+   ],
+   "nrays": [
+    360
+   ],
+   "nbins": [
+    240,
+    496,
+    720
+   ],
+   "rstart_m": [
+    0.0
+   ],
+   "rscale_m": [
+    250.0
+   ],
+   "gain": [
+    0.003906369212927641
+   ],
+   "offset": [
+    -128.0
+   ],
+   "nodata": [
+    65535.0
+   ],
+   "undetect": [
+    0.0
+   ],
+   "nyquist": [
+    31.883249705939278,
+    31.883249705939285,
+    32.01609657971403
+   ],
+   "nyquist_source": [
+    "dataset1/how/NI"
+   ],
+   "valid_fraction_min_max": [
+    0.189429,
+    0.364217
+   ],
+   "n_valid_total": 511806,
+   "value_min": -32.024,
+   "value_max": 32.024,
+   "timestamp_start_utc": "2026-12-31T12:45:35Z",
+   "timestamp_end_utc": "2026-12-31T12:49:02Z",
+   "products": [
+    "SCAN"
+   ]
+  }
+ },
+ "status": "ok:4_cells",
+ "observations_manifest_note": "per-observation archive manifests (quality/geometry/validity mask) are produced by engines.structure_ml.archive in the out-of-git radar archive; this compact summary is what the Git repo keeps",
+ "cells": {
+  "n": 4,
+  "n_positive": 1,
+  "rule": {
+   "min_dbz": 35.0,
+   "min_area_km2": 3.0,
+   "label_radius_km": 5.0,
+   "positive_semantics": "proximity_to_dwd_mesocyclone_point_within_5km_not_rotation_measured"
+  }
+ },
+ "total_bytes_downloaded": 3104995
+}

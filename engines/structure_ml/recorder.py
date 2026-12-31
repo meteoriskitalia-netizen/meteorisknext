@@ -1,26 +1,46 @@
 # -*- coding: utf-8 -*-
-"""Lightweight DWD recorder for structure_ml (DWD 48 h window, 5 min).
+"""DWD recorder for structure_ml (DWD 48 h window, 5 min XML; B2A fix).
 
 What it does on each run:
-  1. reads DWD `mesocyclones/` listing (last ~48 h) and fetches only the new
-     XML files since recorder_state.json `last_meso_file`;
-  2. parses non-empty mesocyclone events (time, lat/lon, site, shear/rotation);
-  3. for each new event (max --max-events per run) downloads the matching
-     DWD `sweep_vol_z` + `sweep_vol_v` volume slices, extracts >=35 dBZ 2D
-     cells with the verified ODIM prototype logic and appends them (with the
-     operational DWD event label) to data/structure_ml/events/YYYY-MM.jsonl;
-  4. advances the state file so nothing is processed twice.
+  1. reads DWD `mesocyclones/` listing (last ~48 h) and fetches only the XML
+     files newer than recorder_state.json `last_meso_file`;
+  2. parses every XML with a namespace-safe, error-reporting parser
+     (`parse_meso_document` / `parse_meso_xml`): real DWD XML has
+     `<elevation site="mem" units="deg">1.5,4.5</elevation>` and can contain
+     several `<event>` elements, XML namespaces, missing optional fields,
+     valid empty documents (no event) or malformed/truncated payloads;
+  3. preserves the original XML bytes of non-empty files (and any malformed
+     payload) under data/structure_ml/meso_xml/YYYY/MM/ and records parse or
+     fetch errors in data/structure_ml/recorder_errors.jsonl (nothing is
+     swallowed silently);
+  4. for each new event (max --max-events per run) downloads the matching
+     DWD `sweep_vol_z` (DBZH) + `sweep_vol_v` (VRADH) volume slices, extracts
+     >=35 dBZ 2D cells with the verified ODIM prototype logic, appends them
+     to data/structure_ml/events/YYYY-MM.jsonl and writes a small per-event
+     manifest with radar/quality metadata (no raw HDF5 volume in git);
+  5. advances `last_meso_file` only across files that were fetched, parsed
+     and whose events are resolved (processed or permanently failed). A
+     transient failure is retried on the next run (up to --max-attempts),
+     never marked as processed and never advances the state past it.
 
-First run (no state): initialises the baseline to the latest listing file
-(the 108-cell compact seed already covers the current 48 h demo window).
-ORD 24 h (MeteoGate/S3) is the next source to add; DWD is fully supported.
-NOAA/OPERA/DWD attribution: DWD Open Data (radar), free/open access terms.
+LABEL SEMANTICS (B2A, unchanged rule, now explicit in every row)
+  `label=1` means "cell whose border is nearest to the DWD mesocyclone XML
+  point, within 5 km" (1 positive per event). It is an L0 automatic pattern
+  derived from a DWD operational detection, NOT a confirmed supercell and NOT
+  a measured rotation. Each row carries label_source / label_level /
+  label_timestamp_utc / event_id / dwd_event_id so the provenance is explicit.
+  `parse_meso_xml` no longer crashes: it returns the events actually parsed,
+  with per-document errors in the returned metadata.
+
+DWD Open Data (radar): free/open access, attribution required, CC BY 4.0 on
+spatial data services (see docs/MOTORE_B_RADAR_ARCHIVE.md). ORD 24 h is the next source
+to add (not implemented in B2A).
 """
 import argparse
 import concurrent.futures as cf
 import datetime as dt
+import hashlib
 import json
-import math
 import re
 import sys
 import tempfile
@@ -32,6 +52,34 @@ ROOT_DEFAULT = Path(__file__).resolve().parents[2]
 DWD = "https://opendata.dwd.de/weather/radar"
 UA = {"User-Agent": "MeteoRisk-Learn/meteorisknext (non-commercial research; DWD open data)"}
 MESO_URL = DWD + "/mesocyclones/"
+LABEL_LEVEL = "L0"
+LABEL_SOURCE = "dwd_mesocyclone_xml_point_rule_5km"
+LABEL_SEMANTICS = ("proximity_to_dwd_mesocyclone_point_within_5km_"
+                   "not_rotation_measured")
+RECORDER_SCHEMA = "structure_ml_recorder_state_v2"
+MESO_XML_RE = re.compile(r"^meso_(\d{8})_(\d{4})\.xml$")
+MANDATORY_FIELDS = ("time", "lat", "lon")
+OPTIONAL_NUMERIC_FIELDS = (
+    ("shear_mean", "mesocyclone_shear_mean"),
+    ("shear_max", "mesocyclone_shear_max"),
+    ("momentum_mean", "mesocyclone_momentum_mean"),
+    ("momentum_max", "mesocyclone_momentum_max"),
+    ("diameter_km", "mesocyclone_diameter"),
+    ("diameter_equivalent_km", "mesocyclone_diameter_equivalent"),
+    ("top_km", "mesocyclone_top"),
+    ("base_km", "mesocyclone_base"),
+    ("echotop_km", "mesocyclone_echotop"),
+    ("vil", "mesocyclone_vil"),
+    ("shear_vectors", "mesocyclone_shear_vectors"),
+    ("shear_features", "mesocyclone_shear_features"),
+    ("mean_dbz", "mean_dbz"),
+    ("max_dbz", "max_dbz"),
+    ("velocity_max", "mesocyclone_velocity_max"),
+    ("rotmax", "mesocyclone_velocity_rotational_max"),
+    ("rotmean", "mesocyclone_velocity_rotational_mean"),
+    ("rotmax_ground", "mesocyclone_velocity_rotational_max_closest_to_ground"),
+    ("intensity", "meso_intensity"),
+)
 
 
 def now_iso():
@@ -55,32 +103,262 @@ def list_links(url, pattern):
     return sorted(set(re.findall(pattern, html)))
 
 
-def parse_meso_xml(xml_bytes, fname):
-    root = ET.fromstring(xml_bytes)
-    events = []
-    for ev in root.findall(".//event"):
-        tm = ev.findtext("time")
-        lat = ev.findtext(".//moving-point/latitude")
-        lon = ev.findtext(".//moving-point/longitude")
-        site = ev.findtext(".//elevations/elevation")
-        if not tm or lat is None or lon is None or not site:
+# ---------------------------------------------------------------------------
+# DWD mesocyclones XML parser (namespace-safe, error-reporting)
+# ---------------------------------------------------------------------------
+class MesoXMLError(ValueError):
+    """Raised only when strict parsing is requested (raise_on_error=True)."""
+
+
+def _local(tag):
+    if not isinstance(tag, str):
+        return ""
+    return tag.rsplit("}", 1)[-1] if "}" in tag else tag
+
+
+def _children(elem, name):
+    return [c for c in list(elem) if _local(c.tag) == name]
+
+
+def _find_path(elem, names):
+    cur = [elem]
+    for nm in names:
+        nxt = []
+        for c in cur:
+            nxt.extend(_children(c, nm))
+        cur = nxt
+        if not cur:
+            return []
+    return cur
+
+
+def _first_text(elem, names):
+    for node in _find_path(elem, names):
+        if node.text is not None and node.text.strip() != "":
+            return node.text.strip()
+    return None
+
+
+def _iter_local(elem, name):
+    return [n for n in elem.iter() if _local(n.tag) == name]
+
+
+def _attr_local(elem, name):
+    for k, v in elem.attrib.items():
+        if _local(k).lower() == name.lower():
+            return v
+    return None
+
+
+def _to_float(text, field, errors, event_ref):
+    if text is None:
+        return None
+    s = str(text).strip()
+    if s == "":
+        return None
+    try:
+        val = float(s)
+    except (TypeError, ValueError):
+        errors.append({"code": "bad_number", "field": field, "value": s,
+                       "event_ref": event_ref})
+        return None
+    if val != val or val in (float("inf"), float("-inf")):
+        errors.append({"code": "bad_number", "field": field, "value": s,
+                       "event_ref": event_ref})
+        return None
+    return val
+
+
+def _parse_elevations(ev, errors, event_ref):
+    """Return (elevations_map, sites, first_elev_text, first_site)."""
+    elev_map = {}
+    sites = []
+    first_text = None
+    for el in _iter_local(ev, "elevation"):
+        site = (_attr_local(el, "site") or "").strip().lower()
+        txt = (el.text or "").strip()
+        if first_text is None and txt:
+            first_text = txt
+        if not site:
+            errors.append({"code": "missing_elevation_site", "event_ref": event_ref,
+                           "value": txt})
             continue
-        site = site.attrib.get("site", "").strip().lower()
-        events.append({
-            "file": fname, "id": ev.attrib.get("ID"),
-            "time": tm.strip(), "lat": float(lat), "lon": float(lon),
-            "site": site,
-            "shear_mean": ev.findtext(".//mesocyclone_shear_mean"),
-            "shear_max": ev.findtext(".//mesocyclone_shear_max"),
-            "speed": ev.findtext(".//polar_motion/speed"),
-            "max_dbz": ev.findtext(".//max_dbz"),
-            "intensity": ev.findtext(".//meso_intensity"),
-            "elev": ev.findtext(".//elevations/elevation"),
-            "rotmax": ev.findtext(".//mesocyclone_velocity_rotational_max"),
-        })
-    return events
+        vals = []
+        for tok in txt.replace(";", ",").split(","):
+            tok = tok.strip()
+            if not tok:
+                continue
+            try:
+                vals.append(float(tok))
+            except ValueError:
+                errors.append({"code": "bad_elevation_value", "site": site,
+                               "value": tok, "event_ref": event_ref})
+        if site not in elev_map:
+            elev_map[site] = []
+            sites.append(site)
+        elev_map[site].extend(vals)
+    return elev_map, sites, first_text
 
 
+def _parse_event(ev, idx, fname):
+    errors = []
+    ev_ref = {"file": fname, "index": idx, "dwd_id": _attr_local(ev, "ID")}
+    ref_short = "%s#%d" % (fname, idx)
+
+    tm = _first_text(ev, ["time"])
+    lat_txt = _first_text(ev, ["location", "area", "ellipse", "moving-point", "latitude"])
+    if lat_txt is None:
+        lat_txt = _first_text(ev, ["moving-point", "latitude"])
+    lon_txt = _first_text(ev, ["location", "area", "ellipse", "moving-point", "longitude"])
+    if lon_txt is None:
+        lon_txt = _first_text(ev, ["moving-point", "longitude"])
+
+    missing = [name for name, val in (("time", tm), ("lat", lat_txt), ("lon", lon_txt))
+               if val is None]
+    if tm is not None:
+        try:
+            dt.datetime.strptime(tm, "%Y-%m-%dT%H:%M:%S")
+        except ValueError:
+            errors.append({"code": "bad_time", "value": tm, "event_ref": ref_short})
+            missing.append("time")
+            tm = None
+    lat = _to_float(lat_txt, "lat", errors, ref_short)
+    lon = _to_float(lon_txt, "lon", errors, ref_short)
+    if lat is not None and not (-90.0 <= lat <= 90.0):
+        errors.append({"code": "out_of_range", "field": "lat", "value": lat,
+                       "event_ref": ref_short})
+        lat = None
+        missing.append("lat")
+    if lon is not None and not (-180.0 <= lon <= 180.0):
+        errors.append({"code": "out_of_range", "field": "lon", "value": lon,
+                       "event_ref": ref_short})
+        lon = None
+        missing.append("lon")
+    if missing:
+        errors.append({"code": "event_skipped_missing_fields",
+                       "missing": sorted(set(missing)), "event_ref": ref_short})
+        return None, errors
+
+    elev_map, sites, first_elev_text = _parse_elevations(ev, errors, ref_short)
+    if not sites:
+        errors.append({"code": "missing_elevations", "event_ref": ref_short})
+
+    missing_optional = []
+    out = {
+        "file": fname,
+        "id": _attr_local(ev, "ID"),
+        "time": tm,
+        "lat": lat,
+        "lon": lon,
+        "site": sites[0] if sites else None,
+        "sites": sites,
+        "elevations": elev_map,
+        "elev": first_elev_text,
+    }
+    for key, xml_name in OPTIONAL_NUMERIC_FIELDS:
+        raw = _first_text(ev, [xml_name])
+        if raw is None:
+            # fall back to a document-order search for the local name
+            nodes = _iter_local(ev, xml_name)
+            raw = nodes[0].text.strip() if nodes and nodes[0].text else None
+        if raw is None and key == "speed":
+            raw = None
+        val = _to_float(raw, key, errors, ref_short)
+        out[key] = val
+        if raw is None:
+            missing_optional.append(key)
+    speed_txt = _first_text(ev, ["polar_motion", "speed"])
+    if speed_txt is None:
+        nodes = _iter_local(ev, "speed")
+        speed_txt = nodes[0].text.strip() if nodes and nodes[0].text else None
+    out["speed"] = _to_float(speed_txt, "speed", errors, ref_short)
+    if speed_txt is None:
+        missing_optional.append("speed")
+    major = _first_text(ev, ["major_axis"])
+    if major is None:
+        nodes = _iter_local(ev, "major_axis")
+        major = nodes[0].text.strip() if nodes and nodes[0].text else None
+    minor = _first_text(ev, ["minor_axis"])
+    if minor is None:
+        nodes = _iter_local(ev, "minor_axis")
+        minor = nodes[0].text.strip() if nodes and nodes[0].text else None
+    out["major_axis_km"] = _to_float(major, "major_axis_km", errors, ref_short)
+    out["minor_axis_km"] = _to_float(minor, "minor_axis_km", errors, ref_short)
+    out["missing_optional_fields"] = sorted(missing_optional)
+    return out, errors
+
+
+def parse_meso_document(xml_bytes, fname=""):
+    """Parse one DWD mesocyclones XML payload without ever raising.
+
+    Returns a dict:
+      {file, bytes, sha256, events: [...], errors: [...], n_events,
+       empty: bool, has_events: bool, root: str|None}
+    `empty` is True for a valid XML document with no <event> (DWD publishes
+    an empty `nowcast-data` with only <radar-stations> every 5 min). Malformed
+    or empty-byte payloads produce an `errors` entry (`malformed_xml` or
+    `empty_file`) and zero events; the caller decides how to log/retry them.
+    """
+    body = xml_bytes if isinstance(xml_bytes, (bytes, bytearray)) else (
+        str(xml_bytes).encode("utf-8") if xml_bytes is not None else b"")
+    body = bytes(body)
+    doc = {
+        "file": fname,
+        "bytes": len(body),
+        "sha256": hashlib.sha256(body).hexdigest(),
+        "events": [],
+        "errors": [],
+        "n_events": 0,
+        "empty": True,
+        "has_events": False,
+        "root": None,
+    }
+    if len(body.strip()) == 0:
+        doc["errors"].append({"code": "empty_file", "file": fname})
+        return doc
+    try:
+        root = ET.fromstring(body)
+    except ET.ParseError as exc:
+        doc["errors"].append({"code": "malformed_xml", "file": fname,
+                              "detail": str(exc)})
+        return doc
+    doc["root"] = _local(root.tag)
+    if doc["root"] != "nowcast-data":
+        doc["errors"].append({"code": "unexpected_root", "file": fname,
+                              "detail": doc["root"]})
+    event_nodes = [n for n in root.iter() if _local(n.tag) == "event"]
+    for idx, ev in enumerate(event_nodes):
+        parsed, errs = _parse_event(ev, idx, fname)
+        doc["errors"].extend(errs)
+        if parsed is not None:
+            doc["events"].append(parsed)
+    doc["n_events"] = len(doc["events"])
+    doc["has_events"] = doc["n_events"] > 0
+    doc["empty"] = doc["n_events"] == 0
+    return doc
+
+
+def parse_meso_xml(xml_bytes, fname="", errors=None, raise_on_error=False):
+    """Return the list of parsed events for one DWD XML payload.
+
+    Backwards-compatible signature `(xml_bytes, fname)`. `errors` (list, opt.)
+    receives every parse/validation error dict. With `raise_on_error=True` a
+    malformed/empty-byte document raises `MesoXMLError` after errors are
+    recorded; default is lenient (returns [] and records the error).
+    """
+    doc = parse_meso_document(xml_bytes, fname)
+    if errors is not None:
+        errors.extend(doc["errors"])
+    if raise_on_error and any(e.get("code") in ("malformed_xml", "empty_file")
+                              for e in doc["errors"]):
+        raise MesoXMLError("; ".join("%s: %s" % (e.get("code"), e.get("detail", e.get("file")))
+                                     for e in doc["errors"]))
+    return doc["events"]
+
+
+# ---------------------------------------------------------------------------
+# Volume plan + event processing
+# ---------------------------------------------------------------------------
 def make_volume_plan(site, event_dt):
     """Return {prod: [(filename, dt)]} selected for the event window."""
     start = event_dt - dt.timedelta(minutes=8)
@@ -112,51 +390,170 @@ def make_volume_plan(site, event_dt):
     return out
 
 
+def event_key_for(ev):
+    """Canonical per-observation key: `dwd-<site>-<YYYYMMDDTHHMMSSZ>-<loc6>`.
+
+    DWD XML `ID` is NOT persistent (measured 2026-12-31: the same ID is reused
+    for different events and consecutive detections of the same cell change
+    ID). The key is therefore built from time + site + rounded location, not
+    from the DWD ID. The location suffix is required because one real XML
+    (meso_20261231_1400.xml) contains TWO events with the same time and site
+    ~28 km apart (IDs 2 and 4, both eis at 14:00). The key identifies the
+    DETECTION (observation); contiguous detections are then grouped into
+    persistent independent events by engines/structure_ml/events.py.
+    """
+    tm = ev.get("time") or "unknown"
+    compact = tm.replace("-", "").replace(":", "")
+    if not compact.endswith("Z"):
+        compact += "Z"
+    site = ev.get("site") or "unknown"
+    loc = "%.4f|%.4f" % (float(ev.get("lat", 0.0)), float(ev.get("lon", 0.0)))
+    loc_h = hashlib.sha1(loc.encode("ascii")).hexdigest()[:6]
+    return "dwd-%s-%s-%s" % (site, compact, loc_h)
+
+
+def _xml_raw_subdir(fname):
+    m = MESO_XML_RE.match(Path(fname).name)
+    if m:
+        return "%s/%s" % (m.group(1)[:4], m.group(1)[4:6])
+    return "unknown"
+
+
+def save_raw_xml(root, fname, body):
+    """Persist original XML bytes (only non-empty payloads). Returns relpath+sha."""
+    if isinstance(body, str):
+        body = body.encode("utf-8")
+    else:
+        body = bytes(body)
+    safe = Path(fname).name
+    rel = Path("data") / "structure_ml" / "meso_xml" / _xml_raw_subdir(safe) / safe
+    p = Path(root) / rel
+    p.parent.mkdir(parents=True, exist_ok=True)
+    if not p.exists() or p.read_bytes() != body:
+        p.write_bytes(body)
+    return {"path": str(rel).replace("\\", "/"), "bytes": len(body),
+            "sha256": hashlib.sha256(body).hexdigest()}
+
+
+def _append_error_log(root, entries):
+    if not entries:
+        return
+    p = Path(root) / "data" / "structure_ml" / "recorder_errors.jsonl"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    with open(p, "a", encoding="utf-8", newline="\n") as fh:
+        for e in entries:
+            fh.write(json.dumps(e, ensure_ascii=False, separators=(",", ":")) + "\n")
+
+
 def process_event(root, ev, max_files_per_prod=12, timeout=30):
-    """Download the event volume slices, extract cells, append rows. Returns inserted count."""
+    """Download event volume slices (DBZH + VRADH), extract cells, append rows.
+
+    Returns (inserted_count, status). Writes a small per-event manifest with
+    radar metadata (never the raw HDF5 volume). `no_sweep_vol_z_in_window`
+    and `no_decodable_z_scans` are transient/retryable statuses; the caller
+    decides retry policy.
+    """
     from engines.structure_ml import odim  # local import: needs h5py/scipy only here
 
-    site = ev["site"]
+    site = ev.get("site")
+    if not site:
+        return 0, "missing_site"
     event_dt = dt.datetime.strptime(ev["time"], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=dt.timezone.utc)
     plan = make_volume_plan(site, event_dt)
     z_items = plan["sweep_vol_z"]["items"][:max_files_per_prod]
     v_items = plan["sweep_vol_v"]["items"][:max_files_per_prod]
     if not z_items:
         return 0, "no_sweep_vol_z_in_window"
-    jobs = [(plan["sweep_vol_z"]["base"] + name, fname) for _, name in z_items]
-    jobs += [(plan["sweep_vol_v"]["base"] + name, fname) for _, name in v_items]
+    jobs = [(plan["sweep_vol_z"]["base"] + name, name, "dbzh") for _, name in z_items]
+    jobs += [(plan["sweep_vol_v"]["base"] + name, name, "vradh") for _, name in v_items]
     z_names = {name for _, name in z_items}
+    key = event_key_for(ev)
+    manifest = {
+        "schema": "structure_ml_event_manifest_v1",
+        "event_key": key,
+        "dwd_event_id": ev.get("id"),
+        "event_time_utc": ev["time"],
+        "source": "DWD Open Data (CC BY 4.0)",
+        "site": site,
+        "sites": ev.get("sites") or [site],
+        "event_point": {"lat": ev["lat"], "lon": ev["lon"]},
+        "label": {"level": LABEL_LEVEL, "source": LABEL_SOURCE,
+                  "semantics": LABEL_SEMANTICS},
+        "files": [],
+        "scan_summary": {"dbzh": {}, "vradh": {}},
+        "status": None,
+    }
+    total_bytes = 0
     with tempfile.TemporaryDirectory(prefix="structure_ml_") as td:
         td = Path(td)
+
         def dl(job):
-            url, name = job
+            url, name, kind = job
             data = http_get(url, timeout=timeout, retries=1)
             (td / name).write_bytes(data)
-            return len(data)
-        total_bytes = 0
+            return {"name": name, "kind": kind, "bytes": len(data),
+                    "sha256": hashlib.sha256(data).hexdigest()}
+
+        file_meta = []
         with cf.ThreadPoolExecutor(max_workers=6) as ex:
-            for n in ex.map(dl, jobs):
-                total_bytes += n
+            for meta in ex.map(dl, jobs):
+                file_meta.append(meta)
+                total_bytes += meta["bytes"]
+        manifest["files"] = sorted(file_meta, key=lambda m: (m["kind"], m["name"]))
         zscans, vscans = [], []
         for p in sorted(td.iterdir()):
             try:
                 sc = odim.load_scan(str(p))
-            except Exception:
+            except Exception as exc:
+                manifest.setdefault("decode_errors", []).append(
+                    {"file": p.name, "error": repr(exc)})
                 continue
             (zscans if p.name in z_names else vscans).append(sc)
-        if not zscans:
-            return 0, "no_decodable_z_scans"
         zscans.sort(key=lambda s: (odim.sec(s["t"]), s["el"]))
         vscans.sort(key=lambda s: (odim.sec(s["t"]), s["el"]))
+        manifest["scan_summary"] = {
+            "dbzh": _summarize_scans([odim.scan_metadata(s) for s in zscans]),
+            "vradh": _summarize_scans([odim.scan_metadata(s) for s in vscans]),
+        }
+        manifest["observations_manifest_note"] = (
+            "per-observation archive manifests (quality/geometry/validity mask) are "
+            "produced by engines.structure_ml.archive in the out-of-git radar archive; "
+            "this compact summary is what the Git repo keeps")
+        if not zscans:
+            manifest["status"] = "no_decodable_z_scans"
+            _write_event_manifest(root, key, manifest)
+            return 0, "no_decodable_z_scans"
         cells = odim.volume_cells(zscans, ev["lat"], ev["lon"])
+
+    manifest["cells"] = {
+        "n": len(cells),
+        "n_positive": int(sum(int(c.get("label", 0)) for c in cells)),
+        "rule": {"min_dbz": 35.0, "min_area_km2": 3.0, "label_radius_km": 5.0,
+                 "positive_semantics": LABEL_SEMANTICS},
+    }
+    manifest["status"] = ("ok:%d_cells" % len(cells)) if cells else "no_cells_ge35dbz"
+    manifest["total_bytes_downloaded"] = total_bytes
+    _write_event_manifest(root, key, manifest)
     if not cells:
         return 0, "no_cells_ge35dbz"
-    event_key = "%s_%s_%s" % (ev.get("id") or "0", ev["time"].replace("-", "").replace(":", ""), site)
     rows = []
+    ts = now_iso()
     for c in cells:
         r = dict(c)
-        r.update({"event": event_key, "site": site, "event_time": ev["time"], "origin": "recorded_dwd_event",
-                  "source": "DWD Open Data sweep_vol_z/sweep_vol_v + mesocyclones XML"})
+        r.update({
+            "event": key,
+            "event_id": key,
+            "dwd_event_id": ev.get("id"),
+            "site": site,
+            "event_time": ev["time"],
+            "origin": "recorded_dwd_event",
+            "source": "DWD Open Data sweep_vol_z/sweep_vol_v + mesocyclones XML",
+            "label_source": LABEL_SOURCE,
+            "label_level": LABEL_LEVEL,
+            "label_semantics": LABEL_SEMANTICS,
+            "label_timestamp_utc": ts,
+            "radar_site": site,
+        })
         rows.append(r)
     day = event_dt.strftime("%Y-%m")
     out_dir = Path(root) / "data" / "structure_ml" / "events"
@@ -167,102 +564,311 @@ def process_event(root, ev, max_files_per_prod=12, timeout=30):
     return len(rows), "ok:%d_cells_%d_bytes" % (len(rows), total_bytes)
 
 
+def _summarize_scans(metas):
+    """Compact JSON-safe summary of decoded scans (keeps manifest small)."""
+    if not metas:
+        return {"n_scans": 0}
+    def _vals(k):
+        return [m[k] for m in metas if m.get(k) is not None]
+    def _range(k):
+        v = _vals(k)
+        return [min(v), max(v)] if v else None
+    vf = _vals("valid_fraction")
+    ts0 = sorted(t for t in _vals("timestamp_start_utc"))
+    ts1 = sorted(t for t in _vals("timestamp_end_utc"))
+    return {
+        "n_scans": len(metas),
+        "quantities": sorted(set(_vals("quantity"))),
+        "elevations_deg": sorted(set(round(x, 4) for x in _vals("elevation_deg"))),
+        "nrays": sorted(set(_vals("nrays"))),
+        "nbins": sorted(set(_vals("nbins"))),
+        "rstart_m": sorted(set(_vals("rstart_m"))),
+        "rscale_m": sorted(set(_vals("rscale_m"))),
+        "gain": sorted(set(_vals("gain"))),
+        "offset": sorted(set(_vals("offset"))),
+        "nodata": sorted(set(_vals("nodata"))),
+        "undetect": sorted(set(_vals("undetect"))),
+        "nyquist": sorted(set(_vals("nyquist"))),
+        "nyquist_source": sorted(set(_vals("nyquist_source"))),
+        "valid_fraction_min_max": [min(vf), max(vf)] if vf else None,
+        "n_valid_total": int(sum(_vals("n_valid"))),
+        "value_min": min(_vals("value_min")) if _vals("value_min") else None,
+        "value_max": max(_vals("value_max")) if _vals("value_max") else None,
+        "timestamp_start_utc": ts0[0] if ts0 else None,
+        "timestamp_end_utc": ts1[-1] if ts1 else None,
+        "products": sorted(set(_vals("product"))),
+    }
+
+
+def _write_event_manifest(root, key, manifest):
+    d = Path(root) / "data" / "structure_ml" / "events" / "manifests"
+    d.mkdir(parents=True, exist_ok=True)
+    safe = re.sub(r"[^A-Za-z0-9_.-]", "_", key)
+    (d / (safe + ".json")).write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
+# ---------------------------------------------------------------------------
+# Recorder main loop (state + error handling)
+# ---------------------------------------------------------------------------
+def _load_state(state_path):
+    state = {
+        "schema": RECORDER_SCHEMA,
+        "last_meso_file": None,
+        "processed_events": [],
+        "failed_events": [],
+        "event_attempts": {},
+        "file_attempts": {},
+        "failed_files": [],
+        "updated_at": None,
+        "last_run": None,
+    }
+    if state_path.exists():
+        try:
+            doc = json.loads(state_path.read_text(encoding="utf-8"))
+            if isinstance(doc, dict):
+                state.update(doc)
+        except Exception:
+            pass
+    return state
+
+
+def _save_state(state_path, state):
+    state["schema"] = RECORDER_SCHEMA
+    state["updated_at"] = now_iso()
+    state_path.parent.mkdir(parents=True, exist_ok=True)
+    state_path.write_text(json.dumps(state, indent=1, ensure_ascii=False) + "\n",
+                          encoding="utf-8")
+
+
+def _fetch_one(args):
+    fname, url = args
+    try:
+        return fname, http_get(url, retries=1), None
+    except Exception as exc:
+        return fname, None, repr(exc)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="DWD mesocyclones + volume recorder for structure_ml")
     ap.add_argument("--root", default=str(ROOT_DEFAULT))
     ap.add_argument("--max-events", type=int, default=2, help="max new events processed per run")
     ap.add_argument("--max-files-per-prod", type=int, default=12)
+    ap.add_argument("--max-attempts", type=int, default=3,
+                    help="retry a transient fetch/parse/process failure up to N runs")
     ap.add_argument("--soft-fail", action="store_true")
     args = ap.parse_args(argv)
     root = Path(args.root).resolve()
+    return run_recorder(root, max_events=args.max_events,
+                        max_files_per_prod=args.max_files_per_prod,
+                        max_attempts=args.max_attempts, soft_fail=args.soft_fail)
+
+
+def run_recorder(root, max_events=2, max_files_per_prod=12, max_attempts=3, soft_fail=False,
+                 files=None):
+    root = Path(root)
+    started = now_iso()
+    errors_to_log = []
     state_path = root / "data" / "structure_ml" / "recorder_state.json"
     try:
-        files = list_links(MESO_URL, r'href="(meso_\d{8}_\d{4}\.xml)"')
+        if files is None:
+            files = list_links(MESO_URL, r'href="(meso_\d{8}_\d{4}\.xml)"')
+        else:
+            files = sorted(set(files))
     except Exception as exc:
         print("ERROR DWD mesocyclones listing:", repr(exc), flush=True)
-        return 0 if args.soft_fail else 2
+        _append_error_log(root, [{"ts": now_iso(), "code": "listing_failed",
+                                   "detail": repr(exc)}])
+        return 0 if soft_fail else 2
     if not files:
         print("no meso XML files found; nothing to do", flush=True)
         return 0
 
-    state = {"last_meso_file": None, "processed_events": [], "updated_at": None}
-    if state_path.exists():
-        try:
-            state.update(json.loads(state_path.read_text(encoding="utf-8")))
-        except Exception:
-            pass
+    state = _load_state(state_path)
     latest = files[-1]
     if not state.get("last_meso_file"):
-        # baseline: seed already covers the current 48h DWD demo window
         state["last_meso_file"] = latest
-        state["updated_at"] = now_iso()
-        state_path.parent.mkdir(parents=True, exist_ok=True)
-        state_path.write_text(json.dumps(state, indent=1) + "\n", encoding="utf-8")
-        print("initialized baseline last_meso_file=%s (seed covers current 48h)" % latest, flush=True)
+        state["last_run"] = {"started_at": started, "finished_at": now_iso(),
+                             "mode": "baseline_init", "listing_files": len(files)}
+        _save_state(state_path, state)
+        print("initialized baseline last_meso_file=%s (seed covers current 48h)" % latest,
+              flush=True)
         return 0
 
-    new_files = [f for f in files if f > state["last_meso_file"]]
-    print("meso listing=%d new_files=%d last=%s" % (len(files), len(new_files), state["last_meso_file"]), flush=True)
+    last = state["last_meso_file"]
+    new_files = [f for f in files if f > last]
+    print("meso listing=%d new_files=%d last=%s" % (len(files), len(new_files), last),
+          flush=True)
     if not new_files:
         return 0
+
     processed = set(state.get("processed_events") or [])
-    events_found = []
-    def fetch_xml(fname):
-        try:
-            return fname, http_get(MESO_URL + fname, retries=1)
-        except Exception:
-            return fname, None
+    failed_events = set(state.get("failed_events") or [])
+    event_attempts = dict(state.get("event_attempts") or {})
+    file_attempts = dict(state.get("file_attempts") or {})
+    failed_files = set(state.get("failed_files") or [])
+
+    fetch_results = {}
     with cf.ThreadPoolExecutor(max_workers=8) as ex:
-        for fname, body in ex.map(fetch_xml, new_files):
-            if body is None:
+        for fname, body, err in ex.map(_fetch_one, [(f, MESO_URL + f) for f in new_files]):
+            fetch_results[fname] = (body, err)
+
+    stats = {"listing_files": len(files), "new_files": len(new_files),
+             "fetched_ok": 0, "fetch_failed": 0, "xml_empty": 0, "xml_with_events": 0,
+             "xml_parse_errors": 0, "raw_xml_saved": 0, "events_found": 0,
+             "events_new": 0, "events_processed": 0, "events_no_cells": 0,
+             "events_retryable_failed": 0, "events_permanently_failed": 0,
+             "errors": 0}
+    events_found = []          # list of (fname_index, ev)
+    unresolved_in_file = {}    # fname -> list of event keys not resolved
+    blocking_files = []        # files whose fetch/parse failed (retryable or permanent)
+
+    for fname in new_files:
+        body, err = fetch_results[fname]
+        if body is None:
+            stats["fetch_failed"] += 1
+            file_attempts[fname] = int(file_attempts.get(fname, 0)) + 1
+            errors_to_log.append({"ts": now_iso(), "code": "fetch_failed", "file": fname,
+                                  "attempt": file_attempts[fname], "detail": err})
+            if file_attempts[fname] >= max_attempts:
+                failed_files.add(fname)
+                errors_to_log.append({"ts": now_iso(), "code": "file_given_up",
+                                      "file": fname, "attempts": file_attempts[fname]})
+            else:
+                blocking_files.append(fname)
+            stats["errors"] += 1
+            continue
+        stats["fetched_ok"] += 1
+        doc = parse_meso_document(body, fname)
+        xml_errors = doc["errors"]
+        if doc["has_events"] or xml_errors:
+            saved = save_raw_xml(root, fname, body)
+            stats["raw_xml_saved"] += 1
+        if xml_errors:
+            hard = [e for e in xml_errors
+                    if e.get("code") in ("malformed_xml", "empty_file", "unexpected_root")]
+            for e in xml_errors:
+                e2 = dict(e)
+                e2["ts"] = now_iso()
+                errors_to_log.append(e2)
+                stats["errors"] += 1
+            stats["xml_parse_errors"] += len(xml_errors)
+            if hard:
+                file_attempts[fname] = int(file_attempts.get(fname, 0)) + 1
+                if file_attempts[fname] >= max_attempts:
+                    failed_files.add(fname)
+                    errors_to_log.append({"ts": now_iso(), "code": "file_given_up",
+                                          "file": fname, "attempts": file_attempts[fname]})
+                else:
+                    blocking_files.append(fname)
                 continue
-            try:
-                for ev in parse_meso_xml(body, fname):
-                    events_found.append(ev)
-            except Exception:
-                continue
+        if doc["has_events"]:
+            stats["xml_with_events"] += 1
+        else:
+            stats["xml_empty"] += 1
+        for ev in doc["events"]:
+            key = event_key_for(ev)
+            events_found.append((fname, key, ev))
+            if key not in processed and key not in failed_events:
+                if "%s|%s" % (ev["time"], ev["site"]) in processed:
+                    # legacy state key from B1 recorder (time|site)
+                    processed.add(key)
+                    continue
+                unresolved_in_file.setdefault(fname, []).append(key)
+    stats["events_found"] = len(events_found)
 
     new_events = []
-    for ev in events_found:
-        key = "%s|%s" % (ev["time"], ev["site"])
-        if key in processed:
+    seen_keys = set()
+    for fname, key, ev in events_found:
+        if key in processed or key in failed_events or key in seen_keys:
             continue
+        seen_keys.add(key)
         new_events.append((key, ev))
+    stats["events_new"] = len(new_events)
     print("events_found=%d new_events=%d" % (len(events_found), len(new_events)), flush=True)
 
-    done = 0
+    processed_now = 0
     for key, ev in new_events:
-        if done >= args.max_events:
+        if processed_now >= max_events:
             break
         try:
-            n, status = process_event(root, ev, max_files_per_prod=args.max_files_per_prod)
-            print("event", key, "->", status, flush=True)
-            if n > 0:
-                processed.add(key)
-                done += 1
-            else:
-                processed.add(key)  # event inspected, no cells/labels; do not retry forever
+            n, status = process_event(root, ev, max_files_per_prod=max_files_per_prod)
         except Exception as exc:
-            print("event", key, "ERROR", repr(exc), flush=True)
+            n, status = 0, "exception:%r" % (exc,)
+        print("event", key, "->", status, flush=True)
+        resolved = False
+        if n > 0 or status == "no_cells_ge35dbz" or status == "missing_site":
             processed.add(key)
+            event_attempts.pop(key, None)
+            resolved = True
+            if n > 0:
+                stats["events_processed"] += 1
+            else:
+                stats["events_no_cells"] += 1
+        elif status == "no_sweep_vol_z_in_window" or status == "no_decodable_z_scans" \
+                or status.startswith("exception:"):
+            attempts = int(event_attempts.get(key, 0)) + 1
+            event_attempts[key] = attempts
+            resolved = False
+            errors_to_log.append({"ts": now_iso(), "code": "event_process_failed",
+                                  "event": key, "status": status, "attempt": attempts})
+            stats["errors"] += 1
+            if attempts >= max_attempts:
+                failed_events.add(key)
+                resolved = True
+                stats["events_permanently_failed"] += 1
+                errors_to_log.append({"ts": now_iso(), "code": "event_given_up",
+                                      "event": key, "attempts": attempts})
+            else:
+                stats["events_retryable_failed"] += 1
+        else:
+            # unknown non-success status: treat as transient, bounded retries
+            attempts = int(event_attempts.get(key, 0)) + 1
+            event_attempts[key] = attempts
+            errors_to_log.append({"ts": now_iso(), "code": "event_process_unknown_status",
+                                  "event": key, "status": status, "attempt": attempts})
+            stats["errors"] += 1
+            if attempts >= max_attempts:
+                failed_events.add(key)
+                resolved = True
+                stats["events_permanently_failed"] += 1
+            else:
+                stats["events_retryable_failed"] += 1
+        if resolved:
+            processed_now += 1
 
-    # If we stopped due to max_events while more unprocessed events remain, advance
-    # last_meso_file only up to the file containing the last processed event.
-    remaining_unprocessed = any(("%s|%s" % (e["time"], e["site"])) not in processed for e in events_found)
-    if remaining_unprocessed:
-        files_with_unprocessed = set(e["file"] for e in events_found
-                                     if ("%s|%s" % (e["time"], e["site"])) not in processed)
-        earliest = min(files_with_unprocessed)
+    # Advance last_meso_file only up to the earliest blocking file.
+    resolved_keys = processed | failed_events
+    blockers = set(blocking_files)
+    for fname, keys in unresolved_in_file.items():
+        if any(k not in resolved_keys for k in keys):
+            blockers.add(fname)
+    if blockers:
+        earliest = min(blockers)
         before = [f for f in new_files if f < earliest]
         if before:
             state["last_meso_file"] = before[-1]
+        # else: keep previous last_meso_file (earliest new file is still blocking)
     else:
         state["last_meso_file"] = new_files[-1]
-    state["processed_events"] = sorted(processed)[-500:]
-    state["updated_at"] = now_iso()
-    state_path.parent.mkdir(parents=True, exist_ok=True)
-    state_path.write_text(json.dumps(state, indent=1) + "\n", encoding="utf-8")
-    print("DONE processed_new=%d state_last=%s" % (done, state["last_meso_file"]), flush=True)
+
+    # prune bounded state
+    state["processed_events"] = sorted(processed)[-1000:]
+    state["failed_events"] = sorted(failed_events)[-200:]
+    state["event_attempts"] = {k: v for k, v in event_attempts.items()
+                               if k not in processed and k not in failed_events}
+    state["file_attempts"] = {k: v for k, v in file_attempts.items()
+                              if k not in failed_files and k >= state["last_meso_file"]}
+    state["failed_files"] = sorted(failed_files)[-200:]
+    stats["finished_at"] = now_iso()
+    stats["started_at"] = started
+    stats["state_last_meso_file"] = state["last_meso_file"]
+    state["last_run"] = stats
+    _save_state(state_path, state)
+    _append_error_log(root, errors_to_log)
+    print("DONE processed=%d new=%d state_last=%s errors=%d" % (
+        stats["events_processed"], stats["events_new"], state["last_meso_file"],
+        stats["errors"]), flush=True)
     return 0
 
 

@@ -7,3 +7,6 @@ venv/
 _radar_stage/
 .DS_Store
 Thumbs.db
+# B2A radar archive: raw ODIM volumes and processed arrays are NEVER committed
+# to Git (orphan data branch / object storage only); manifests are small JSON.
+data/structure_ml/radar_archive/

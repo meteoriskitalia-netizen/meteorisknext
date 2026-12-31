@@ -1,5 +1,33 @@
 {
- "last_meso_file": "meso_20261231_1135.xml",
- "processed_events": [],
- "updated_at": "2026-12-31T11:43:08Z"
+ "schema": "structure_ml_recorder_state_v2",
+ "last_meso_file": "meso_20261231_1330.xml",
+ "processed_events": [
+  "dwd-eis-20261231T125000Z-d89a54",
+  "dwd-isn-20261231T124500Z-e48338"
+ ],
+ "failed_events": [],
+ "event_attempts": {},
+ "file_attempts": {},
+ "failed_files": [],
+ "updated_at": "2026-12-31T14:22:59Z",
+ "last_run": {
+  "listing_files": 576,
+  "new_files": 32,
+  "fetched_ok": 32,
+  "fetch_failed": 0,
+  "xml_empty": 25,
+  "xml_with_events": 7,
+  "xml_parse_errors": 0,
+  "raw_xml_saved": 7,
+  "events_found": 8,
+  "events_new": 8,
+  "events_processed": 2,
+  "events_no_cells": 0,
+  "events_retryable_failed": 0,
+  "events_permanently_failed": 0,
+  "errors": 0,
+  "finished_at": "2026-12-31T14:22:59Z",
+  "started_at": "2026-12-31T14:22:30Z",
+  "state_last_meso_file": "meso_20261231_1330.xml"
+ }
 }

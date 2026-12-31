@@ -1,0 +1,71 @@
+{
+  "schema_id": "motore_b_archive_manifest_v1",
+  "version": "1.0.0",
+  "created_utc": "2026-12-31T15:00:00Z",
+  "description": "Manifest di UNA osservazione radar (una scansione ODIM, una elevazione). I dati grezzi/elaborati grandi NON stanno in Git: questo manifest (piccolo JSON) sta nel catalogo dell'archivio (branch dati orphan o object storage) e referenzia i file.",
+  "required_fields": [
+    "schema_version", "observation_id", "timestamp_utc", "source", "radar",
+    "quality", "geometry", "validity_mask", "files", "license"
+  ],
+  "properties": {
+    "schema_version": "motore_b_archive_manifest_v1",
+    "observation_id": "string deterministica: <source>:<radar>:<YYYYMMDDTHHMMSSZ>:<quantity>:el<deg>",
+    "timestamp_utc": "ISO8601 UTC (inizio scansione, con Z); timestamp_end_utc separato",
+    "timestamp_end_utc": "ISO8601 UTC fine scansione",
+    "source": "dwd|ord (fonte primaria)",
+    "source_detail": "es. 'DWD Open Data sweep_vol_z' / stream ORD",
+    "radar": {
+      "radar_id": "codice sito (es. mem)",
+      "wmo": "WMO id se disponibile",
+      "node": "NOD ODIM (es. demem)",
+      "lat": "float",
+      "lon": "float",
+      "height_m": "float (quota radar slm)",
+      "country": "ISO2 se nota"
+    },
+    "quantity": "DBZH|VRADH|...",
+    "quality": {
+      "gain": "float", "offset": "float", "nodata": "float", "undetect": "float",
+      "nyquist": "float|null", "nyquist_source": "string|null",
+      "wavelength_cm": "float|null", "prf_hz": "float|null",
+      "n_valid": "int", "n_total": "int", "valid_fraction": "float 0..1",
+      "value_min": "float|null", "value_max": "float|null",
+      "raw_sha256": "sha256 del file ODIM originale", "raw_bytes": "int"
+    },
+    "geometry": {
+      "product": "SCAN|PVOL|...", "elevation_deg": "float", "nrays": "int", "nbins": "int",
+      "rstart_m": "float", "rscale_m": "float", "a1gate": "int",
+      "azimuth_reference": "startazA|center(startazA,stopazA)",
+      "beamwidth_deg": "float|null", "max_range_km": "float"
+    },
+    "validity_mask": {
+      "definition": "True dove il dato e' valido (raw != nodata e raw != undetect); False altrove",
+      "shape": "[nrays, nbins]",
+      "n_valid": "int", "n_total": "int", "valid_fraction": "float",
+      "packbits_sha256": "sha256 della maschera impacchettata (np.packbits)",
+      "storage_ref": "percorso del file maschera .npz in processed/ (o null se inline)"
+    },
+    "files": {
+      "raw_ref": "percorso riferimento in raw/ (o object storage), mai su main",
+      "raw_url": "URL pubblico se applicabile",
+      "processed_ref": "percorso in processed/ (array quantizzati/decodificati), mai su main",
+      "raw_sha256": "sha256",
+      "raw_bytes": "int"
+    },
+    "license": {
+      "name": "CC BY 4.0 per DWD spatial data services; ORD CC BY 4.0 / Etalab 2.0 per siti FR",
+      "attribution": "Deutscher Wetterdienst (DWD) Open Data; EUMETNET OPERA ORD se ORD",
+      "source_url": "URL del prodotto/endpoint",
+      "retrieved_at_utc": "ISO8601 UTC",
+      "terms_verified_at_utc": "ISO8601 UTC (dove verificato)"
+    },
+    "archive_layout": {
+      "raw": "raw/{source}/{radar}/{yyyy}/{mm}/{dd}/",
+      "processed": "processed/{source}/{radar}/{yyyy}/{mm}/{dd}/",
+      "features": "feature/",
+      "labels": "labels/",
+      "manifest": "manifest/"
+    },
+    "created_at": "ISO8601 UTC"
+  }
+}
