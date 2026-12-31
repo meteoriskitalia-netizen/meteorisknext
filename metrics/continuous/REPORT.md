@@ -1,6 +1,6 @@
 # MeteoRisk Next — Continuous Learning — Report ciclo
 
-**Run:** `cont-20261231T202219Z` · **Generato:** 2026-12-31T20:22:19Z · **Stato:** `completed` · **Durata:** 0.3s
+**Run:** `cont-20261231T223149Z` · **Generato:** 2026-12-31T22:31:49Z · **Stato:** `qc_blocked` · **Durata:** 16.5s
 
 > Tutti i modelli prodotti restano **EXPERIMENTAL (livello 1)**: `active=false`, `promoted=false`. Nessuna promozione automatica; il test congelato non e' usato per la decisione.
 
@@ -9,15 +9,15 @@
 | Attivita' | Due | Eseguita | Stato | Motivo |
 |---|---|---|---|---|
 | `data_qc` | True | True | ok | interval_zero_always_when_cycle_runs |
-| `train_nowcast` | False | False | skipped_not_due | cooldown (15135s < 21600s) |
+| `train_nowcast` | True | False | error | OverflowError('Python integer 256 out of bounds for uint8') |
 | `train_structure` | True | False | skipped_no_new_data | no_new_structure_data_since_last_cycle |
-| `shadow_eval` | True | True | executed | interval_elapsed (7831s >= 7200s) |
-| `report` | False | True | executed | cooldown (7831s < 21600s) |
-| `cleanup_retention` | False | False | skipped_not_due | cooldown (15135s < 86400s) |
+| `shadow_eval` | True | True | executed | interval_elapsed (7770s >= 7200s) |
+| `report` | False | True | executed | cooldown (7770s < 21600s) |
+| `cleanup_retention` | False | False | skipped_not_due | cooldown (22905s < 86400s) |
 
 ## Rilevamento dati
 
-- Archivio radar: ultimo slot valido `2026-12-31T20:10:00Z`, frame ok 350, nuovo rispetto all'ultimo processato: **True** (new_slots_since_last_processed)
+- Archivio radar: ultimo slot valido `2026-12-31T22:20:00Z`, frame ok 376, nuovo rispetto all'ultimo processato: **True** (new_slots_since_last_processed)
 - Motore B struttura: nuovo: **False** (no_new_structure_data_since_last_cycle), celle reali 19, eventi 2
 
 ## QC
@@ -25,14 +25,18 @@
 - QC rapido: **True** (checks: {'frozen_datasets_sha256': True, 'archive_index_exists': True, 'archive_qc_failed_ok': True, 'archive_slot_mismatch_ok': True, 'archive_errors_ok': True, 'archive_has_frames': True, 'structure_events_parse_ok': True, 'live_shadow_manifest_readable': True})
 - QC dataset recente: non eseguito
 
+## Motore A — nessun training
+
+- OverflowError('Python integer 256 out of bounds for uint8')
+
 ## Motore B — struttura
 
 - Non eseguito: skipped_no_new_data (no_new_structure_data_since_last_cycle)
 
 ## LIVE_SHADOW (sola lettura)
 
-- Previsioni 80 · verificate 8 · pending 72
-- Verificati: MSE modello 259.9365 vs persistenza 240.271 (Δ 19.6655 q²), skill -0.081847; issue distinte 1
+- Previsioni 120 · verificate 80 · pending 40
+- Verificati: MSE modello 148.6822 vs persistenza 125.3702 (Δ 23.312 q²), skill -0.185945; issue distinte 2
 - I record verificati non entrano nel training automatico.
 
 ## 8 protezioni da regressione

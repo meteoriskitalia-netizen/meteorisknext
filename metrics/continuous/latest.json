@@ -1,8 +1,8 @@
 {
  "schema": "meteorisk-continuous-cycle-report-v1",
- "run_id": "cont-20261231T202219Z",
- "generated_at": "2026-12-31T20:22:19Z",
- "status": "completed",
+ "run_id": "cont-20261231T223149Z",
+ "generated_at": "2026-12-31T22:31:49Z",
+ "status": "qc_blocked",
  "engine": "continuous_cycle",
  "status_policy": {
   "model_status": "EXPERIMENTAL",
@@ -25,10 +25,10 @@
    "reasons": []
   },
   "train_nowcast": {
-   "due": false,
-   "reason": "cooldown (15135s < 21600s)",
+   "due": true,
+   "reason": "OverflowError('Python integer 256 out of bounds for uint8')",
    "executed": false,
-   "status": "skipped_not_due"
+   "status": "error"
   },
   "train_structure": {
    "due": true,
@@ -38,37 +38,86 @@
   },
   "shadow_eval": {
    "due": true,
-   "reason": "interval_elapsed (7831s >= 7200s)",
+   "reason": "interval_elapsed (7770s >= 7200s)",
    "executed": true,
    "status": "executed",
    "counts": {
-    "predictions_total": 80,
-    "verified_total": 8,
-    "pending_total": 72
+    "predictions_total": 120,
+    "verified_total": 80,
+    "pending_total": 40
    },
    "metrics": {
-    "n_verified": 8,
-    "n_distinct_issues": 1,
+    "n_verified": 80,
+    "n_distinct_issues": 2,
     "distinct_issues_iso": [
-     "2026-12-31T15:10:00Z"
+     "2026-12-31T15:10:00Z",
+     "2026-12-31T15:20:00Z"
     ],
-    "mse_model_mean_q2": 259.9365,
-    "mse_persistence_mean_q2": 240.271,
-    "delta_mean_q2": 19.6655,
-    "skill_vs_persistence": -0.081847,
-    "mae_model_mean_q": 7.0117,
+    "mse_model_mean_q2": 148.6822,
+    "mse_persistence_mean_q2": 125.3702,
+    "delta_mean_q2": 23.312,
+    "skill_vs_persistence": -0.185945,
+    "mae_model_mean_q": 4.6321,
     "by_lead": {
      "5": {
-      "n": 4,
-      "mse_mean_q2": 128.8467,
-      "persistence_mse_mean_q2": 128.5293,
-      "skill_vs_persistence": -0.002469
+      "n": 8,
+      "mse_mean_q2": 64.9844,
+      "persistence_mse_mean_q2": 64.7036,
+      "skill_vs_persistence": -0.004339
      },
      "10": {
-      "n": 4,
-      "mse_mean_q2": 391.0264,
-      "persistence_mse_mean_q2": 352.0127,
-      "skill_vs_persistence": -0.11083
+      "n": 8,
+      "mse_mean_q2": 197.7524,
+      "persistence_mse_mean_q2": 177.0591,
+      "skill_vs_persistence": -0.116873
+     },
+     "15": {
+      "n": 8,
+      "mse_mean_q2": 185.9282,
+      "persistence_mse_mean_q2": 193.6333,
+      "skill_vs_persistence": 0.039792
+     },
+     "20": {
+      "n": 8,
+      "mse_mean_q2": 124.6885,
+      "persistence_mse_mean_q2": 158.8545,
+      "skill_vs_persistence": 0.215077
+     },
+     "25": {
+      "n": 8,
+      "mse_mean_q2": 170.6338,
+      "persistence_mse_mean_q2": 92.7554,
+      "skill_vs_persistence": -0.839611
+     },
+     "30": {
+      "n": 8,
+      "mse_mean_q2": 72.0659,
+      "persistence_mse_mean_q2": 62.2515,
+      "skill_vs_persistence": -0.157658
+     },
+     "35": {
+      "n": 8,
+      "mse_mean_q2": 43.75,
+      "persistence_mse_mean_q2": 61.6323,
+      "skill_vs_persistence": 0.290145
+     },
+     "40": {
+      "n": 8,
+      "mse_mean_q2": 230.6944,
+      "persistence_mse_mean_q2": 74.5933,
+      "skill_vs_persistence": -2.092697
+     },
+     "45": {
+      "n": 8,
+      "mse_mean_q2": 119.376,
+      "persistence_mse_mean_q2": 135.7612,
+      "skill_vs_persistence": 0.120692
+     },
+     "60": {
+      "n": 8,
+      "mse_mean_q2": 276.9487,
+      "persistence_mse_mean_q2": 232.458,
+      "skill_vs_persistence": -0.191393
      }
     },
     "note": "campione piccolo, NON conclusivo; nessun record entra nel training automatico"
@@ -76,18 +125,18 @@
   },
   "report": {
    "due": false,
-   "reason": "cooldown (7831s < 21600s)",
+   "reason": "cooldown (7770s < 21600s)",
    "executed": true,
    "status": "executed",
    "written": [
     "metrics/continuous/latest.json",
     "metrics/continuous/REPORT.md",
-    "metrics/continuous/history/cont-20261231T202219Z.json"
+    "metrics/continuous/history/cont-20261231T223149Z.json"
    ]
   },
   "cleanup_retention": {
    "due": false,
-   "reason": "cooldown (15135s < 86400s)",
+   "reason": "cooldown (22905s < 86400s)",
    "executed": false,
    "status": "skipped_not_due"
   }
@@ -99,28 +148,28 @@
    "archive": {
     "exists": true,
     "schema": "meteorisk-radar-index-v1",
-    "last_valid_slot_utc": "2026-12-31T20:10:00Z",
-    "last_valid_slot_ms": 1798747800000,
+    "last_valid_slot_utc": "2026-12-31T22:20:00Z",
+    "last_valid_slot_ms": 1798755600000,
     "counts": {
-     "ok": 350,
+     "ok": 376,
      "qc_failed": 0,
      "slot_mismatch": 0,
      "error": 0,
      "days": 2
     },
     "freshness": "LIVE",
-    "updated_at": "2026-12-31T20:21:23Z",
+    "updated_at": "2026-12-31T22:31:18Z",
     "storage_last_push": {
-     "at_utc": "2026-12-31T20:21:23Z",
-     "commit": "fe5b611eb0b874151a33644f1423df1f067d1555",
+     "at_utc": "2026-12-31T22:31:18Z",
+     "commit": "2579223e66b6ca39b7ab6ca53e9727f07d91cd4a",
      "n_added": 2,
      "n_pruned": 0,
-     "n_total": 350
+     "n_total": 376
     }
    },
    "previous_processed_slot_ms": 1798732200000,
    "previous_processed_slot_iso": "2026-12-31T15:50:00Z",
-   "estimated_new_slots": 52
+   "estimated_new_slots": 78
   },
   "structure": {
    "new": false,
@@ -161,11 +210,11 @@
    "matches_phase3b_baseline": true
   },
   "shadow_manifest_counts": {
-   "predictions_total": 80,
-   "verified_total": 8,
-   "pending_total": 72,
-   "distinct_issues": 2,
-   "verified_distinct_issues": 1
+   "predictions_total": 120,
+   "verified_total": 80,
+   "pending_total": 40,
+   "distinct_issues": 3,
+   "verified_distinct_issues": 2
   }
  },
  "qc": {
@@ -214,7 +263,11 @@
    "live_shadow_manifest_readable": true
   }
  },
- "nowcast": null,
+ "nowcast": {
+  "executed": false,
+  "status": "error",
+  "reason": "OverflowError('Python integer 256 out of bounds for uint8')"
+ },
  "structure": {
   "executed": false,
   "status": "skipped_no_new_data",
@@ -225,43 +278,92 @@
   "not_used_for_training": true,
   "store_exists": true,
   "counts": {
-   "predictions_total": 80,
-   "verified_total": 8,
-   "pending_total": 72
+   "predictions_total": 120,
+   "verified_total": 80,
+   "pending_total": 40
   },
   "metrics": {
-   "n_verified": 8,
-   "n_distinct_issues": 1,
+   "n_verified": 80,
+   "n_distinct_issues": 2,
    "distinct_issues_iso": [
-    "2026-12-31T15:10:00Z"
+    "2026-12-31T15:10:00Z",
+    "2026-12-31T15:20:00Z"
    ],
-   "mse_model_mean_q2": 259.9365,
-   "mse_persistence_mean_q2": 240.271,
-   "delta_mean_q2": 19.6655,
-   "skill_vs_persistence": -0.081847,
-   "mae_model_mean_q": 7.0117,
+   "mse_model_mean_q2": 148.6822,
+   "mse_persistence_mean_q2": 125.3702,
+   "delta_mean_q2": 23.312,
+   "skill_vs_persistence": -0.185945,
+   "mae_model_mean_q": 4.6321,
    "by_lead": {
     "5": {
-     "n": 4,
-     "mse_mean_q2": 128.8467,
-     "persistence_mse_mean_q2": 128.5293,
-     "skill_vs_persistence": -0.002469
+     "n": 8,
+     "mse_mean_q2": 64.9844,
+     "persistence_mse_mean_q2": 64.7036,
+     "skill_vs_persistence": -0.004339
     },
     "10": {
-     "n": 4,
-     "mse_mean_q2": 391.0264,
-     "persistence_mse_mean_q2": 352.0127,
-     "skill_vs_persistence": -0.11083
+     "n": 8,
+     "mse_mean_q2": 197.7524,
+     "persistence_mse_mean_q2": 177.0591,
+     "skill_vs_persistence": -0.116873
+    },
+    "15": {
+     "n": 8,
+     "mse_mean_q2": 185.9282,
+     "persistence_mse_mean_q2": 193.6333,
+     "skill_vs_persistence": 0.039792
+    },
+    "20": {
+     "n": 8,
+     "mse_mean_q2": 124.6885,
+     "persistence_mse_mean_q2": 158.8545,
+     "skill_vs_persistence": 0.215077
+    },
+    "25": {
+     "n": 8,
+     "mse_mean_q2": 170.6338,
+     "persistence_mse_mean_q2": 92.7554,
+     "skill_vs_persistence": -0.839611
+    },
+    "30": {
+     "n": 8,
+     "mse_mean_q2": 72.0659,
+     "persistence_mse_mean_q2": 62.2515,
+     "skill_vs_persistence": -0.157658
+    },
+    "35": {
+     "n": 8,
+     "mse_mean_q2": 43.75,
+     "persistence_mse_mean_q2": 61.6323,
+     "skill_vs_persistence": 0.290145
+    },
+    "40": {
+     "n": 8,
+     "mse_mean_q2": 230.6944,
+     "persistence_mse_mean_q2": 74.5933,
+     "skill_vs_persistence": -2.092697
+    },
+    "45": {
+     "n": 8,
+     "mse_mean_q2": 119.376,
+     "persistence_mse_mean_q2": 135.7612,
+     "skill_vs_persistence": 0.120692
+    },
+    "60": {
+     "n": 8,
+     "mse_mean_q2": 276.9487,
+     "persistence_mse_mean_q2": 232.458,
+     "skill_vs_persistence": -0.191393
     }
    },
    "note": "campione piccolo, NON conclusivo; nessun record entra nel training automatico"
   },
   "manifest_counts": {
-   "predictions_total": 80,
-   "verified_total": 8,
-   "pending_total": 72,
-   "distinct_issues": 2,
-   "verified_distinct_issues": 1
+   "predictions_total": 120,
+   "verified_total": 80,
+   "pending_total": 40,
+   "distinct_issues": 3,
+   "verified_distinct_issues": 2
   },
   "malformed_lines": 0,
   "manifest_status": "active_shadow_predictions",
@@ -398,15 +500,15 @@
    "name": "shadow mode (LIVE_SHADOW sola lettura)",
    "status": "ok",
    "detail": {
-    "predictions_total": 80,
-    "verified_total": 8,
-    "pending_total": 72
+    "predictions_total": 120,
+    "verified_total": 80,
+    "pending_total": 40
    }
   },
   {
    "step": 10,
    "name": "valutazione miglioramento e report",
-   "status": "completed"
+   "status": "qc_blocked"
   }
  ],
  "limitations": [
@@ -419,5 +521,5 @@
   "LIVE_SHADOW e' riassunto in sola lettura; i record verificati non entrano automaticamente nel training.",
   "Il monitoraggio drift e' descrittivo (rapporti fra statistiche recenti e congelate) e non modifica la decisione."
  ],
- "elapsed_s": 0.31
+ "elapsed_s": 16.46
 }
