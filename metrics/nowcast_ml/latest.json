@@ -1,12 +1,12 @@
 {
  "schema": "meteorisk-nowcast-ml-metrics-v1",
  "engine": "nowcast_ml",
- "model_version": "nowcast_ml-20261231T043510Z",
- "created_at": "2026-12-31T04:35:10Z",
+ "model_version": "nowcast_ml-20261231T110149Z",
+ "created_at": "2026-12-31T11:01:49Z",
  "active": false,
  "training_mode": "warm_start_incremental",
  "warm_start": true,
- "previous_model_version": "nowcast_ml-20261231T011801Z",
+ "previous_model_version": "nowcast_ml-20261231T043510Z",
  "dataset": {
   "seed": {
    "present": true,
@@ -17,18 +17,18 @@
    "n_val": 288,
    "days": 81
   },
-  "live_batches": 6,
-  "live_samples": 24,
+  "live_batches": 7,
+  "live_samples": 28,
   "live_fetch": {
    "attempted": true,
    "appended": true,
    "error": null,
-   "target_time_iso": "2026-12-31T04:25:00Z",
+   "target_time_iso": "2026-12-31T10:50:00Z",
    "n_patches": 4,
    "rv_meta": {
     "matched": true,
-    "frame_time": 1798690800,
-    "age_s": 0
+    "frame_time": 1798713600,
+    "age_s": 300
    }
   }
  },
@@ -41,99 +41,99 @@
   "lr": 0.001,
   "seed_loss_history": [],
   "incremental_loss_history": [
-   0.006597,
-   0.006249,
-   0.006188,
-   0.006092
+   0.005906,
+   0.005705,
+   0.005547,
+   0.005512
   ],
-  "elapsed_s": 4.73
+  "elapsed_s": 5.97
  },
  "validation": {
   "n": 288,
   "n_days": 16,
-  "mse_model_q": 250.5038,
+  "mse_model_q": 247.5065,
   "mse_persistence_q": 290.5652,
-  "mae_model_q": 8.6435,
+  "mae_model_q": 8.607,
   "mae_persistence_q": 8.215,
-  "skill_vs_persistence": 0.137874,
+  "skill_vs_persistence": 0.14819,
   "delta_mse_q_bootstrap": {
    "n_days": 16,
-   "delta_mse_q": 40.0614,
+   "delta_mse_q": 43.0587,
    "ci90": [
-    1.4521,
-    89.2453
+    3.2392,
+    95.7893
    ],
    "ci95": [
-    -2.7768,
-    99.991
+    -0.7261,
+    107.9038
    ],
-   "std_q": 107.2418
+   "std_q": 113.4701
   }
  },
  "seed_train_diagnostic": {
   "n": 1170,
   "n_days": 65,
-  "mse_model_q": 384.4294,
+  "mse_model_q": 382.6434,
   "mse_persistence_q": 545.8272,
-  "mae_model_q": 11.6776,
+  "mae_model_q": 11.7006,
   "mae_persistence_q": 12.4644,
-  "skill_vs_persistence": 0.295694,
+  "skill_vs_persistence": 0.298966,
   "delta_mse_q_bootstrap": {
    "n_days": 65,
-   "delta_mse_q": 161.3978,
+   "delta_mse_q": 163.1839,
    "ci90": [
-    96.5669,
-    240.2599
+    99.3689,
+    241.0645
    ],
    "ci95": [
-    88.0351,
-    257.5687
+    91.2276,
+    258.2152
    ],
-   "std_q": 358.4518
+   "std_q": 354.0137
   }
  },
  "live_before_update": {
-  "n": 24,
+  "n": 28,
   "n_days": 2,
-  "mse_model_q": 437.0846,
-  "mse_persistence_q": 551.5026,
-  "mae_model_q": 15.2216,
-  "mae_persistence_q": 14.3408,
-  "skill_vs_persistence": 0.207466,
+  "mse_model_q": 390.9197,
+  "mse_persistence_q": 500.4477,
+  "mae_model_q": 14.1315,
+  "mae_persistence_q": 13.7987,
+  "skill_vs_persistence": 0.21886,
   "delta_mse_q_bootstrap": {
    "n_days": 2,
-   "delta_mse_q": 102.2554,
+   "delta_mse_q": 103.8932,
    "ci90": [
-    65.7674,
-    138.7434
+    64.4488,
+    143.3376
    ],
    "ci95": [
-    65.7674,
-    138.7434
+    64.4488,
+    143.3376
    ],
-   "std_q": 51.6018
+   "std_q": 55.7828
   }
  },
  "live_after_update_diagnostic": {
-  "n": 24,
+  "n": 28,
   "n_days": 2,
-  "mse_model_q": 416.9107,
-  "mse_persistence_q": 551.5026,
-  "mae_model_q": 14.4349,
-  "mae_persistence_q": 14.3408,
-  "skill_vs_persistence": 0.244046,
+  "mse_model_q": 369.4214,
+  "mse_persistence_q": 500.4477,
+  "mae_model_q": 13.9231,
+  "mae_persistence_q": 13.7987,
+  "skill_vs_persistence": 0.261818,
   "delta_mse_q_bootstrap": {
    "n_days": 2,
-   "delta_mse_q": 130.219,
+   "delta_mse_q": 126.5315,
    "ci90": [
-    117.1004,
-    143.3376
+    95.068,
+    157.995
    ],
    "ci95": [
-    117.1004,
-    143.3376
+    95.068,
+    157.995
    ],
-   "std_q": 18.5525
+   "std_q": 44.4961
   }
  },
  "gate": {
