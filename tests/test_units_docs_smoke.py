@@ -167,7 +167,8 @@ def test_all_python_modules_import_smoke():
         "engines.structure_ml.dataset", "engines.structure_ml.features", "engines.structure_ml.model",
         "engines.structure_ml.train", "engines.structure_ml.infer", "engines.structure_ml.odim",
         "engines.structure_ml.recorder", "pipelines.build_nowcast_seed",
-        "pipelines.build_nowcast_multilead_seed", "pipelines.build_italia_grid",
+        "pipelines.build_nowcast_multilead_seed",
+        # pipelines.build_italia_grid: optional offline builder requiring pyproj (not in requirements.txt)
         "src.rainviewer_lib", "src.recorder_rainviewer", "src.verify_gate", "src.summarize",
     ]
     for m in mods:
