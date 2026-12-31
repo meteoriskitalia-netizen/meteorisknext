@@ -292,6 +292,8 @@ def update_manifest(store_dir, manifest_path, record_summary=None, verify_summar
     })
     c = SE.store_counts(store_dir)
     doc["status"] = "active_shadow_predictions" if c["predictions_total"] > 0 else "infrastructure_ready_no_predictions"
+    if c["predictions_total"] > 0:
+        doc.pop("phase2_note", None)  # nota storica Fase 2, non piu' valida dopo il primo run Fase 3A
     doc["phase3a_note"] = "Popolato in Fase 3A: previsioni registrate prima che il target fosse disponibile; verifica differita sui frame target osservati."
     doc["counts"] = {
         "predictions_total": c["predictions_total"], "verified_total": c["verified_total"],
