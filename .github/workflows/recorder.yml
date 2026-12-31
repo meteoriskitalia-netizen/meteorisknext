@@ -1,4 +1,4 @@
-name: RainViewer recorder
+name: RainViewer + radar SRI recorder
 
 on:
   schedule:
@@ -16,13 +16,14 @@ concurrency:
 jobs:
   record:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Ensure training workflows run (auto-dispatch if stale)
-        # La schedule di GitHub puo' ritardare o sopprimere i cron (soprattutto su repo
-        # nuovi o poco attivi): il recorder gira ogni 10 minuti e, se manca un run
-        # riuscito recente di train-nowcast / train-structure, li dispatcha lui.
-        # Soglie: nowcast > 6h20m (cron 0 */6), structure > 24h30m (cron 0 4).
+        # Fase 2 (autorizzazione 2026-12-31): NESSUN training va avviato durante
+        # la Fase 2. Lo step resta nel file (reversibile) ma e' attivo solo se
+        # la variabile repository MNEXT_AUTO_DISPATCH_TRAIN=true.
+        # Per riattivarlo: Settings -> Secrets and variables -> Actions -> Variables.
+        if: ${{ vars.MNEXT_AUTO_DISPATCH_TRAIN == 'true' }}
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
@@ -89,12 +90,12 @@ jobs:
           PY
 
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
           cache: pip
@@ -105,17 +106,30 @@ jobs:
       - name: Record RainViewer context (soft fail if API is down)
         run: python src/recorder_rainviewer.py --root . --soft-fail
 
+      - name: Record radar DPC SRI 1 km (5-min slots) + QC + manifest
+        # Frame compressi sul branch orphan radar-archive (retention 45 giorni),
+        # manifest/indice piccoli su main. Nessun training. Soft-fail sulle
+        # anomalie della fonte: l'errore viene registrato nei manifest.
+        run: |
+          python src/recorder_sri.py --root . --stage-dir _radar_stage \
+            --scan-slots 288 --max-new 24 --retry-window-s 3600 \
+            --max-backfill-slots 2016 --push-branch radar-archive \
+            --retention-days 45 --soft-fail
+
       - name: Commit archive if changed
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "actions@users.noreply.github.com"
           git add data/rainviewer
+          if [ -d data/radar_archive ]; then
+            git add data/radar_archive
+          fi
           if git diff --cached --quiet; then
-            echo "no new RainViewer frames"
+            echo "no new RainViewer frames or radar manifest changes"
             exit 0
           fi
-          git commit -m "data(rainviewer): $(date -u +%Y-%m-%dT%H:%MZ)"
+          git commit -m "data(recorder): $(date -u +%Y-%m-%dT%H:%MZ)"
           for i in 1 2 3; do
             if git push origin HEAD:main; then
               exit 0

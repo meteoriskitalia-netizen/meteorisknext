@@ -1,0 +1,21 @@
+{
+ "schema": "meteorisk-live-shadow-manifest-v1",
+ "set": "LIVE_SHADOW",
+ "role": "previsioni prodotte in tempo reale e verificate quando le osservazioni future diventano disponibili; NON usate automaticamente per aggiornare il modello attivo",
+ "status": "infrastructure_ready_no_predictions_phase2",
+ "phase2_note": "Fase 2 non esegue training ne' inferenza: 0 previsioni registrate, 0 verificate. La logica di abbinamento previsione->target osservato e' in src/shadow_eval.py ed e' coperta dai test.",
+ "store": {
+  "predictions": "data/datasets/LIVE_SHADOW/predictions.jsonl",
+  "verified": "data/datasets/LIVE_SHADOW/verified.jsonl",
+  "rules": [
+   "una previsione resta pending finche' il frame target non e' osservato e valido nell'archivio",
+   "target mancante non diventa zero: nessuna metrica finche' il frame non esiste",
+   "i record verificati non entrano nel training automatico"
+  ]
+ },
+ "counts": {
+  "predictions_total": 0,
+  "verified_total": 0,
+  "pending_total": 0
+ }
+}

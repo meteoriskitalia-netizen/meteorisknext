@@ -27,6 +27,9 @@ concurrency:
 
 jobs:
   eval-italia:
+    # Fase 2 (2026-12-31): valutazione periodica sospesa (solo acquisizione/QC/dataset/test).
+    # Reversibile: impostare la variabile repository MNEXT_AUTO_DISPATCH_TRAIN=true.
+    if: ${{ vars.MNEXT_AUTO_DISPATCH_TRAIN == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:

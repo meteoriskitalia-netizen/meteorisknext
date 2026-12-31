@@ -1,0 +1,145 @@
+{
+ "schema": "meteorisk-seed-dataset-manifest-v1",
+ "set": "SEED_DATASET",
+ "role": "dati iniziali (seed) per esperimenti; MAI mescolati con REAL_RADAR_*",
+ "provenance": "seed storico del repo: patch SRI 1 km reali (81 giorni 2026-05-21..2026-12-16, 3 issue/giorno), costruito prima della Fase 2 con selezione tile dipendente dal target e senza maschera VALID (vedi audit P1/P4) — resta congelato e non e' ripartito ne' riscritto",
+ "frozen": true,
+ "mixed_with_real_radar": false,
+ "files": {
+  "data/nowcast_ml/seed_multilead.npz": {
+   "path": "data/nowcast_ml/seed_multilead.npz",
+   "bytes": 1240147,
+   "sha256": "d07d7ae8cd24935d715de358475cbecc6d0b1cecefa6c73ff0f3883363fe2fe8",
+   "arrays": {
+    "X": {
+     "shape": [
+      2430,
+      3,
+      16,
+      16
+     ],
+     "dtype": "uint8"
+    },
+    "Y": {
+     "shape": [
+      2430,
+      12,
+      16,
+      16
+     ],
+     "dtype": "uint8"
+    },
+    "CTX": {
+     "shape": [
+      2430,
+      69
+     ],
+     "dtype": "float16"
+    },
+    "day": {
+     "shape": [
+      2430
+     ],
+     "dtype": "<U10"
+    },
+    "time_ms": {
+     "shape": [
+      2430
+     ],
+     "dtype": "int64"
+    },
+    "split": {
+     "shape": [
+      2430
+     ],
+     "dtype": "uint8"
+    },
+    "tile_id": {
+     "shape": [
+      2430
+     ],
+     "dtype": "int16"
+    },
+    "issue_idx": {
+     "shape": [
+      2430
+     ],
+     "dtype": "uint8"
+    }
+   },
+   "n_samples": 2430,
+   "n_days": 81,
+   "has_valid_mask": false
+  },
+  "data/nowcast_ml/seed_patches.npz": {
+   "path": "data/nowcast_ml/seed_patches.npz",
+   "bytes": 571890,
+   "sha256": "128976cf3dfcfffc7b27716bf063eb7da2e91209b8c6dda92f3aab7aea7f9766",
+   "arrays": {
+    "X": {
+     "shape": [
+      1458,
+      3,
+      16,
+      16
+     ],
+     "dtype": "uint8"
+    },
+    "Y": {
+     "shape": [
+      1458,
+      16,
+      16
+     ],
+     "dtype": "uint8"
+    },
+    "RV": {
+     "shape": [
+      1458,
+      18
+     ],
+     "dtype": "float32"
+    },
+    "day": {
+     "shape": [
+      1458
+     ],
+     "dtype": "<U10"
+    },
+    "time_ms": {
+     "shape": [
+      1458
+     ],
+     "dtype": "int64"
+    },
+    "split": {
+     "shape": [
+      1458
+     ],
+     "dtype": "uint8"
+    },
+    "blocks": {
+     "shape": [
+      1458,
+      2
+     ],
+     "dtype": "int16"
+    }
+   },
+   "n_samples": 1458,
+   "n_days": 81,
+   "has_valid_mask": false
+  },
+  "data/nowcast_ml/seed_multilead_meta.json": {
+   "path": "data/nowcast_ml/seed_multilead_meta.json",
+   "bytes": 1047,
+   "sha256": "b9fd1800496457e2edcfec50399cf520a3fd3e0a3776cdbb20dbc80712fb192d"
+  },
+  "data/nowcast_ml/seed_meta.json": {
+   "path": "data/nowcast_ml/seed_meta.json",
+   "bytes": 1049,
+   "sha256": "4c5bedef6939b70985adbe4f075a742ca93162c7fb6d1958bc918761d252ce5d"
+  }
+ },
+ "note": "REAL_RADAR_* e' costruito dai frame SRI reali completi (cache), con maschera VALID e split per evento/giorno; questo seed non entra in nessun set REAL_RADAR ne' viceversa."
+}

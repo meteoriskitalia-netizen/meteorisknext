@@ -14,6 +14,9 @@ concurrency:
 
 jobs:
   train-nowcast:
+    # Fase 2 (2026-12-31): training sospeso (nessuna esecuzione durante la Fase 2).
+    # Reversibile: impostare la variabile repository MNEXT_AUTO_DISPATCH_TRAIN=true.
+    if: ${{ vars.MNEXT_AUTO_DISPATCH_TRAIN == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

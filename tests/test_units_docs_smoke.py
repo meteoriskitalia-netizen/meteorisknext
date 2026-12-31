@@ -170,6 +170,8 @@ def test_all_python_modules_import_smoke():
         "pipelines.build_nowcast_multilead_seed",
         # pipelines.build_italia_grid: optional offline builder requiring pyproj (not in requirements.txt)
         "src.rainviewer_lib", "src.recorder_rainviewer", "src.verify_gate", "src.summarize",
+        "src.radar_archive", "src.radar_archive_branch", "src.recorder_sri", "src.shadow_eval",
+        "pipelines.build_real_radar_datasets",
     ]
     for m in mods:
         importlib.import_module(m)
