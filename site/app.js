@@ -1715,7 +1715,8 @@
     var cards = [];
     cards.push('<article class="card"><h3>Modello · nowcast_ml multi-lead</h3><div class="badges">' + statusBadge(m.status || 'shadow_candidate', false) + ' ' + badge('lead +5…+60', 'shadow') + '</div>' +
       kv([
-        ['Versione', '<code>' + esc(m.model_version || 'n.d.') + '</code>'],
+        ['Versione valutata', '<code>' + esc(m.model_version || 'n.d.') + '</code>'],
+        ['Checkpoint corrente', (it.current_model_version && it.current_model_version !== m.model_version) ? ('<code>' + esc(it.current_model_version) + '</code> <span class="small muted">(più recente; le metriche storiche restano quelle del modello valutato)</span>') : '<span class="muted">coincide</span>'],
         ['Creato', esc(fmtDt(m.created_at))],
         ['Feature input', fmtInt((m.features || {}).in_dim) + ' dim (' + fmtInt(((m.features || {}).blocks || []).length) + ' blocchi)'],
         ['Lead', fmtInt((m.leads_min || IT_LEADS).length) + ' · +5 → +60 min'],
@@ -1728,7 +1729,7 @@
         ['Area valutata', fmtNum((g.land_area_km2 || 0) / 1000, 1) + ' mila km² · 100% terra'],
         ['Tile', '16×16 km · passo 12 km'],
         ['Giorni totali', fmtInt((it.days || []).length) + ' (seed 81 + live/prod)'],
-        ['Periodo scelto', esc(itPeriodLabel(it, p)) + ' · ' + fmtInt(pd.n_days) + ' gg · ' + fmtInt(pd.n_issues) + ' slot'],
+        ['Periodo scelto', esc(itPeriodLabel(it, p)) + ' · ' + fmtInt(pd.n_days) + ' gg · ' + fmtInt(pd.n_issues) + ' slot' + ((pd.model_versions || []).length ? '<span class="stack small muted">modello: ' + esc(pd.model_versions.join(', ')) + '</span>' : '')],
         ['Lead migliori / peggiori', best ? ('+' + best.lead_min + ' (' + fmtPct(best.skill_vs_persistence, 1, true) + ') / +' + worst.lead_min + ' (' + fmtPct(worst.skill_vs_persistence, 1, true) + ')') : 'n.d.']
       ]) + '</article>');
     var ci = lr.delta_mse_q_bootstrap || {};

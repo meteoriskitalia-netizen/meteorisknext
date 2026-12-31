@@ -1,6 +1,6 @@
 {
  "schema": "meteorisknext-pages-v2",
- "generated_at": "2026-12-31T01:10:07Z",
+ "generated_at": "2026-12-31T01:20:40Z",
  "data_updated_at": "2026-12-31T01:08:53Z",
  "links": {
   "repo": "https://github.com/meteoriskitalia-netizen/meteorisknext",
@@ -5424,6 +5424,8 @@
   "available": true,
   "generated_at": "2026-12-31T01:08:53Z",
   "schema": "meteorisk-nowcast-ml-italia/1",
+  "current_model_version": "nowcast_ml_multi-20261231T005837Z",
+  "current_model_created_at": "2026-12-31T00:58:37Z",
   "model": {
    "model_version": "nowcast_ml_multi-20261231T005837Z",
    "created_at": "2026-12-31T00:58:37Z",
@@ -6571,6 +6573,9 @@
        }
       }
      }
+    ],
+    "model_versions": [
+     "nowcast_ml_multi-20261231T005837Z"
     ]
    },
    "all81": {
@@ -7563,6 +7568,9 @@
        }
       }
      }
+    ],
+    "model_versions": [
+     "nowcast_ml_multi-20261231T005837Z"
     ]
    },
    "prod": {
@@ -8479,6 +8487,9 @@
        }
       }
      }
+    ],
+    "model_versions": [
+     "nowcast_ml_multi-20261231T005837Z"
     ]
    }
   },

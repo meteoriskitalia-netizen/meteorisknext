@@ -991,7 +991,7 @@ def extract_italia(root):
         periods[k] = {
             "period": k, "label": v.get("label") or k, "n_days": v.get("n_days"), "n_issues": v.get("n_issues"),
             "n_pixels": v.get("n_pixels"), "dates": v.get("dates") or [],
-            "leads": v.get("leads") or [],
+            "leads": v.get("leads") or [], "model_versions": v.get("model_versions") or [],
         }
     maps = {}
     for k, m in (metrics.get("maps") or {}).items():
@@ -1009,10 +1009,14 @@ def extract_italia(root):
             "obs_mass": d.get("obs_mass"), "rv_matched_slots": d.get("rv_matched_slots"),
             "leads": d.get("leads") or [],
         })
+    cur_model = read_json(root / "models" / "nowcast_ml" / "multilead.json")
+    cur_version = cur_model.get("model_version") if isinstance(cur_model, dict) else None
     return {
         "available": True,
         "generated_at": metrics.get("generated_at"),
         "schema": metrics.get("schema"),
+        "current_model_version": cur_version,
+        "current_model_created_at": cur_model.get("created_at") if isinstance(cur_model, dict) else None,
         "model": metrics.get("model") or {},
         "grid": metrics.get("grid") or {},
         "periods": periods,
