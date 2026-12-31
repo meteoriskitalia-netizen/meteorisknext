@@ -1,0 +1,1509 @@
+{
+ "schema": "meteorisk-nowcast-ml-real-metadata-v1",
+ "engine": "nowcast_ml",
+ "engine_id": "A",
+ "model_type": "numpy_mlp_multilead_patch_nowcast",
+ "architecture": {
+  "hidden": [
+   32,
+   16
+  ],
+  "in_dim": 843,
+  "out_dim": 3072,
+  "out_per_lead": 256,
+  "n_leads": 12,
+  "n_params": 79760,
+  "direct_multilead": true,
+  "recursive": false,
+  "residual_skip": "persistence_last_input_frame_clip_0_1"
+ },
+ "model_version": "nowcast_ml_real-20261231T152909Z",
+ "status": "EXPERIMENTAL",
+ "level": 1,
+ "level_label": "EXPERIMENTAL",
+ "active": false,
+ "promoted": false,
+ "production_ready": false,
+ "created_at": "2026-12-31T15:29:09Z",
+ "checkpoint": "models/nowcast_ml/experimental/real_radar/nowcast_ml_real-20261231T152909Z/model.npz",
+ "checkpoint_sha256": "10f0c32037150ffbf82579895e00dc319f7ae31fdc6d0cd2a98e430b52ea27cb",
+ "checkpoint_bytes": 306364,
+ "variants_checkpoints": {
+  "no_correction": {
+   "path": "models/nowcast_ml/experimental/real_radar/nowcast_ml_real-20261231T152909Z/variants/no_correction.npz",
+   "sha256": "da4cf8cc48b69c5f4c447f99303f31cd54223c71a31ea4bfa43d1409fa4e40a0",
+   "bytes": 551349
+  },
+  "lead_weighted_existing": {
+   "path": "models/nowcast_ml/experimental/real_radar/nowcast_ml_real-20261231T152909Z/variants/lead_weighted_existing.npz",
+   "sha256": "0963ebde3d272591931e6d4e2f7809b9057c3eb9be558a10801827e840649457",
+   "bytes": 551583
+  },
+  "weighted_pixels": {
+   "path": "models/nowcast_ml/experimental/real_radar/nowcast_ml_real-20261231T152909Z/variants/weighted_pixels.npz",
+   "sha256": "d253249f6f9488aa26f454919cee6fec7c3d3e0409dea65e051a695ea0ce98a9",
+   "bytes": 549587
+  },
+  "focal_mse_gamma2": {
+   "path": "models/nowcast_ml/experimental/real_radar/nowcast_ml_real-20261231T152909Z/variants/focal_mse_gamma2.npz",
+   "sha256": "7c5f9a45750ca1b245ba56b38bbeb134c35c06a37a22b7611179f574e551db92",
+   "bytes": 541448
+  },
+  "stratified_wet_dry": {
+   "path": "models/nowcast_ml/experimental/real_radar/nowcast_ml_real-20261231T152909Z/variants/stratified_wet_dry.npz",
+   "sha256": "f085ed5132d0783602809acb202748fcbf2937318af14a52bd03532b471c29f8",
+   "bytes": 544791
+  },
+  "event_balanced": {
+   "path": "models/nowcast_ml/experimental/real_radar/nowcast_ml_real-20261231T152909Z/variants/event_balanced.npz",
+   "sha256": "d5ca4448f798259229e2801a9d467e8e6df4e25c50d5ab89250d2c803a7d528e",
+   "bytes": 551350
+  },
+  "arch_small_32_16": {
+   "path": "models/nowcast_ml/experimental/real_radar/nowcast_ml_real-20261231T152909Z/variants/arch_small_32_16.npz",
+   "sha256": "62c08ffaba444074a30817ea9cbfbd2ce2922d69bb4922605e88bfc46c459202",
+   "bytes": 306287
+  },
+  "arch_large_64_32": {
+   "path": "models/nowcast_ml/experimental/real_radar/nowcast_ml_real-20261231T152909Z/variants/arch_large_64_32.npz",
+   "sha256": "26a466d03388727a9bceec462c681e48a50d9e62fa1073eee2afe50a6195e889",
+   "bytes": 605038
+  },
+  "warmstart_seed_multilead": {
+   "path": "models/nowcast_ml/experimental/real_radar/nowcast_ml_real-20261231T152909Z/variants/warmstart_seed_multilead.npz",
+   "sha256": "f44fa4393fc7360a7c2587d3b11e1af37e94255e8ac1e9eaf4bd1d8adaf7fa76",
+   "bytes": 542621
+  }
+ },
+ "selected_variant": "arch_small_32_16",
+ "selection_rule": "pre-registered: minima MSE media per lead (q^2) su VALIDATION sui soli lead utilizzabili; test mai usato per la selezione",
+ "test_evaluated": true,
+ "test_used_for_selection": false,
+ "variants": {
+  "no_correction": {
+   "hidden": [
+    48,
+    32
+   ],
+   "loss": "baseline",
+   "init": "he",
+   "description": "baseline senza correzioni: solo maschera di validita' (peso 1 a ogni pixel valido), lead weight 1.0, pixel_alpha 0"
+  },
+  "lead_weighted_existing": {
+   "hidden": [
+    48,
+    32
+   ],
+   "loss": "lead_weights",
+   "init": "he",
+   "description": "pesi per lead del trainer esistente (1.0..1.25), nessun altro peso"
+  },
+  "weighted_pixels": {
+   "hidden": [
+    48,
+    32
+   ],
+   "loss": "pixel_alpha",
+   "pixel_alpha": 1.0,
+   "init": "he",
+   "description": "loss pesate: pixel con target forte q>22 (~0.5 mm/h) con peso 1+alpha (alpha=1.0); lead weight 1.0"
+  },
+  "focal_mse_gamma2": {
+   "hidden": [
+    48,
+    32
+   ],
+   "loss": "focal",
+   "focal_gamma": 2.0,
+   "init": "he",
+   "description": "focal-MSE: peso per pixel (|errore|/scala_batch)^gamma (stop-gradient, clip 5, rinormalizzato a media 1 sui pixel validi), gamma=2.0"
+  },
+  "stratified_wet_dry": {
+   "hidden": [
+    48,
+    32
+   ],
+   "loss": "stratified",
+   "init": "he",
+   "description": "campionamento stratificato per RI-pesatura (non duplicazione): peso campione 0.5*n/n_wet per campioni con almeno un target valido >=0.5 mm/h, 0.5*n/n_dry per gli altri"
+  },
+  "event_balanced": {
+   "hidden": [
+    48,
+    32
+   ],
+   "loss": "event_balanced",
+   "init": "he",
+   "description": "campionamento per evento per RI-pesatura (non duplicazione): ogni blocco evento (giorni contigui gap<=1) ha peso totale uguale"
+  },
+  "arch_small_32_16": {
+   "hidden": [
+    32,
+    16
+   ],
+   "loss": "baseline",
+   "init": "he",
+   "description": "ablation architettura: MLP 843->32->16->3072 (stessa loss baseline)"
+  },
+  "arch_large_64_32": {
+   "hidden": [
+    64,
+    32
+   ],
+   "loss": "baseline",
+   "init": "he",
+   "description": "ablation architettura: MLP 843->64->32->3072 (stessa loss baseline)"
+  },
+  "warmstart_seed_multilead": {
+   "hidden": [
+    48,
+    32
+   ],
+   "loss": "baseline",
+   "init": "seed_multilead",
+   "description": "stessa loss baseline, inizializzata dal checkpoint multi-lead seed esistente (models/nowcast_ml/multilead.npz) poi addestrata su REAL_RADAR"
+  }
+ },
+ "selected_training": {
+  "losses_q2_per_epoch": [
+   64.1624,
+   65.8275,
+   62.7382,
+   64.4068,
+   60.4658,
+   63.5767,
+   61.2945,
+   59.8561,
+   61.2775,
+   57.7387,
+   62.2289,
+   57.7703,
+   57.4941,
+   56.8153,
+   57.8093,
+   56.8085,
+   57.0724,
+   55.7065,
+   56.415,
+   51.8261,
+   53.4958,
+   52.3972,
+   52.046,
+   50.6315,
+   49.0008
+  ]
+ },
+ "validation_summary": {
+  "selected_variant": "arch_small_32_16",
+  "selected_aggregate": {
+   "n_leads_usable": 10,
+   "mse_model_q_mean_leads": 274.9771,
+   "mse_persistence_q_mean_leads": 272.1177,
+   "skill_mean_leads": -0.010508,
+   "mae_model_q_mean_leads": 4.6702,
+   "mae_persistence_q_mean_leads": 4.4372,
+   "csi_0.5_mean_leads": 0.4699,
+   "csi_2.0_mean_leads": 0.3539,
+   "csi_5.0_mean_leads": 0.1523,
+   "csi_0.5_persistence_mean_leads": 0.4869,
+   "csi_2.0_persistence_mean_leads": 0.3834,
+   "csi_5.0_persistence_mean_leads": 0.1683
+  },
+  "variants_aggregate": {
+   "no_correction": {
+    "n_leads_usable": 10,
+    "mse_model_q_mean_leads": 282.7246,
+    "mse_persistence_q_mean_leads": 272.1177,
+    "skill_mean_leads": -0.038979,
+    "mae_model_q_mean_leads": 4.5825,
+    "mae_persistence_q_mean_leads": 4.4372,
+    "csi_0.5_mean_leads": 0.4507,
+    "csi_2.0_mean_leads": 0.325,
+    "csi_5.0_mean_leads": 0.1434,
+    "csi_0.5_persistence_mean_leads": 0.4869,
+    "csi_2.0_persistence_mean_leads": 0.3834,
+    "csi_5.0_persistence_mean_leads": 0.1683
+   },
+   "lead_weighted_existing": {
+    "n_leads_usable": 10,
+    "mse_model_q_mean_leads": 291.0128,
+    "mse_persistence_q_mean_leads": 272.1177,
+    "skill_mean_leads": -0.069437,
+    "mae_model_q_mean_leads": 4.6715,
+    "mae_persistence_q_mean_leads": 4.4372,
+    "csi_0.5_mean_leads": 0.4588,
+    "csi_2.0_mean_leads": 0.333,
+    "csi_5.0_mean_leads": 0.1421,
+    "csi_0.5_persistence_mean_leads": 0.4869,
+    "csi_2.0_persistence_mean_leads": 0.3834,
+    "csi_5.0_persistence_mean_leads": 0.1683
+   },
+   "weighted_pixels": {
+    "n_leads_usable": 10,
+    "mse_model_q_mean_leads": 315.8952,
+    "mse_persistence_q_mean_leads": 272.1177,
+    "skill_mean_leads": -0.160877,
+    "mae_model_q_mean_leads": 5.1316,
+    "mae_persistence_q_mean_leads": 4.4372,
+    "csi_0.5_mean_leads": 0.4604,
+    "csi_2.0_mean_leads": 0.331,
+    "csi_5.0_mean_leads": 0.1403,
+    "csi_0.5_persistence_mean_leads": 0.4869,
+    "csi_2.0_persistence_mean_leads": 0.3834,
+    "csi_5.0_persistence_mean_leads": 0.1683
+   },
+   "focal_mse_gamma2": {
+    "n_leads_usable": 10,
+    "mse_model_q_mean_leads": 346.6293,
+    "mse_persistence_q_mean_leads": 272.1177,
+    "skill_mean_leads": -0.273821,
+    "mae_model_q_mean_leads": 5.5158,
+    "mae_persistence_q_mean_leads": 4.4372,
+    "csi_0.5_mean_leads": 0.4516,
+    "csi_2.0_mean_leads": 0.3211,
+    "csi_5.0_mean_leads": 0.1299,
+    "csi_0.5_persistence_mean_leads": 0.4869,
+    "csi_2.0_persistence_mean_leads": 0.3834,
+    "csi_5.0_persistence_mean_leads": 0.1683
+   },
+   "stratified_wet_dry": {
+    "n_leads_usable": 10,
+    "mse_model_q_mean_leads": 296.8817,
+    "mse_persistence_q_mean_leads": 272.1177,
+    "skill_mean_leads": -0.091005,
+    "mae_model_q_mean_leads": 6.248,
+    "mae_persistence_q_mean_leads": 4.4372,
+    "csi_0.5_mean_leads": 0.4636,
+    "csi_2.0_mean_leads": 0.3465,
+    "csi_5.0_mean_leads": 0.1561,
+    "csi_0.5_persistence_mean_leads": 0.4869,
+    "csi_2.0_persistence_mean_leads": 0.3834,
+    "csi_5.0_persistence_mean_leads": 0.1683
+   },
+   "event_balanced": {
+    "n_leads_usable": 10,
+    "mse_model_q_mean_leads": 282.7246,
+    "mse_persistence_q_mean_leads": 272.1177,
+    "skill_mean_leads": -0.038979,
+    "mae_model_q_mean_leads": 4.5825,
+    "mae_persistence_q_mean_leads": 4.4372,
+    "csi_0.5_mean_leads": 0.4507,
+    "csi_2.0_mean_leads": 0.325,
+    "csi_5.0_mean_leads": 0.1434,
+    "csi_0.5_persistence_mean_leads": 0.4869,
+    "csi_2.0_persistence_mean_leads": 0.3834,
+    "csi_5.0_persistence_mean_leads": 0.1683
+   },
+   "arch_small_32_16": {
+    "n_leads_usable": 10,
+    "mse_model_q_mean_leads": 274.9771,
+    "mse_persistence_q_mean_leads": 272.1177,
+    "skill_mean_leads": -0.010508,
+    "mae_model_q_mean_leads": 4.6702,
+    "mae_persistence_q_mean_leads": 4.4372,
+    "csi_0.5_mean_leads": 0.4699,
+    "csi_2.0_mean_leads": 0.3539,
+    "csi_5.0_mean_leads": 0.1523,
+    "csi_0.5_persistence_mean_leads": 0.4869,
+    "csi_2.0_persistence_mean_leads": 0.3834,
+    "csi_5.0_persistence_mean_leads": 0.1683
+   },
+   "arch_large_64_32": {
+    "n_leads_usable": 10,
+    "mse_model_q_mean_leads": 302.6293,
+    "mse_persistence_q_mean_leads": 272.1177,
+    "skill_mean_leads": -0.112126,
+    "mae_model_q_mean_leads": 4.811,
+    "mae_persistence_q_mean_leads": 4.4372,
+    "csi_0.5_mean_leads": 0.458,
+    "csi_2.0_mean_leads": 0.3254,
+    "csi_5.0_mean_leads": 0.1349,
+    "csi_0.5_persistence_mean_leads": 0.4869,
+    "csi_2.0_persistence_mean_leads": 0.3834,
+    "csi_5.0_persistence_mean_leads": 0.1683
+   },
+   "warmstart_seed_multilead": {
+    "n_leads_usable": 10,
+    "mse_model_q_mean_leads": 278.5854,
+    "mse_persistence_q_mean_leads": 272.1177,
+    "skill_mean_leads": -0.023768,
+    "mae_model_q_mean_leads": 4.7151,
+    "mae_persistence_q_mean_leads": 4.4372,
+    "csi_0.5_mean_leads": 0.4784,
+    "csi_2.0_mean_leads": 0.3631,
+    "csi_5.0_mean_leads": 0.1548,
+    "csi_0.5_persistence_mean_leads": 0.4869,
+    "csi_2.0_persistence_mean_leads": 0.3834,
+    "csi_5.0_persistence_mean_leads": 0.1683
+   }
+  },
+  "detailed_baselines_aggregate": {
+   "advection_global_phasecorr": {
+    "n_leads_usable": 10,
+    "mse_model_q_mean_leads": 328.8051,
+    "mse_persistence_q_mean_leads": 272.1177,
+    "skill_mean_leads": -0.208319,
+    "mae_model_q_mean_leads": 4.7206,
+    "mae_persistence_q_mean_leads": 4.4372,
+    "csi_0.5_mean_leads": 0.3375,
+    "csi_2.0_mean_leads": 0.3179,
+    "csi_5.0_mean_leads": 0.1459,
+    "csi_0.5_persistence_mean_leads": 0.4869,
+    "csi_2.0_persistence_mean_leads": 0.3834,
+    "csi_5.0_persistence_mean_leads": 0.1683
+   },
+   "legacy_plus5_rollout_recursive": {
+    "n_leads_usable": 10,
+    "mse_model_q_mean_leads": 283.0288,
+    "mse_persistence_q_mean_leads": 272.1177,
+    "skill_mean_leads": -0.040097,
+    "mae_model_q_mean_leads": 6.675,
+    "mae_persistence_q_mean_leads": 4.4372,
+    "csi_0.5_mean_leads": 0.5051,
+    "csi_2.0_mean_leads": 0.3817,
+    "csi_5.0_mean_leads": 0.1792,
+    "csi_0.5_persistence_mean_leads": 0.4869,
+    "csi_2.0_persistence_mean_leads": 0.3834,
+    "csi_5.0_persistence_mean_leads": 0.1683
+   },
+   "seed_multilead_frozen": {
+    "n_leads_usable": 10,
+    "mse_model_q_mean_leads": 346.3825,
+    "mse_persistence_q_mean_leads": 272.1177,
+    "skill_mean_leads": -0.272914,
+    "mae_model_q_mean_leads": 8.9674,
+    "mae_persistence_q_mean_leads": 4.4372,
+    "csi_0.5_mean_leads": 0.3793,
+    "csi_2.0_mean_leads": 0.3454,
+    "csi_5.0_mean_leads": 0.1538,
+    "csi_0.5_persistence_mean_leads": 0.4869,
+    "csi_2.0_persistence_mean_leads": 0.3834,
+    "csi_5.0_persistence_mean_leads": 0.1683
+   }
+  }
+ },
+ "test_summary": {
+  "selected_aggregate": {
+   "n_leads_usable": 10,
+   "mse_model_q_mean_leads": 12.4809,
+   "mse_persistence_q_mean_leads": 12.6599,
+   "skill_mean_leads": 0.014137,
+   "mae_model_q_mean_leads": 0.5898,
+   "mae_persistence_q_mean_leads": 0.2491,
+   "csi_0.5_mean_leads": 0.339,
+   "csi_2.0_mean_leads": 0.1381,
+   "csi_5.0_mean_leads": 0.0,
+   "csi_0.5_persistence_mean_leads": 0.3244,
+   "csi_2.0_persistence_mean_leads": 0.1112,
+   "csi_5.0_persistence_mean_leads": 0.0
+  },
+  "baselines_aggregate": {
+   "advection_global_phasecorr": {
+    "n_leads_usable": 10,
+    "mse_model_q_mean_leads": 10.1316,
+    "mse_persistence_q_mean_leads": 12.6599,
+    "skill_mean_leads": 0.19971,
+    "mae_model_q_mean_leads": 0.1998,
+    "mae_persistence_q_mean_leads": 0.2491,
+    "csi_0.5_mean_leads": 0.3042,
+    "csi_2.0_mean_leads": 0.0578,
+    "csi_5.0_mean_leads": 0.0,
+    "csi_0.5_persistence_mean_leads": 0.3244,
+    "csi_2.0_persistence_mean_leads": 0.1112,
+    "csi_5.0_persistence_mean_leads": 0.0
+   },
+   "legacy_plus5_rollout_recursive": {
+    "n_leads_usable": 10,
+    "mse_model_q_mean_leads": 35.1161,
+    "mse_persistence_q_mean_leads": 12.6599,
+    "skill_mean_leads": -1.773817,
+    "mae_model_q_mean_leads": 2.6903,
+    "mae_persistence_q_mean_leads": 0.2491,
+    "csi_0.5_mean_leads": 0.3202,
+    "csi_2.0_mean_leads": 0.1292,
+    "csi_5.0_mean_leads": 0.0,
+    "csi_0.5_persistence_mean_leads": 0.3244,
+    "csi_2.0_persistence_mean_leads": 0.1112,
+    "csi_5.0_persistence_mean_leads": 0.0
+   },
+   "seed_multilead_frozen": {
+    "n_leads_usable": 10,
+    "mse_model_q_mean_leads": 118.5483,
+    "mse_persistence_q_mean_leads": 12.6599,
+    "skill_mean_leads": -8.364106,
+    "mae_model_q_mean_leads": 5.8967,
+    "mae_persistence_q_mean_leads": 0.2491,
+    "csi_0.5_mean_leads": 0.1196,
+    "csi_2.0_mean_leads": 0.0841,
+    "csi_5.0_mean_leads": 0.0,
+    "csi_0.5_persistence_mean_leads": 0.3244,
+    "csi_2.0_persistence_mean_leads": 0.1112,
+    "csi_5.0_persistence_mean_leads": 0.0
+   }
+  },
+  "comparison_by_lead": {
+   "models": [
+    "new_model_selected",
+    "advection_global_phasecorr",
+    "legacy_plus5_rollout_recursive",
+    "seed_multilead_frozen",
+    "persistence"
+   ],
+   "by_lead": {
+    "5": {
+     "lead_min": 5,
+     "mse_q": {
+      "new_model_selected": 0.9426,
+      "advection_global_phasecorr": 2.9937,
+      "legacy_plus5_rollout_recursive": 2.8894,
+      "seed_multilead_frozen": 7.731,
+      "persistence": 1.0882
+     },
+     "skill_vs_persistence": {
+      "new_model_selected": 0.133788,
+      "advection_global_phasecorr": -1.751078,
+      "legacy_plus5_rollout_recursive": -1.655162,
+      "seed_multilead_frozen": -6.10432,
+      "persistence": 0.0
+     },
+     "mae_q": {
+      "new_model_selected": 0.1438,
+      "advection_global_phasecorr": 0.1211,
+      "legacy_plus5_rollout_recursive": 0.7301,
+      "seed_multilead_frozen": 1.2637,
+      "persistence": 0.0737
+     },
+     "corr": {
+      "new_model_selected": 0.9454,
+      "advection_global_phasecorr": 0.8411,
+      "legacy_plus5_rollout_recursive": 0.9181,
+      "seed_multilead_frozen": 0.7737
+     },
+     "csi_0.5": {
+      "new_model_selected": 0.8173,
+      "advection_global_phasecorr": 0.6676,
+      "legacy_plus5_rollout_recursive": 0.6961,
+      "seed_multilead_frozen": 0.6642,
+      "persistence": 0.7739
+     },
+     "pod_0.5": {
+      "new_model_selected": 0.9107,
+      "advection_global_phasecorr": 0.875,
+      "legacy_plus5_rollout_recursive": 0.9571,
+      "seed_multilead_frozen": 0.9607,
+      "persistence": 0.9536
+     },
+     "far_0.5": {
+      "new_model_selected": 0.1115,
+      "advection_global_phasecorr": 0.262,
+      "legacy_plus5_rollout_recursive": 0.2815,
+      "seed_multilead_frozen": 0.3173,
+      "persistence": 0.1958
+     },
+     "fss1_0.5": {
+      "new_model_selected": 0.8995,
+      "advection_global_phasecorr": 0.8007,
+      "legacy_plus5_rollout_recursive": 0.8208,
+      "seed_multilead_frozen": 0.7982,
+      "persistence": 0.8725
+     },
+     "csi_2.0": {
+      "new_model_selected": 0.4,
+      "advection_global_phasecorr": 0.0857,
+      "legacy_plus5_rollout_recursive": 0.3288,
+      "seed_multilead_frozen": 0.3273,
+      "persistence": 0.4615
+     },
+     "csi_5.0": {
+      "new_model_selected": null,
+      "advection_global_phasecorr": null,
+      "legacy_plus5_rollout_recursive": 0.0,
+      "seed_multilead_frozen": null,
+      "persistence": null
+     },
+     "bootstrap_delta_vs_persistence_day_ci90": {
+      "new_model_selected": [
+       -0.0787,
+       0.4816
+      ],
+      "advection_global_phasecorr": [
+       -5.6679,
+       0.1989
+      ],
+      "legacy_plus5_rollout_recursive": [
+       -3.1557,
+       -0.9023
+      ],
+      "seed_multilead_frozen": [
+       -8.4164,
+       -4.9676
+      ],
+      "persistence": [
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "10": {
+     "lead_min": 10,
+     "mse_q": {
+      "new_model_selected": 5.9513,
+      "advection_global_phasecorr": 9.6004,
+      "legacy_plus5_rollout_recursive": 15.2574,
+      "seed_multilead_frozen": 36.2979,
+      "persistence": 6.3723
+     },
+     "skill_vs_persistence": {
+      "new_model_selected": 0.066062,
+      "advection_global_phasecorr": -0.506576,
+      "legacy_plus5_rollout_recursive": -1.394333,
+      "seed_multilead_frozen": -4.696191,
+      "persistence": 0.0
+     },
+     "mae_q": {
+      "new_model_selected": 0.4223,
+      "advection_global_phasecorr": 0.2349,
+      "legacy_plus5_rollout_recursive": 1.753,
+      "seed_multilead_frozen": 2.7885,
+      "persistence": 0.2142
+     },
+     "corr": {
+      "new_model_selected": 0.8005,
+      "advection_global_phasecorr": 0.6901,
+      "legacy_plus5_rollout_recursive": 0.7609,
+      "seed_multilead_frozen": 0.4778
+     },
+     "csi_0.5": {
+      "new_model_selected": 0.6566,
+      "advection_global_phasecorr": 0.5244,
+      "legacy_plus5_rollout_recursive": 0.5155,
+      "seed_multilead_frozen": 0.2657,
+      "persistence": 0.6173
+     },
+     "pod_0.5": {
+      "new_model_selected": 0.787,
+      "advection_global_phasecorr": 0.7365,
+      "legacy_plus5_rollout_recursive": 0.8989,
+      "seed_multilead_frozen": 0.8087,
+      "persistence": 0.8267
+     },
+     "far_0.5": {
+      "new_model_selected": 0.2015,
+      "advection_global_phasecorr": 0.3544,
+      "legacy_plus5_rollout_recursive": 0.4527,
+      "seed_multilead_frozen": 0.7165,
+      "persistence": 0.291
+     },
+     "fss1_0.5": {
+      "new_model_selected": 0.7927,
+      "advection_global_phasecorr": 0.688,
+      "legacy_plus5_rollout_recursive": 0.6803,
+      "seed_multilead_frozen": 0.4199,
+      "persistence": 0.7633
+     },
+     "csi_2.0": {
+      "new_model_selected": 0.1831,
+      "advection_global_phasecorr": 0.0971,
+      "legacy_plus5_rollout_recursive": 0.3071,
+      "seed_multilead_frozen": 0.1158,
+      "persistence": 0.2283
+     },
+     "csi_5.0": {
+      "new_model_selected": 0.0,
+      "advection_global_phasecorr": 0.0,
+      "legacy_plus5_rollout_recursive": 0.0,
+      "seed_multilead_frozen": 0.0,
+      "persistence": 0.0
+     },
+     "bootstrap_delta_vs_persistence_day_ci90": {
+      "new_model_selected": [
+       -0.3165,
+       1.3699
+      ],
+      "advection_global_phasecorr": [
+       -10.6516,
+       1.0695
+      ],
+      "legacy_plus5_rollout_recursive": [
+       -14.4542,
+       -4.7209
+      ],
+      "seed_multilead_frozen": [
+       -38.1163,
+       -22.4074
+      ],
+      "persistence": [
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "15": {
+     "lead_min": 15,
+     "mse_q": {
+      "new_model_selected": 8.8896,
+      "advection_global_phasecorr": 5.5299,
+      "legacy_plus5_rollout_recursive": 29.2016,
+      "seed_multilead_frozen": 57.5331,
+      "persistence": 13.0695
+     },
+     "skill_vs_persistence": {
+      "new_model_selected": 0.319821,
+      "advection_global_phasecorr": 0.576884,
+      "legacy_plus5_rollout_recursive": -1.23433,
+      "seed_multilead_frozen": -3.402081,
+      "persistence": 0.0
+     },
+     "mae_q": {
+      "new_model_selected": 0.211,
+      "advection_global_phasecorr": 0.1576,
+      "legacy_plus5_rollout_recursive": 2.649,
+      "seed_multilead_frozen": 3.2755,
+      "persistence": 0.2493
+     },
+     "corr": {
+      "new_model_selected": 0.6333,
+      "advection_global_phasecorr": 0.8139,
+      "legacy_plus5_rollout_recursive": 0.5934,
+      "seed_multilead_frozen": 0.3814
+     },
+     "csi_0.5": {
+      "new_model_selected": 0.4783,
+      "advection_global_phasecorr": 0.5607,
+      "legacy_plus5_rollout_recursive": 0.5209,
+      "seed_multilead_frozen": 0.1139,
+      "persistence": 0.5182
+     },
+     "pod_0.5": {
+      "new_model_selected": 0.6638,
+      "advection_global_phasecorr": 0.7759,
+      "legacy_plus5_rollout_recursive": 0.9138,
+      "seed_multilead_frozen": 0.8319,
+      "persistence": 0.7974
+     },
+     "far_0.5": {
+      "new_model_selected": 0.3689,
+      "advection_global_phasecorr": 0.3309,
+      "legacy_plus5_rollout_recursive": 0.4522,
+      "seed_multilead_frozen": 0.8835,
+      "persistence": 0.4032
+     },
+     "fss1_0.5": {
+      "new_model_selected": 0.6471,
+      "advection_global_phasecorr": 0.7186,
+      "legacy_plus5_rollout_recursive": 0.685,
+      "seed_multilead_frozen": 0.2044,
+      "persistence": 0.6827
+     },
+     "csi_2.0": {
+      "new_model_selected": 0.1264,
+      "advection_global_phasecorr": 0.2987,
+      "legacy_plus5_rollout_recursive": 0.1156,
+      "seed_multilead_frozen": 0.1074,
+      "persistence": 0.1504
+     },
+     "csi_5.0": {
+      "new_model_selected": 0.0,
+      "advection_global_phasecorr": 0.0,
+      "legacy_plus5_rollout_recursive": 0.0,
+      "seed_multilead_frozen": null,
+      "persistence": 0.0
+     },
+     "bootstrap_delta_vs_persistence_day_ci90": {
+      "new_model_selected": [
+       0.1229,
+       9.8611
+      ],
+      "advection_global_phasecorr": [
+       -0.0007,
+       21.6846
+      ],
+      "legacy_plus5_rollout_recursive": [
+       -20.8732,
+       -13.3173
+      ],
+      "seed_multilead_frozen": [
+       -60.3625,
+       -30.2642
+      ],
+      "persistence": [
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "20": {
+     "lead_min": 20,
+     "mse_q": {
+      "new_model_selected": 0.3515,
+      "advection_global_phasecorr": 0.7037,
+      "legacy_plus5_rollout_recursive": 25.7766,
+      "seed_multilead_frozen": 42.9868,
+      "persistence": 0.7037
+     },
+     "skill_vs_persistence": {
+      "new_model_selected": 0.500503,
+      "advection_global_phasecorr": 0.0,
+      "legacy_plus5_rollout_recursive": -35.630583,
+      "seed_multilead_frozen": -60.087639,
+      "persistence": 0.0
+     },
+     "mae_q": {
+      "new_model_selected": 0.0401,
+      "advection_global_phasecorr": 0.0334,
+      "legacy_plus5_rollout_recursive": 3.1777,
+      "seed_multilead_frozen": 2.6857,
+      "persistence": 0.0334
+     },
+     "corr": {
+      "new_model_selected": 0.1548,
+      "advection_global_phasecorr": 0.3662,
+      "legacy_plus5_rollout_recursive": 0.0951,
+      "seed_multilead_frozen": 0.0635
+     },
+     "csi_0.5": {
+      "new_model_selected": 0.0,
+      "advection_global_phasecorr": 0.0,
+      "legacy_plus5_rollout_recursive": 0.0,
+      "seed_multilead_frozen": 0.0,
+      "persistence": 0.0
+     },
+     "pod_0.5": {
+      "new_model_selected": null,
+      "advection_global_phasecorr": null,
+      "legacy_plus5_rollout_recursive": null,
+      "seed_multilead_frozen": null,
+      "persistence": null
+     },
+     "far_0.5": {
+      "new_model_selected": 1.0,
+      "advection_global_phasecorr": 1.0,
+      "legacy_plus5_rollout_recursive": 1.0,
+      "seed_multilead_frozen": 1.0,
+      "persistence": 1.0
+     },
+     "fss1_0.5": {
+      "new_model_selected": 0.0,
+      "advection_global_phasecorr": 0.0,
+      "legacy_plus5_rollout_recursive": 0.0,
+      "seed_multilead_frozen": 0.0,
+      "persistence": 0.0
+     },
+     "csi_2.0": {
+      "new_model_selected": null,
+      "advection_global_phasecorr": 0.0,
+      "legacy_plus5_rollout_recursive": null,
+      "seed_multilead_frozen": 0.0,
+      "persistence": 0.0
+     },
+     "csi_5.0": {
+      "new_model_selected": null,
+      "advection_global_phasecorr": null,
+      "legacy_plus5_rollout_recursive": null,
+      "seed_multilead_frozen": null,
+      "persistence": null
+     },
+     "bootstrap_delta_vs_persistence_day_ci90": {
+      "new_model_selected": [
+       -0.0249,
+       1.067
+      ],
+      "advection_global_phasecorr": [
+       0.0,
+       0.0
+      ],
+      "legacy_plus5_rollout_recursive": [
+       -29.1114,
+       -22.7053
+      ],
+      "seed_multilead_frozen": [
+       -61.063,
+       -23.8975
+      ],
+      "persistence": [
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "25": {
+     "lead_min": 25,
+     "mse_q": {
+      "new_model_selected": 22.65,
+      "advection_global_phasecorr": 30.934,
+      "legacy_plus5_rollout_recursive": 67.6958,
+      "seed_multilead_frozen": 87.0791,
+      "persistence": 20.0404
+     },
+     "skill_vs_persistence": {
+      "new_model_selected": -0.130215,
+      "advection_global_phasecorr": -0.543579,
+      "legacy_plus5_rollout_recursive": -2.377963,
+      "seed_multilead_frozen": -3.345172,
+      "persistence": 0.0
+     },
+     "mae_q": {
+      "new_model_selected": 1.4767,
+      "advection_global_phasecorr": 0.4658,
+      "legacy_plus5_rollout_recursive": 3.9975,
+      "seed_multilead_frozen": 4.1118,
+      "persistence": 0.3661
+     },
+     "corr": {
+      "new_model_selected": 0.5041,
+      "advection_global_phasecorr": 0.1624,
+      "legacy_plus5_rollout_recursive": 0.5072,
+      "seed_multilead_frozen": 0.1631
+     },
+     "csi_0.5": {
+      "new_model_selected": 0.4172,
+      "advection_global_phasecorr": 0.0955,
+      "legacy_plus5_rollout_recursive": 0.4685,
+      "seed_multilead_frozen": 0.055,
+      "persistence": 0.4151
+     },
+     "pod_0.5": {
+      "new_model_selected": 0.5231,
+      "advection_global_phasecorr": 0.1308,
+      "legacy_plus5_rollout_recursive": 0.9154,
+      "seed_multilead_frozen": 0.4923,
+      "persistence": 0.5077
+     },
+     "far_0.5": {
+      "new_model_selected": 0.3267,
+      "advection_global_phasecorr": 0.7385,
+      "legacy_plus5_rollout_recursive": 0.5103,
+      "seed_multilead_frozen": 0.9417,
+      "persistence": 0.3053
+     },
+     "fss1_0.5": {
+      "new_model_selected": 0.5887,
+      "advection_global_phasecorr": 0.1744,
+      "legacy_plus5_rollout_recursive": 0.6381,
+      "seed_multilead_frozen": 0.1042,
+      "persistence": 0.5867
+     },
+     "csi_2.0": {
+      "new_model_selected": 0.2222,
+      "advection_global_phasecorr": 0.0385,
+      "legacy_plus5_rollout_recursive": 0.1886,
+      "seed_multilead_frozen": 0.1045,
+      "persistence": 0.1579
+     },
+     "csi_5.0": {
+      "new_model_selected": 0.0,
+      "advection_global_phasecorr": 0.0,
+      "legacy_plus5_rollout_recursive": 0.0,
+      "seed_multilead_frozen": 0.0,
+      "persistence": 0.0
+     },
+     "bootstrap_delta_vs_persistence_day_ci90": {
+      "new_model_selected": [
+       -5.3142,
+       -0.0172
+      ],
+      "advection_global_phasecorr": [
+       -33.7615,
+       1.691
+      ],
+      "legacy_plus5_rollout_recursive": [
+       -83.574,
+       -28.0653
+      ],
+      "seed_multilead_frozen": [
+       -83.3003,
+       -50.4725
+      ],
+      "persistence": [
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "30": {
+     "lead_min": 30,
+     "mse_q": {
+      "new_model_selected": 10.9642,
+      "advection_global_phasecorr": 2.9313,
+      "legacy_plus5_rollout_recursive": 45.2078,
+      "seed_multilead_frozen": 124.9582,
+      "persistence": 15.0666
+     },
+     "skill_vs_persistence": {
+      "new_model_selected": 0.272283,
+      "advection_global_phasecorr": 0.805446,
+      "legacy_plus5_rollout_recursive": -2.000528,
+      "seed_multilead_frozen": -7.293715,
+      "persistence": 0.0
+     },
+     "mae_q": {
+      "new_model_selected": 0.3345,
+      "advection_global_phasecorr": 0.097,
+      "legacy_plus5_rollout_recursive": 3.6156,
+      "seed_multilead_frozen": 5.8403,
+      "persistence": 0.2582
+     },
+     "corr": {
+      "new_model_selected": 0.585,
+      "advection_global_phasecorr": 0.8415,
+      "legacy_plus5_rollout_recursive": 0.411,
+      "seed_multilead_frozen": 0.244
+     },
+     "csi_0.5": {
+      "new_model_selected": 0.544,
+      "advection_global_phasecorr": 0.64,
+      "legacy_plus5_rollout_recursive": 0.4086,
+      "seed_multilead_frozen": 0.0491,
+      "persistence": 0.4819
+     },
+     "pod_0.5": {
+      "new_model_selected": 0.9176,
+      "advection_global_phasecorr": 0.8791,
+      "legacy_plus5_rollout_recursive": 0.8846,
+      "seed_multilead_frozen": 0.9451,
+      "persistence": 0.8791
+     },
+     "far_0.5": {
+      "new_model_selected": 0.4281,
+      "advection_global_phasecorr": 0.2982,
+      "legacy_plus5_rollout_recursive": 0.5684,
+      "seed_multilead_frozen": 0.9508,
+      "persistence": 0.4839
+     },
+     "fss1_0.5": {
+      "new_model_selected": 0.7046,
+      "advection_global_phasecorr": 0.7805,
+      "legacy_plus5_rollout_recursive": 0.5802,
+      "seed_multilead_frozen": 0.0936,
+      "persistence": 0.6504
+     },
+     "csi_2.0": {
+      "new_model_selected": 0.0,
+      "advection_global_phasecorr": 0.0,
+      "legacy_plus5_rollout_recursive": 0.0,
+      "seed_multilead_frozen": 0.0,
+      "persistence": 0.0
+     },
+     "csi_5.0": {
+      "new_model_selected": 0.0,
+      "advection_global_phasecorr": null,
+      "legacy_plus5_rollout_recursive": 0.0,
+      "seed_multilead_frozen": 0.0,
+      "persistence": 0.0
+     },
+     "bootstrap_delta_vs_persistence_day_ci90": {
+      "new_model_selected": [
+       -0.1219,
+       9.4748
+      ],
+      "advection_global_phasecorr": [
+       -0.001,
+       35.2402
+      ],
+      "legacy_plus5_rollout_recursive": [
+       -34.9598,
+       -26.4551
+      ],
+      "seed_multilead_frozen": [
+       -130.7741,
+       -90.24
+      ],
+      "persistence": [
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "35": {
+     "lead_min": 35,
+     "mse_q": {
+      "new_model_selected": 1.0708,
+      "advection_global_phasecorr": 1.2553,
+      "legacy_plus5_rollout_recursive": 24.8522,
+      "seed_multilead_frozen": 116.971,
+      "persistence": 1.2553
+     },
+     "skill_vs_persistence": {
+      "new_model_selected": 0.146929,
+      "advection_global_phasecorr": 0.0,
+      "legacy_plus5_rollout_recursive": -18.798619,
+      "seed_multilead_frozen": -92.185329,
+      "persistence": 0.0
+     },
+     "mae_q": {
+      "new_model_selected": 0.0795,
+      "advection_global_phasecorr": 0.0694,
+      "legacy_plus5_rollout_recursive": 2.7596,
+      "seed_multilead_frozen": 6.6178,
+      "persistence": 0.0694
+     },
+     "corr": {
+      "new_model_selected": -0.0022,
+      "advection_global_phasecorr": 0.0182,
+      "legacy_plus5_rollout_recursive": 0.0152,
+      "seed_multilead_frozen": 0.0748
+     },
+     "csi_0.5": {
+      "new_model_selected": 0.0,
+      "advection_global_phasecorr": 0.0,
+      "legacy_plus5_rollout_recursive": 0.0,
+      "seed_multilead_frozen": 0.0,
+      "persistence": 0.0
+     },
+     "pod_0.5": {
+      "new_model_selected": null,
+      "advection_global_phasecorr": null,
+      "legacy_plus5_rollout_recursive": null,
+      "seed_multilead_frozen": null,
+      "persistence": null
+     },
+     "far_0.5": {
+      "new_model_selected": 1.0,
+      "advection_global_phasecorr": 1.0,
+      "legacy_plus5_rollout_recursive": 1.0,
+      "seed_multilead_frozen": 1.0,
+      "persistence": 1.0
+     },
+     "fss1_0.5": {
+      "new_model_selected": 0.0,
+      "advection_global_phasecorr": 0.0,
+      "legacy_plus5_rollout_recursive": 0.0,
+      "seed_multilead_frozen": 0.0,
+      "persistence": 0.0
+     },
+     "csi_2.0": {
+      "new_model_selected": null,
+      "advection_global_phasecorr": 0.0,
+      "legacy_plus5_rollout_recursive": null,
+      "seed_multilead_frozen": 0.0,
+      "persistence": 0.0
+     },
+     "csi_5.0": {
+      "new_model_selected": null,
+      "advection_global_phasecorr": null,
+      "legacy_plus5_rollout_recursive": null,
+      "seed_multilead_frozen": null,
+      "persistence": null
+     },
+     "bootstrap_delta_vs_persistence_day_ci90": {
+      "new_model_selected": [
+       -0.0245,
+       0.5726
+      ],
+      "advection_global_phasecorr": [
+       0.0,
+       0.0
+      ],
+      "legacy_plus5_rollout_recursive": [
+       -26.3675,
+       -21.8324
+      ],
+      "seed_multilead_frozen": [
+       -151.7948,
+       -80.6594
+      ],
+      "persistence": [
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "40": {
+     "lead_min": 40,
+     "mse_q": {
+      "new_model_selected": 38.8673,
+      "advection_global_phasecorr": 34.3496,
+      "legacy_plus5_rollout_recursive": 65.9143,
+      "seed_multilead_frozen": 120.2054,
+      "persistence": 31.8534
+     },
+     "skill_vs_persistence": {
+      "new_model_selected": -0.220194,
+      "advection_global_phasecorr": -0.078366,
+      "legacy_plus5_rollout_recursive": -1.069301,
+      "seed_multilead_frozen": -2.773707,
+      "persistence": 0.0
+     },
+     "mae_q": {
+      "new_model_selected": 2.0164,
+      "advection_global_phasecorr": 0.4486,
+      "legacy_plus5_rollout_recursive": 2.8381,
+      "seed_multilead_frozen": 6.2904,
+      "persistence": 0.5341
+     },
+     "corr": {
+      "new_model_selected": 0.2847,
+      "advection_global_phasecorr": 0.0261,
+      "legacy_plus5_rollout_recursive": 0.3706,
+      "seed_multilead_frozen": 0.127
+     },
+     "csi_0.5": {
+      "new_model_selected": 0.1659,
+      "advection_global_phasecorr": 0.0,
+      "legacy_plus5_rollout_recursive": 0.4056,
+      "seed_multilead_frozen": 0.0283,
+      "persistence": 0.1875
+     },
+     "pod_0.5": {
+      "new_model_selected": 0.2707,
+      "advection_global_phasecorr": 0.0,
+      "legacy_plus5_rollout_recursive": 0.7594,
+      "seed_multilead_frozen": 0.2857,
+      "persistence": 0.2707
+     },
+     "far_0.5": {
+      "new_model_selected": 0.7,
+      "advection_global_phasecorr": 1.0,
+      "legacy_plus5_rollout_recursive": 0.5346,
+      "seed_multilead_frozen": 0.9696,
+      "persistence": 0.6211
+     },
+     "fss1_0.5": {
+      "new_model_selected": 0.2846,
+      "advection_global_phasecorr": 0.0,
+      "legacy_plus5_rollout_recursive": 0.5771,
+      "seed_multilead_frozen": 0.055,
+      "persistence": 0.3158
+     },
+     "csi_2.0": {
+      "new_model_selected": 0.1727,
+      "advection_global_phasecorr": 0.0,
+      "legacy_plus5_rollout_recursive": 0.0936,
+      "seed_multilead_frozen": 0.102,
+      "persistence": 0.1143
+     },
+     "csi_5.0": {
+      "new_model_selected": 0.0,
+      "advection_global_phasecorr": 0.0,
+      "legacy_plus5_rollout_recursive": 0.0,
+      "seed_multilead_frozen": 0.0,
+      "persistence": 0.0
+     },
+     "bootstrap_delta_vs_persistence_day_ci90": {
+      "new_model_selected": [
+       -11.4822,
+       -3.8721
+      ],
+      "advection_global_phasecorr": [
+       -9.5232,
+       2.0439
+      ],
+      "legacy_plus5_rollout_recursive": [
+       -67.4697,
+       -16.5642
+      ],
+      "seed_multilead_frozen": [
+       -106.782,
+       -69.956
+      ],
+      "persistence": [
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "45": {
+     "lead_min": 45,
+     "mse_q": {
+      "new_model_selected": 12.1432,
+      "advection_global_phasecorr": 12.8344,
+      "legacy_plus5_rollout_recursive": 34.2489,
+      "seed_multilead_frozen": 209.1913,
+      "persistence": 13.2087
+     },
+     "skill_vs_persistence": {
+      "new_model_selected": 0.080665,
+      "advection_global_phasecorr": 0.028341,
+      "legacy_plus5_rollout_recursive": -1.592903,
+      "seed_multilead_frozen": -14.837365,
+      "persistence": 0.0
+     },
+     "mae_q": {
+      "new_model_selected": 0.4755,
+      "advection_global_phasecorr": 0.3506,
+      "legacy_plus5_rollout_recursive": 2.4044,
+      "seed_multilead_frozen": 10.4238,
+      "persistence": 0.3882
+     },
+     "corr": {
+      "new_model_selected": 0.5063,
+      "advection_global_phasecorr": 0.5674,
+      "legacy_plus5_rollout_recursive": 0.3162,
+      "seed_multilead_frozen": 0.1928
+     },
+     "csi_0.5": {
+      "new_model_selected": 0.3106,
+      "advection_global_phasecorr": 0.25,
+      "legacy_plus5_rollout_recursive": 0.1864,
+      "seed_multilead_frozen": 0.0199,
+      "persistence": 0.25
+     },
+     "pod_0.5": {
+      "new_model_selected": 0.7193,
+      "advection_global_phasecorr": 1.0,
+      "legacy_plus5_rollout_recursive": 0.7193,
+      "seed_multilead_frozen": 1.0,
+      "persistence": 1.0
+     },
+     "far_0.5": {
+      "new_model_selected": 0.6466,
+      "advection_global_phasecorr": 0.75,
+      "legacy_plus5_rollout_recursive": 0.799,
+      "seed_multilead_frozen": 0.9801,
+      "persistence": 0.75
+     },
+     "fss1_0.5": {
+      "new_model_selected": 0.474,
+      "advection_global_phasecorr": 0.4,
+      "legacy_plus5_rollout_recursive": 0.3142,
+      "seed_multilead_frozen": 0.0391,
+      "persistence": 0.4
+     },
+     "csi_2.0": {
+      "new_model_selected": 0.0,
+      "advection_global_phasecorr": 0.0,
+      "legacy_plus5_rollout_recursive": 0.0,
+      "seed_multilead_frozen": 0.0,
+      "persistence": 0.0
+     },
+     "csi_5.0": {
+      "new_model_selected": null,
+      "advection_global_phasecorr": null,
+      "legacy_plus5_rollout_recursive": null,
+      "seed_multilead_frozen": null,
+      "persistence": null
+     },
+     "bootstrap_delta_vs_persistence_day_ci90": {
+      "new_model_selected": [
+       -0.2723,
+       3.7195
+      ],
+      "advection_global_phasecorr": [
+       -0.0002,
+       1.0977
+      ],
+      "legacy_plus5_rollout_recursive": [
+       -30.957,
+       -16.7357
+      ],
+      "seed_multilead_frozen": [
+       -226.4771,
+       -164.4772
+      ],
+      "persistence": [
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "50": {
+     "status": "not_trainable"
+    },
+    "55": {
+     "status": "not_trainable"
+    },
+    "60": {
+     "lead_min": 60,
+     "mse_q": {
+      "new_model_selected": 22.9784,
+      "advection_global_phasecorr": 0.1833,
+      "legacy_plus5_rollout_recursive": 40.1174,
+      "seed_multilead_frozen": 382.5289,
+      "persistence": 23.9405
+     },
+     "skill_vs_persistence": {
+      "new_model_selected": 0.040188,
+      "advection_global_phasecorr": 0.992343,
+      "legacy_plus5_rollout_recursive": -0.675712,
+      "seed_multilead_frozen": -14.978315,
+      "persistence": 0.0
+     },
+     "mae_q": {
+      "new_model_selected": 0.6986,
+      "advection_global_phasecorr": 0.0194,
+      "legacy_plus5_rollout_recursive": 2.9779,
+      "seed_multilead_frozen": 15.6695,
+      "persistence": 0.304
+     },
+     "corr": {
+      "new_model_selected": -0.0016,
+      "advection_global_phasecorr": 0.2596,
+      "legacy_plus5_rollout_recursive": -0.0075,
+      "seed_multilead_frozen": -0.0179
+     },
+     "csi_0.5": {
+      "new_model_selected": 0.0,
+      "advection_global_phasecorr": null,
+      "legacy_plus5_rollout_recursive": 0.0,
+      "seed_multilead_frozen": 0.0,
+      "persistence": 0.0
+     },
+     "pod_0.5": {
+      "new_model_selected": null,
+      "advection_global_phasecorr": null,
+      "legacy_plus5_rollout_recursive": null,
+      "seed_multilead_frozen": null,
+      "persistence": null
+     },
+     "far_0.5": {
+      "new_model_selected": 1.0,
+      "advection_global_phasecorr": null,
+      "legacy_plus5_rollout_recursive": 1.0,
+      "seed_multilead_frozen": 1.0,
+      "persistence": 1.0
+     },
+     "fss1_0.5": {
+      "new_model_selected": 0.0,
+      "advection_global_phasecorr": null,
+      "legacy_plus5_rollout_recursive": 0.0,
+      "seed_multilead_frozen": 0.0,
+      "persistence": 0.0
+     },
+     "csi_2.0": {
+      "new_model_selected": 0.0,
+      "advection_global_phasecorr": null,
+      "legacy_plus5_rollout_recursive": 0.0,
+      "seed_multilead_frozen": null,
+      "persistence": 0.0
+     },
+     "csi_5.0": {
+      "new_model_selected": 0.0,
+      "advection_global_phasecorr": null,
+      "legacy_plus5_rollout_recursive": null,
+      "seed_multilead_frozen": null,
+      "persistence": 0.0
+     },
+     "bootstrap_delta_vs_persistence_day_ci90": {
+      "new_model_selected": [
+       -1.053,
+       4.7971
+      ],
+      "advection_global_phasecorr": [
+       0.0,
+       70.4812
+      ],
+      "legacy_plus5_rollout_recursive": [
+       -31.1547,
+       13.1029
+      ],
+      "seed_multilead_frozen": [
+       -403.1727,
+       -307.2317
+      ],
+      "persistence": [
+       0.0,
+       0.0
+      ]
+     }
+    }
+   }
+  }
+ },
+ "metrics_file": "metrics/nowcast_ml_real/nowcast_ml_real-20261231T152909Z.json",
+ "dataset": {
+  "set": "REAL_RADAR",
+  "paths": {
+   "manifest": "data/datasets/real_radar/manifest.json",
+   "TRAIN": "data/datasets/real_radar/REAL_RADAR_TRAIN.npz",
+   "VALIDATION": "data/datasets/real_radar/REAL_RADAR_VALIDATION.npz",
+   "TEST": "data/datasets/real_radar/REAL_RADAR_TEST.npz"
+  },
+  "sha256": {
+   "manifest": "fea36d472b244c43bb948b3aade4aec87c108f9d5b060feb1b6e66bac66bf781",
+   "TRAIN": "068154c4db66c3cad33148c64bc4184e657a8a0a00cd6f53992a803f806cfcf6",
+   "VALIDATION": "bcfe808d8b39cfa778d068c40009bd3ad409f3293a3ebcc0c70b74cea64f0b0a",
+   "TEST": "e149f73501a60deb7b6a6295c4305e0090ea8e89e7855caad25bc80e1b57d1aa"
+  },
+  "manifest_schema": "meteorisk-real-radar-dataset-v1",
+  "manifest_created_at": "2026-12-31T14:05:05Z",
+  "mixed_with_seed": false,
+  "seed_used_for_training_or_eval": false,
+  "n_train": 1272,
+  "n_validation": 288,
+  "n_test": 384,
+  "n_days_train": 53,
+  "n_days_validation": 12,
+  "n_days_test": 16,
+  "leakage_days_shared_from_manifest": 0,
+  "leakage_nonzero_pairs_cross_split": 0
+ },
+ "usable_leads_min": [
+  5,
+  10,
+  15,
+  20,
+  25,
+  30,
+  35,
+  40,
+  45,
+  60
+ ],
+ "excluded_leads": [
+  {
+   "lead_min": 50,
+   "lead_index": 9,
+   "reason": "no_observed_targets_in_train,no_observed_targets_in_validation",
+   "observed_train": 0,
+   "observed_validation": 0
+  },
+  {
+   "lead_min": 55,
+   "lead_index": 10,
+   "reason": "no_observed_targets_in_train,no_observed_targets_in_validation",
+   "observed_train": 0,
+   "observed_validation": 0
+  }
+ ],
+ "context": {
+  "blocks": "orografia statica (tile_id da italia_grid.npz) + tempo ciclico da time_ms; RainViewer mask=0 e NWP mask=0 (assenti nel dataset REAL_RADAR, non inventati)",
+  "in_dim": 843,
+  "ctx_dim": 69
+ },
+ "training_config": {
+  "epochs": 25,
+  "lr": 0.001,
+  "batch_size": 32,
+  "seed": 20261230,
+  "weight_decay": 1e-05,
+  "variants_trained": [
+   "no_correction",
+   "lead_weighted_existing",
+   "weighted_pixels",
+   "focal_mse_gamma2",
+   "stratified_wet_dry",
+   "event_balanced",
+   "arch_small_32_16",
+   "arch_large_64_32",
+   "warmstart_seed_multilead"
+  ]
+ },
+ "selection": {
+  "selected_variant": "arch_small_32_16",
+  "criterion": "min validation aggregate mse_model_q_mean_leads (lead utilizzabili)",
+  "validation_mean_lead_mse": {
+   "no_correction": 282.7246,
+   "lead_weighted_existing": 291.0128,
+   "weighted_pixels": 315.8952,
+   "focal_mse_gamma2": 346.6293,
+   "stratified_wet_dry": 296.8817,
+   "event_balanced": 282.7246,
+   "arch_small_32_16": 274.9771,
+   "arch_large_64_32": 302.6293,
+   "warmstart_seed_multilead": 278.5854
+  }
+ },
+ "limits": [
+  "Dataset REAL_RADAR dalla cache Fase 2: 81 giorni (21 mag - 16 dic 2026), 4 issue/giorno nella fascia 10:45-11:00 UTC, 6 tile uniformi per issue; nessuna copertura notturna/pomeridiana.",
+  "Lead +50 e +55 senza alcun target osservato nella cache: esclusi da training e metriche; il modello li produce ma non sono utilizzabili e non vengono registrati in LIVE_SHADOW.",
+  "Test 1-16 dic 2026 (16 giorni contigui, 1 solo blocco evento con gap<=1): il bootstrap per evento sul test non e' informativo (n_events=1); il bootstrap per giorno tratta 16 giorni correlati come unita'.",
+  "Test secco: pioggia >=0.5 mm/h su 0.45-2.5% dei pixel validi, >=10 mm/h ZERO pixel osservati in tutti i lead del test (>=5 solo 20 px in +25 e +40): POD/CSI/F1 a 10/20/50 mm/h sono n.d. sul test e non vanno inventati.",
+  "VALIDATION (30 ott - 29 nov) e' piu' umida del train (mag-ott): possibile shift stagionale; la validation ha 12 giorni (72-216 campioni osservati per lead) e non e' rappresentativa di tutti i regimi.",
+  "Contesto: RainViewer e NWP assenti nel dataset REAL_RADAR -> maschera 0; solo orografia statica e tempo ciclico. I modelli seed (baseline) erano stati addestrati con CTX diverso (NWP mask=1): confronto dichiarato come dominio diverso.",
+  "Metriche primarie in unita' q (q=255*log1p(R)/log1p(100), q^2 per MSE); mm/h solo per soglie e diagnostica (conversione esponenziale, code pesanti).",
+  "MLP denso senza condivisione spaziale/conv: 16x16 px, nessun tracking esplicito; gli errori di posizione sono misurati come distanza fra centroidi della pioggia >=0.5 mm/h (1 px = 1 km), non come verifica di celle temporalesche.",
+  "Campioni tutti-asciutti duplicati nel dataset (1.688 occorrenze su 1.944): le varianti di ri-pesatura (evento/strato) riducono il peso degli eventi secchi senza duplicare campioni; la baseline no_correction li lascia pesare per numero di pixel/campione.",
+  "Il modello resta EXPERIMENTAL (livello 1): nessuna promozione, nessun gate superato, nessuna produzione; il test e' valutato UNA volta dal run ufficiale."
+ ],
+ "elapsed_s": 41.89
+}

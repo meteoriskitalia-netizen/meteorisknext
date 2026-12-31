@@ -1,0 +1,93 @@
+{
+ "schema": "meteorisk-nowcast-ml-real-index-v1",
+ "note": "indice append-only dei checkpoint sperimentali Motore A su REAL_RADAR; nessuna promozione automatica",
+ "versions": [
+  {
+   "model_version": "nowcast_ml_real-20261231T152909Z",
+   "created_at": "2026-12-31T15:29:09Z",
+   "status": "EXPERIMENTAL",
+   "level": 1,
+   "active": false,
+   "selected_variant": "arch_small_32_16",
+   "checkpoint": "models/nowcast_ml/experimental/real_radar/nowcast_ml_real-20261231T152909Z/model.npz",
+   "checkpoint_sha256": "10f0c32037150ffbf82579895e00dc319f7ae31fdc6d0cd2a98e430b52ea27cb",
+   "checkpoint_bytes": 306364,
+   "variants_checkpoints": {
+    "no_correction": {
+     "path": "models/nowcast_ml/experimental/real_radar/nowcast_ml_real-20261231T152909Z/variants/no_correction.npz",
+     "sha256": "da4cf8cc48b69c5f4c447f99303f31cd54223c71a31ea4bfa43d1409fa4e40a0",
+     "bytes": 551349
+    },
+    "lead_weighted_existing": {
+     "path": "models/nowcast_ml/experimental/real_radar/nowcast_ml_real-20261231T152909Z/variants/lead_weighted_existing.npz",
+     "sha256": "0963ebde3d272591931e6d4e2f7809b9057c3eb9be558a10801827e840649457",
+     "bytes": 551583
+    },
+    "weighted_pixels": {
+     "path": "models/nowcast_ml/experimental/real_radar/nowcast_ml_real-20261231T152909Z/variants/weighted_pixels.npz",
+     "sha256": "d253249f6f9488aa26f454919cee6fec7c3d3e0409dea65e051a695ea0ce98a9",
+     "bytes": 549587
+    },
+    "focal_mse_gamma2": {
+     "path": "models/nowcast_ml/experimental/real_radar/nowcast_ml_real-20261231T152909Z/variants/focal_mse_gamma2.npz",
+     "sha256": "7c5f9a45750ca1b245ba56b38bbeb134c35c06a37a22b7611179f574e551db92",
+     "bytes": 541448
+    },
+    "stratified_wet_dry": {
+     "path": "models/nowcast_ml/experimental/real_radar/nowcast_ml_real-20261231T152909Z/variants/stratified_wet_dry.npz",
+     "sha256": "f085ed5132d0783602809acb202748fcbf2937318af14a52bd03532b471c29f8",
+     "bytes": 544791
+    },
+    "event_balanced": {
+     "path": "models/nowcast_ml/experimental/real_radar/nowcast_ml_real-20261231T152909Z/variants/event_balanced.npz",
+     "sha256": "d5ca4448f798259229e2801a9d467e8e6df4e25c50d5ab89250d2c803a7d528e",
+     "bytes": 551350
+    },
+    "arch_small_32_16": {
+     "path": "models/nowcast_ml/experimental/real_radar/nowcast_ml_real-20261231T152909Z/variants/arch_small_32_16.npz",
+     "sha256": "62c08ffaba444074a30817ea9cbfbd2ce2922d69bb4922605e88bfc46c459202",
+     "bytes": 306287
+    },
+    "arch_large_64_32": {
+     "path": "models/nowcast_ml/experimental/real_radar/nowcast_ml_real-20261231T152909Z/variants/arch_large_64_32.npz",
+     "sha256": "26a466d03388727a9bceec462c681e48a50d9e62fa1073eee2afe50a6195e889",
+     "bytes": 605038
+    },
+    "warmstart_seed_multilead": {
+     "path": "models/nowcast_ml/experimental/real_radar/nowcast_ml_real-20261231T152909Z/variants/warmstart_seed_multilead.npz",
+     "sha256": "f44fa4393fc7360a7c2587d3b11e1af37e94255e8ac1e9eaf4bd1d8adaf7fa76",
+     "bytes": 542621
+    }
+   },
+   "validation_aggregate": {
+    "n_leads_usable": 10,
+    "mse_model_q_mean_leads": 274.9771,
+    "mse_persistence_q_mean_leads": 272.1177,
+    "skill_mean_leads": -0.010508,
+    "mae_model_q_mean_leads": 4.6702,
+    "mae_persistence_q_mean_leads": 4.4372,
+    "csi_0.5_mean_leads": 0.4699,
+    "csi_2.0_mean_leads": 0.3539,
+    "csi_5.0_mean_leads": 0.1523,
+    "csi_0.5_persistence_mean_leads": 0.4869,
+    "csi_2.0_persistence_mean_leads": 0.3834,
+    "csi_5.0_persistence_mean_leads": 0.1683
+   },
+   "test_aggregate": {
+    "n_leads_usable": 10,
+    "mse_model_q_mean_leads": 12.4809,
+    "mse_persistence_q_mean_leads": 12.6599,
+    "skill_mean_leads": 0.014137,
+    "mae_model_q_mean_leads": 0.5898,
+    "mae_persistence_q_mean_leads": 0.2491,
+    "csi_0.5_mean_leads": 0.339,
+    "csi_2.0_mean_leads": 0.1381,
+    "csi_5.0_mean_leads": 0.0,
+    "csi_0.5_persistence_mean_leads": 0.3244,
+    "csi_2.0_persistence_mean_leads": 0.1112,
+    "csi_5.0_persistence_mean_leads": 0.0
+   },
+   "test_evaluated": true
+  }
+ ]
+}
