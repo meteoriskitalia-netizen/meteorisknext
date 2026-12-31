@@ -1,0 +1,23 @@
+{
+ "schema": "meteorisk-continuous-registry-v1",
+ "note": "registro append-only dei checkpoint sperimentali del ciclo continuo; nessuna promozione automatica",
+ "entries": [
+  {
+   "model_version": "nowcast_cont-20261231T161004Z",
+   "engine": "nowcast_ml",
+   "created_at": "2026-12-31T16:10:04Z",
+   "status": "EXPERIMENTAL",
+   "level": 1,
+   "active": false,
+   "promoted": false,
+   "checkpoint": "models/continuous/nowcast/nowcast_cont-20261231T161004Z/model.npz",
+   "checkpoint_sha256": "c3df5b72aa36b2b775fd5d55d9d2eb746bcda9e3b455605cef7bb17fc6583f3d",
+   "checkpoint_bytes": 304287,
+   "parent_version": "nowcast_ml_real-20261231T152909Z",
+   "decision": "keep_current_experimental",
+   "selected_as_experimental_champion": false,
+   "metadata_file": "models/continuous/nowcast/nowcast_cont-20261231T161004Z/metadata.json",
+   "test_used_for_selection": false
+  }
+ ]
+}

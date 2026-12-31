@@ -1,0 +1,131 @@
+{
+ "schema": "meteorisk-continuous-state-v1",
+ "created_at": "2026-12-31T16:10:04Z",
+ "updated_at": "2026-12-31T16:10:04Z",
+ "activities": {
+  "train_nowcast": {
+   "last_run_at": "2026-12-31T16:10:04Z",
+   "last_status": "executed",
+   "version": "nowcast_cont-20261231T161004Z",
+   "decision": "keep_current_experimental",
+   "selected_as_experimental_champion": false
+  },
+  "shadow_eval": {
+   "last_run_at": "2026-12-31T16:10:04Z",
+   "last_status": "executed",
+   "counts": {
+    "predictions_total": 80,
+    "verified_total": 8,
+    "pending_total": 72
+   }
+  },
+  "cleanup_retention": {
+   "last_run_at": "2026-12-31T16:10:04Z",
+   "last_status": "executed",
+   "deleted": 0
+  },
+  "data_qc": {
+   "last_run_at": "2026-12-31T16:10:04Z",
+   "last_status": "ok"
+  },
+  "report": {
+   "last_run_at": "2026-12-31T16:10:04Z",
+   "last_status": "executed",
+   "run_id": "cont-20261231T161004Z"
+  }
+ },
+ "archive": {
+  "last_processed_slot_ms": 1798732200000,
+  "last_processed_slot_iso": "2026-12-31T15:50:00Z",
+  "last_processed_counts": {
+   "ok": 298,
+   "qc_failed": 0,
+   "slot_mismatch": 0,
+   "error": 0,
+   "days": 2
+  },
+  "last_processed_version": "nowcast_cont-20261231T161004Z",
+  "last_processed_at": "2026-12-31T16:10:04Z"
+ },
+ "structure": {
+  "last_processed_fingerprint": "d281d933143ebacb7d8ea81bd7dd4f58caa8ba0fe5c9656c40eb9e9970140783",
+  "last_processed_n_cells": 19,
+  "last_processed_n_positives": 2,
+  "last_processed_events": [
+   "dwd-eis-20261231T125000Z-d89a54",
+   "dwd-isn-20261231T124500Z-e48338"
+  ],
+  "baseline_initialized": true,
+  "baseline_source": "metrics/structure_ml/experiments_f3b.json"
+ },
+ "champions": {
+  "nowcast": {
+   "version": "nowcast_ml_real-20261231T152909Z",
+   "checkpoint": "models/nowcast_ml/experimental/real_radar/nowcast_ml_real-20261231T152909Z/model.npz",
+   "sha256": "10f0c32037150ffbf82579895e00dc319f7ae31fdc6d0cd2a98e430b52ea27cb",
+   "source": "phase3a_experimental"
+  },
+  "structure": null
+ },
+ "shadow": {
+  "at": "2026-12-31T16:10:04Z",
+  "counts": {
+   "predictions_total": 80,
+   "verified_total": 8,
+   "pending_total": 72
+  },
+  "metrics": {
+   "n_verified": 8,
+   "n_distinct_issues": 1,
+   "distinct_issues_iso": [
+    "2026-12-31T15:10:00Z"
+   ],
+   "mse_model_mean_q2": 259.9365,
+   "mse_persistence_mean_q2": 240.271,
+   "delta_mean_q2": 19.6655,
+   "skill_vs_persistence": -0.081847,
+   "mae_model_mean_q": 7.0117,
+   "by_lead": {
+    "5": {
+     "n": 4,
+     "mse_mean_q2": 128.8467,
+     "persistence_mse_mean_q2": 128.5293,
+     "skill_vs_persistence": -0.002469
+    },
+    "10": {
+     "n": 4,
+     "mse_mean_q2": 391.0264,
+     "persistence_mse_mean_q2": 352.0127,
+     "skill_vs_persistence": -0.11083
+    }
+   },
+   "note": "campione piccolo, NON conclusivo; nessun record entra nel training automatico"
+  },
+  "read_only": true,
+  "not_used_for_training": true
+ },
+ "last_qc": {
+  "at": "2026-12-31T16:10:04Z",
+  "passed": true,
+  "quick_ok": true,
+  "recent": true,
+  "reasons": []
+ },
+ "last_decision": {
+  "at": "2026-12-31T16:10:04Z",
+  "engine": "nowcast_ml",
+  "model_version": "nowcast_cont-20261231T161004Z",
+  "decision": "keep_current_experimental",
+  "reason": "paired_day_bootstrap_ci95_not_positive",
+  "selected_as_experimental_champion": false,
+  "promoted": false,
+  "active": false,
+  "status": "EXPERIMENTAL",
+  "validation_guard_passed": true
+ },
+ "last_run_id": "cont-20261231T161004Z",
+ "runs": {
+  "count": 1,
+  "last_status": "completed"
+ }
+}
