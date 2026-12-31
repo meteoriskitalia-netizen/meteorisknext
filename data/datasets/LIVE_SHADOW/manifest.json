@@ -3,7 +3,6 @@
  "set": "LIVE_SHADOW",
  "role": "previsioni prodotte in tempo reale e verificate quando le osservazioni future diventano disponibili; NON usate automaticamente per aggiornare il modello attivo",
  "status": "active_shadow_predictions",
- "phase2_note": "Fase 2 non esegue training ne' inferenza: 0 previsioni registrate, 0 verificate. La logica di abbinamento previsione->target osservato e' in src/shadow_eval.py ed e' coperta dai test.",
  "store": {
   "predictions": "data/datasets/LIVE_SHADOW/predictions.jsonl",
   "verified": "data/datasets/LIVE_SHADOW/verified.jsonl",
@@ -37,20 +36,20 @@
   "nowcast_ml_real-20261231T152909Z"
  ],
  "retention_days": 30,
- "updated_at": "2026-12-31T15:32:31Z",
+ "updated_at": "2026-12-31T15:37:26Z",
  "last_run": {
-  "at": "2026-12-31T15:32:31Z",
+  "at": "2026-12-31T15:37:26Z",
   "model_version": "nowcast_ml_real-20261231T152909Z",
   "record": {
    "slot_ms": 1798730400000,
    "slot_iso": "2026-12-31T15:20:00Z",
-   "recorded_at_ms": 1798731151202,
+   "recorded_at_ms": 1798731446859,
    "status": "ok",
-   "added": 40,
-   "duplicates": 0,
+   "added": 0,
+   "duplicates": 40,
    "skipped_target_observed": 0,
-   "leads_target_after_record_time": 8,
-   "leads_target_time_passed_but_frame_not_observed": 2,
+   "leads_target_after_record_time": 7,
+   "leads_target_time_passed_but_frame_not_observed": 3,
    "leads_recorded": [
     5,
     10,
@@ -73,8 +72,8 @@
   },
   "verify": {
    "predictions_total": 80,
-   "already_verified": 0,
-   "verified_new": 8,
+   "already_verified": 8,
+   "verified_new": 0,
    "pending_missing_target": 72,
    "pending_no_valid_pixels": 0,
    "verified_total": 8,
