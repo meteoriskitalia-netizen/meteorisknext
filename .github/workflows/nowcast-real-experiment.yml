@@ -1,0 +1,87 @@
+name: Nowcast ML experimental (Engine A, REAL_RADAR)
+
+# Fase 3A — Motore A: esperimento controllato su REAL_RADAR.
+# - addestra le varianti dichiarate (baseline senza correzioni, loss pesate,
+#   focal-MSE, pesi stratificati secco/bagnato, pesi per evento, ablation
+#   architettura, warm start dal checkpoint seed) SOLO su REAL_RADAR_TRAIN;
+# - seleziona la variante in VALIDATION (criterio pre-registrato: min MSE media
+#   per lead sui lead utilizzabili);
+# - valuta UNA VOLTA il test indipendente (16 giorni) per modello selezionato e
+#   baseline (persistenza, advezione/phase correlation, legacy +5 ricorsivo,
+#   multi-lead seed congelato);
+# - salva checkpoint sperimentale immutabile in
+#   models/nowcast_ml/experimental/real_radar/<version>/ (status EXPERIMENTAL,
+#   level 1, active:false, promoted:false: NESSUNA promozione automatica);
+# - committa metriche e checkpoint su main.
+# Solo workflow_dispatch: nessun training pianificato (Fase 3C lo aggiungera').
+
+on:
+  workflow_dispatch:
+    inputs:
+      epochs:
+        description: "Epoche di training per variante"
+        required: false
+        default: "25"
+      n_boot:
+        description: "Bootstrap resamples (giorno/evento)"
+        required: false
+        default: "5000"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ml-train-shared
+  cancel-in-progress: false
+
+jobs:
+  real-experiment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: Run test suite (block commit on regressions)
+        run: python -m pytest tests -q
+
+      - name: Train and evaluate experimental Engine A on REAL_RADAR (Phase 3A)
+        env:
+          EPOCHS: ${{ github.event.inputs.epochs || '25' }}
+          N_BOOT: ${{ github.event.inputs.n_boot || '5000' }}
+        run: |
+          set -euo pipefail
+          python -m engines.nowcast_ml.real_experiments --root . \
+            --epochs "${EPOCHS}" --n-boot "${N_BOOT}"
+
+      - name: Commit experimental checkpoint and metrics (no promotion)
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "actions@users.noreply.github.com"
+          git add models/nowcast_ml/experimental/real_radar metrics/nowcast_ml_real
+          if git diff --cached --quiet; then
+            echo "no changes"
+            exit 0
+          fi
+          git commit -m "train(nowcast_ml): REAL_RADAR experimental $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3; do
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            git pull --rebase --autostash origin main
+          done
+          echo "push failed after retries" >&2
+          exit 1

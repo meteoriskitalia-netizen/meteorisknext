@@ -176,7 +176,8 @@ def load_weights(path):
             meta = json.loads(str(z["metadata_json"]))
         except Exception:  # noqa: BLE001
             meta = {}
-    return MultiLeadMLP(weights=w), meta
+    hidden = (int(w["W1"].shape[1]), int(w["W2"].shape[1]))
+    return MultiLeadMLP(weights=w, hidden=hidden), meta
 
 
 def init_from_legacy(path, seed=DEFAULT_SEED):

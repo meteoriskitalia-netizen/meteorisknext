@@ -1,0 +1,62 @@
+name: Nowcast ML LIVE_SHADOW (Engine A)
+
+# Fase 3A — LIVE_SHADOW: registra le previsioni del modello EXPERIMENTAL
+# selezionato per l'ultimo slot radar completo (T-10, T-5, T) PRIMA che il frame
+# target sia disponibile nell'archivio, poi verifica in modo differito le
+# previsioni pending contro i target osservati (solo pixel validi).
+# Nessun training, nessuna promozione: aggiorna solo data/datasets/LIVE_SHADOW.
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nowcast-shadow
+  cancel-in-progress: false
+
+jobs:
+  live-shadow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Record pending predictions and verify observed targets
+        run: python -m engines.nowcast_ml.real_shadow --root . --k-tiles 4 --retention-days 30
+
+      - name: Commit LIVE_SHADOW store and manifest
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/datasets/LIVE_SHADOW
+          if git diff --cached --quiet; then
+            echo "no changes"
+            exit 0
+          fi
+          git commit -m "shadow(nowcast_ml): $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3; do
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            git pull --rebase --autostash origin main
+          done
+          echo "push failed after retries" >&2
+          exit 1
