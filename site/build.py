@@ -975,6 +975,61 @@ def extract_recorder(root):
 # collect everything
 # ---------------------------------------------------------------------------
 
+def extract_italia(root):
+    """National Italy multi-lead evaluation (metrics/nowcast_ml_italia.json + case)."""
+    root = Path(root)
+    metrics = read_json(root / "metrics" / "nowcast_ml_italia.json")
+    case = read_json(root / "predictions" / "nowcast_ml" / "italia_case.json")
+    if not isinstance(metrics, dict) or not isinstance(metrics.get("periods"), dict) or not metrics["periods"]:
+        return {"available": False, "generated_at": None, "limits": [], "periods": {}, "maps": {}, "days": [],
+                "case": case if isinstance(case, dict) else None, "production_comparison": None,
+                "grid": {}, "model": {}, "labels": {}}
+    periods = {}
+    for k, v in metrics["periods"].items():
+        if not isinstance(v, dict):
+            continue
+        periods[k] = {
+            "period": k, "label": v.get("label") or k, "n_days": v.get("n_days"), "n_issues": v.get("n_issues"),
+            "n_pixels": v.get("n_pixels"), "dates": v.get("dates") or [],
+            "leads": v.get("leads") or [],
+        }
+    maps = {}
+    for k, m in (metrics.get("maps") or {}).items():
+        if k == "all81":
+            continue  # keep the payload light: all81 table/metrics only, maps for val/prod/live
+        if isinstance(m, dict):
+            maps[k] = m
+    days = []
+    for d in metrics.get("days") or []:
+        if not isinstance(d, dict):
+            continue
+        days.append({
+            "date": d.get("date"), "period": d.get("period"), "issue_times_utc": d.get("issue_times_utc") or [],
+            "n_issues": d.get("n_issues"), "n_tiles": d.get("n_tiles"), "n_pixels": d.get("n_pixels"),
+            "obs_mass": d.get("obs_mass"), "rv_matched_slots": d.get("rv_matched_slots"),
+            "leads": d.get("leads") or [],
+        })
+    return {
+        "available": True,
+        "generated_at": metrics.get("generated_at"),
+        "schema": metrics.get("schema"),
+        "model": metrics.get("model") or {},
+        "grid": metrics.get("grid") or {},
+        "periods": periods,
+        "maps": maps,
+        "days": days,
+        "production_comparison": metrics.get("production_comparison"),
+        "limits": metrics.get("limits") or [],
+        "labels": {
+            "val": "Validazione 16 gg (fuori training)",
+            "all81": "Tutte le 81 gg seed (65 in training)",
+            "prod": "Produzione v2 · 24-30 dic (slot 08-13 UTC)",
+            "live": "Live accumulato",
+        },
+        "case": case if isinstance(case, dict) else None,
+    }
+
+
 def collect_all(root):
     root = Path(root)
     summary_doc = read_json(root / "metrics" / "latest.json")
@@ -987,6 +1042,7 @@ def collect_all(root):
     nowcast = extract_nowcast(root, summary_doc)
     structure = extract_structure(root, summary_doc)
     recorder = extract_recorder(root)
+    italia = extract_italia(root)
 
     generated = dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
     cands = []
@@ -998,7 +1054,8 @@ def collect_all(root):
     for t in (parse_iso(recorder["summary"].get("rv_last")),
               parse_iso(recorder["summary"]["state"].get("updated_at")),
               parse_iso(nowcast.get("samples", {}).get("created_at")),
-              parse_iso(structure.get("predictions", {}).get("created_at"))):
+              parse_iso(structure.get("predictions", {}).get("created_at")),
+              parse_iso(italia.get("generated_at"))):
         if t is not None:
             cands.append(t)
     data_updated = max(cands) if cands else None
@@ -1044,6 +1101,7 @@ def collect_all(root):
             "predictions": structure["predictions"],
         },
         "recorder": recorder,
+        "italia": italia,
         "limits": LIMITS,
     }
 
@@ -1107,6 +1165,7 @@ def render_page(data):
     tabs = [
         ("panoramica", "Panoramica"),
         ("motore-a", "Motore A · nowcast_ml"),
+        ("italia", "Italia · Motore A multi-lead"),
         ("motore-b", "Motore B · structure_ml"),
         ("recorder", "Recorder & confronti"),
         ("metodo", "Metodologia e limiti"),
@@ -1125,7 +1184,7 @@ def render_page(data):
     parts.append('<p class="sub">Riepilogo dell\'ultima run di ciascun motore e dello stato dei recorder. Tutti gli orari sono UTC. Le card si aggiornano dai file in <code>metrics/</code>, <code>models/</code>, <code>data/</code> e <code>predictions/</code>.</p>\n')
     parts.append('<div id="status-cards" class="cards" aria-label="Stato attuale dei motori e dei recorder"></div>\n')
     parts.append('<div id="overview-compare" class="panel" aria-live="polite"></div>\n')
-    parts.append('<div class="quicknav"><button type="button" class="btn" data-goto="motore-a">Come si comporta il Motore A →</button> <button type="button" class="btn" data-goto="motore-b">Come si comporta il Motore B →</button> <button type="button" class="btn" data-goto="recorder">Recorder &amp; confronti →</button></div>\n')
+    parts.append('<div class="quicknav"><button type="button" class="btn" data-goto="motore-a">Come si comporta il Motore A →</button> <button type="button" class="btn" data-goto="italia">Italia · Motore A multi-lead (+5…+60) →</button> <button type="button" class="btn" data-goto="motore-b">Come si comporta il Motore B →</button> <button type="button" class="btn" data-goto="recorder">Recorder &amp; confronti →</button></div>\n')
     parts.append('</section>\n')
 
     # --- Motore A
@@ -1167,6 +1226,45 @@ def render_page(data):
     parts.append('<div class="controls"><label class="ctl">Filtra <input type="search" id="a-table-filter" placeholder="data, stato, gate, versione…" aria-label="Filtra tabella Motore A"></label>'
                  '<label class="ctl">Gate <select id="a-table-gate" aria-label="Filtro gate Motore A"><option value="all">tutti</option><option value="passed">superato</option><option value="failed">non superato</option></select></label></div>\n')
     parts.append('<div id="a-table" class="table-wrap"></div>\n</div>\n')
+    parts.append('</section>\n')
+
+    # --- Italia (Engine A multi-lead national evaluation)
+    parts.append('<section class="tabpanel" role="tabpanel" id="panel-italia" aria-labelledby="tab-italia" tabindex="0" hidden>\n')
+    parts.append('<h2>Italia — Motore A multi-lead (+5…+60 min)</h2>\n')
+    parts.append('<p class="sub">Valutazione nazionale su <strong>tutta la terra italiana</strong> (304.935 pixel a 1 km, 2.610 tile 16×16 km con passo 12 km) del modello ML multi-lead <code>nowcast_ml</code> fino a <strong>+60 min</strong>, contro <strong>persistenza</strong> a ogni lead e — dove disponibile — contro il nowcast di produzione <strong>MeteoRisk-Light-v2</strong> (serie ufficiale <code>nowcast_verification.json</code>, lead 15/30/60). Modello <code>shadow_candidate</code>, <code>active: false</code>: nessuna attivazione.</p>\n')
+    parts.append('<div id="it-empty" class="empty" hidden>Valutazione Italia non ancora disponibile: eseguire il workflow <code>eval-nowcast-ml</code> (metrics/nowcast_ml_italia.json assente).</div>\n')
+    parts.append('<div id="it-body">\n')
+    parts.append('<div id="it-cards" class="cards" aria-label="Numeri chiave Italia"></div>\n')
+    parts.append('<div class="note" role="note"><strong>Onestà sui risultati</strong>: il modello è addestrato sul seed di 81 giorni (65 in training, 16 di validazione tenuti fuori) e aggiornato in warm-start con i lotti live; le mappe e le tabelle mostrano il periodo scelto. Dove il ML non batte la persistenza o la produzione il valore è negativo ed è mostrato così com\'è. Il confronto con v2 avviene su domini diversi (terra italiana vs dominio nowcast) e solo su CSI/POD/FAR (la serie v2 non pubblica MSE).</div>\n')
+    parts.append('<div class="card">\n<div class="card-head"><h3>Mappa di skill per tile e lead</h3></div>\n')
+    parts.append('<div class="controls">'
+                 '<label class="ctl">Periodo <select id="it-period" aria-label="Periodo di valutazione"></select></label>'
+                 '<label class="ctl">Lead <input type="range" id="it-lead" min="5" max="60" step="5" value="30" aria-label="Lead di previsione in minuti"><output id="it-lead-val" for="it-lead">+30 min</output></label>'
+                 '<span class="stack small muted">Skill = 1 − MSE_ML / MSE_persistenza · verde = ML meglio · rosso = ML peggio</span>'
+                 '</div>\n')
+    parts.append('<div class="it-map-wrap" id="it-map-wrap"><canvas id="it-map-canvas" class="it-map-canvas" width="760" height="620" role="img" aria-label="Mappa di skill del Motore A multi-lead sui tile italiani"></canvas><div id="it-map-tip" class="chart-tip" role="status" aria-live="polite"></div></div>\n')
+    parts.append('<div class="it-legend"><span class="small muted">−50%</span><span class="it-legend-bar" aria-hidden="true"></span><span class="small muted">0</span><span class="it-legend-bar2" aria-hidden="true"></span><span class="small muted">+50%</span><span class="small muted">(skill % per tile; scala troncata a ±50%)</span></div>\n')
+    parts.append('<p class="small muted" id="it-map-note"></p>\n</div>\n')
+    parts.append('<div class="charts">\n')
+    parts.append('<div class="chart-card"><h4>Skill giornaliera (%) — lead selezionato</h4><div id="it-chart-skill" class="chart-box" tabindex="0" role="img" aria-label="Skill giornaliera Italia per lead selezionato"></div><p class="small muted">Ogni punto è un giorno del periodo (3 o più slot/giorno). Hover/tap per il tooltip, clic per fissare, trascina per zoomare, ←/→ da tastiera.</p></div>\n')
+    parts.append('<div class="chart-card"><h4>MSE modello vs persistenza (q²) — lead selezionato</h4><div id="it-chart-mse" class="chart-box" tabindex="0" role="img" aria-label="MSE giornaliero modello e persistenza Italia"></div><p class="small muted">MSE in unità q² (q = 255·log1p(R)/log1p(100), R in mm/h) sui pixel di terra italiani.</p></div>\n')
+    parts.append('</div>\n')
+    parts.append('<div class="card"><h3>Tabella per lead — periodo selezionato</h3><div id="it-lead-table" class="table-wrap"></div><p class="small muted">Clic su un lead per selezionarlo nella mappa, nei grafici, nel viewer caso e nella tabella giorni. IC = bootstrap appaiato per giornata (5.000 ricampionamenti) del ΔMSE = MSE_persistenza − MSE_ML.</p></div>\n')
+    parts.append('<div class="card"><h3>Confronto con il nowcast di produzione v2 (lead 15/30/60)</h3><div id="it-prod-table" class="table-wrap"></div><p class="small muted" id="it-prod-note"></p></div>\n')
+    parts.append('<div class="card"><h3>Dettaglio per giorno — lead selezionato</h3><div class="controls">'
+                 '<label class="ctl">Filtra <input type="search" id="it-day-filter" placeholder="data, periodo, slot…" aria-label="Filtra giorni Italia"></label>'
+                 '<label class="ctl">Giorni <select id="it-day-scope" aria-label="Ambito giorni"><option value="period">solo periodo selezionato</option><option value="all">tutti i giorni valutati</option></select></label>'
+                 '</div><div id="it-day-table" class="table-wrap"></div></div>\n')
+    parts.append('<div class="card"><h3>Caso esemplare — predizione ML vs osservato vs persistenza</h3>\n')
+    parts.append('<p class="small muted" id="it-case-info" role="status" aria-live="polite"></p>\n')
+    parts.append('<div class="it-case-wrap" id="it-case-wrap"><div class="panels it-case-panels">\n')
+    for key, title in (("pred", "Predizione ML"), ("obs", "Osservato SRI"), ("pers", "Persistenza")):
+        parts.append('<figure class="panel"><figcaption>%s</figcaption><canvas class="it-case-canvas" id="it-case-%s" width="640" height="560" role="img" aria-label="Caso Italia: %s"></canvas><div class="panel-meta" id="it-case-%s-meta"></div></figure>\n' % (title, key, title, key))
+    parts.append('</div><div id="it-case-tip" class="chart-tip" role="status" aria-live="polite"></div></div>\n')
+    parts.append('<p class="small muted">Giorno della validazione seed (fuori training). Ogni quadrato è un tile 16×16 km (passo 12 km): valore = media sui pixel di terra del tile di q (scala colore pioggia). Il lead è quello selezionato sopra; l\'osservato è il frame SRI al tempo di validità e la persistenza è l\'ultimo frame di input.</p>\n')
+    parts.append('</div>\n')
+    parts.append('<div class="card"><h3>Limiti dichiarati</h3><ul class="limits" id="it-limits"></ul></div>\n')
+    parts.append('</div>\n')
     parts.append('</section>\n')
 
     # --- Motore B
@@ -1219,7 +1317,8 @@ def render_page(data):
     parts.append('<section class="tabpanel" role="tabpanel" id="panel-metodo" aria-labelledby="tab-metodo" tabindex="0" hidden>\n')
     parts.append('<h2>Metodologia e limiti</h2>\n')
     parts.append('<div class="card"><h3>Come usare la dashboard</h3><ul class="howto">'
-                 '<li><strong>Schede</strong>: Panoramica, Motore A, Motore B, Recorder &amp; confronti, Metodologia e limiti. Da tastiera: ←/→ sulla barra delle schede.</li>'
+                 '<li><strong>Schede</strong>: Panoramica, Motore A, Italia (multi-lead +5…+60), Motore B, Recorder &amp; confronti, Metodologia e limiti. Da tastiera: ←/→ sulla barra delle schede.</li>'
+                 '<li><strong>Italia</strong>: scegli periodo e lead con lo slider (+5…+60); mappa di skill per tile (hover/tap per i valori, clic per fissare), grafici giornalieri, tabelle per lead/giorno, confronto con la produzione v2 dove disponibile e viewer caso predizione/osservato/persistenza. Clic su una riga della tabella per lead seleziona quel lead.</li>'
                  '<li><strong>Grafici</strong>: hover/tap per il tooltip; clic per fissarlo; clic sulla legenda per nascondere una serie; pulsanti 7 g / 30 g / Tutto; trascina sul grafico per zoomare (poi Reset zoom). Con focus sul grafico: ←/→ sposta il tooltip, Invio fissa, Esc rilascia.</li>'
                  '<li><strong>Motore A</strong>: scegli giorno e campione per vedere input, predizione, osservato e persistenza; MSE e skill del campione sono mostrati sotto. La persistenza coincide con l\'ultimo frame di input.</li>'
                  '<li><strong>Motore B</strong>: scegli logistic o MLP e muovi lo slider di soglia; matrice di confusione, metriche e colonna Esito si aggiornano. Clic su un punto ROC di logistic/MLP imposta la soglia.</li>'
@@ -1230,6 +1329,7 @@ def render_page(data):
                  '<li><strong>Motore A</strong>: <code>metrics/nowcast_ml/</code> (metriche e gate), <code>models/nowcast_ml/</code> (checkpoint), <code>data/nowcast_ml/seed_patches.npz</code> (seed 1458 patch, 81 giorni), <code>data/nowcast_ml/live/*.jsonl</code> (lotti live), <code>predictions/nowcast_ml/samples.json</code> (campioni reali per il viewer), <code>predictions/nowcast_ml/latest.json</code> (inferenza shadow).</li>'
                  '<li><strong>Motore B</strong>: <code>metrics/structure_ml/</code>, <code>models/structure_ml/</code>, <code>data/structure_ml/seed_cells_108.json</code>, <code>data/structure_ml/events/*.jsonl</code> (celle registrate dal recorder DWD), <code>predictions/structure_ml/latest.json</code> (probabilità out-of-fold per cella).</li>'
                  '<li><strong>Recorder</strong>: <code>data/rainviewer/*.jsonl</code> (frame e echo), <code>data/structure_ml/recorder_state.json</code>, <code>metrics/latest.json</code> e <code>metrics/gate.json</code>.</li>'
+                 '<li><strong>Italia (Motore A multi-lead)</strong>: <code>metrics/nowcast_ml_italia.json</code> (metriche per periodo/lead/giorno, mappe di skill, confronto v2), <code>predictions/nowcast_ml/italia_case.json</code> (caso esemplare), <code>models/nowcast_ml/multilead.npz</code> + <code>multilead.json</code>, <code>data/nowcast_ml/seed_multilead.npz</code>, <code>data/nowcast_ml/italia_grid.npz</code> (griglia tile + orografia), <code>data/nowcast_ml/nwp/nwp_context.npz</code> (contesto NWP archivio), <code>data/nowcast_ml/live_multilead/*.jsonl</code> (lotti live, retention 30 gg).</li>'
                  '</ul></div>\n')
     parts.append('<div class="card"><h3>Limiti e note</h3><ul class="limits">%s</ul></div>\n' % limits_html)
     parts.append('<div class="card"><h3>Attribuzioni</h3><p class="small muted">Weather data by RainViewer — <a href="%s" rel="noopener">https://www.rainviewer.com/</a> (uso di ricerca non commerciale). DWD Open Data: celle derivate dai volumi <code>sweep_vol_z</code>/<code>sweep_vol_v</code> e XML <code>mesocyclones</code>. DPC Radar API pubblica (VMI).</p></div>\n' % RAINVIEWER_URL)

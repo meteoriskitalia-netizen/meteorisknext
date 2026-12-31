@@ -21,6 +21,7 @@ on:
   workflow_run:
     workflows:
       - "Train nowcast ML (Engine A)"
+      - "Eval nowcast ML Italia (Engine A)"
       - "Train structure ML (Engine B, DWD recorder + student)"
     types: [completed]
   workflow_dispatch:

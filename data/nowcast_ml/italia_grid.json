@@ -1,0 +1,46 @@
+{
+ "schema": "meteorisk-nowcast-italia-grid/1",
+ "created_at": "2026-12-31T00:18:42Z",
+ "rows": 1400,
+ "cols": 1200,
+ "pixel_km": 1.0,
+ "transform": [
+  1000.0,
+  0.0,
+  -600000.0,
+  0.0,
+  -1000.0,
+  650000.0
+ ],
+ "crs": "Transverse Mercator WGS84 lat0=42 lon0=12.5 k=1 FE=0 FN=0",
+ "geojson_source": "province_italiane.geojson",
+ "orography_source": "orography_it_0p05.json",
+ "orography_decoded_checks": {
+  "etna_vetta": {
+   "declared_m": 3080,
+   "grid_m": 2830.528076171875
+  },
+  "monte_bianco_vetta": {
+   "declared_m": 4380,
+   "grid_m": 4138.5234375
+  },
+  "pianura_padana": {
+   "declared_m": 40,
+   "grid_m": 40.0
+  },
+  "adriatico_medio": {
+   "declared_m": 0,
+   "grid_m": 0.0
+  }
+ },
+ "land_pixels": 304935,
+ "land_area_km2": 304935.0,
+ "patch_px": 16,
+ "stride_px": 12,
+ "min_land_px": 1,
+ "n_tiles": 2610,
+ "owned_pixels": 304935,
+ "coverage_of_land": 1.0,
+ "grid_sha256": "45cd0a2bd44aa1a25706b2722ccbdb2a853398162751af3a714845f974c7f6b1",
+ "grid_bytes": 87935
+}

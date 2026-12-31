@@ -35,6 +35,9 @@ jobs:
       - name: Warm-start incremental training (live DPC VMI + replay seed)
         run: python -m engines.nowcast_ml.train --root . --epochs-seed 12 --epochs-incremental 4
 
+      - name: Train multi-lead Engine A (+5..+60, orography + NWP context, replay seed + live)
+        run: python -m engines.nowcast_ml.train_multilead --root . --epochs 25 --lr 0.001 --batch-size 32 --pixel-alpha 0
+
       - name: Shadow inference on latest live DPC VMI frames
         run: python -m engines.nowcast_ml.infer --root .
 
@@ -49,7 +52,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "actions@users.noreply.github.com"
-          git add data/nowcast_ml models/nowcast_ml metrics/nowcast_ml metrics/gate.json metrics/latest.json predictions/nowcast_ml
+          git add data/nowcast_ml models/nowcast_ml metrics/nowcast_ml metrics/nowcast_ml_multilead metrics/gate.json metrics/latest.json predictions/nowcast_ml
           if git diff --cached --quiet; then
             echo "no changes"
             exit 0

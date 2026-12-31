@@ -1,0 +1,79 @@
+name: Eval nowcast ML Italia (Engine A)
+
+# Valutazione nazionale giornaliera del Motore A multi-lead (+5..+60 min)
+# su tutta la terra italiana (griglia tile 16 km, passo 12 km):
+# - scarica i frame SRI DPC 1 km del giorno precedente (4 slot: 09/10/11/12 UTC)
+# - scarica il contesto NWP storico Open-Meteo (6 punti, orario)
+# - aggiorna metrics/nowcast_ml_italia.json, predictions/nowcast_ml/italia_case.json,
+#   data/nowcast_ml/italia_eval_state.npz e il live multilead (retention 30 giorni)
+# - committa su main (il deploy Pages parte via workflow_run in pages.yml)
+
+on:
+  schedule:
+    - cron: "20 5 * * *"
+  workflow_dispatch:
+    inputs:
+      live_lookback:
+        description: "Giorni completati da valutare (default 3)"
+        required: false
+        default: "3"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ml-eval-shared
+  cancel-in-progress: false
+
+jobs:
+  eval-italia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Evaluate national Italy (multi-lead nowcast_ml)
+        env:
+          LIVE_LOOKBACK: ${{ github.event.inputs.live_lookback || '3' }}
+        run: |
+          set -euo pipefail
+          python -m engines.nowcast_ml.eval_italia --root . \
+            --live-lookback "${LIVE_LOOKBACK}" \
+            --live-issue-times 09:00,10:00,11:00,12:00 \
+            --record-live --fetch-nwp \
+            --download-dir "${RUNNER_TEMP}/sri_cache" \
+            --workers 8
+
+      - name: Commit evaluation results and live batches
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "actions@users.noreply.github.com"
+          git add metrics/nowcast_ml_italia.json predictions/nowcast_ml/italia_case.json \
+                  data/nowcast_ml/italia_eval_state.npz data/nowcast_ml/live_multilead
+          if git diff --cached --quiet; then
+            echo "no changes"
+            exit 0
+          fi
+          git commit -m "eval(nowcast_ml): Italia $(date -u +%Y-%m-%d)"
+          for i in 1 2 3; do
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            git pull --rebase --autostash origin main
+          done
+          echo "push failed after retries" >&2
+          exit 1

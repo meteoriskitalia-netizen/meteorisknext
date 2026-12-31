@@ -120,6 +120,11 @@
     rec: {
       window: 'all', zoom: null, hiddenEcho: {}, pinnedEcho: null,
       hiddenFrames: {}, hiddenCells: {}, tableSort: { key: 'date', dir: 'desc' }, tableFilter: ''
+    },
+    it: {
+      period: null, lead: 30, hiddenSkill: {}, hiddenMse: {}, zoom: null,
+      pinnedSkill: null, pinnedMse: null, dayFilter: '', dayScope: 'period',
+      pinnedTile: null, _tiles: null, _tilesRef: null, _mapCenters: null, _caseCenters: null
     }
   };
 
@@ -1498,6 +1503,511 @@
   }
 
   /* ------------------------------------------------------------------ */
+  /* Italia — multi-lead national evaluation (Engine A)                 */
+  /* ------------------------------------------------------------------ */
+  var IT_LEADS = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60];
+  var IT_LEAD_NAMES = {};
+  IT_LEADS.forEach(function (l) { IT_LEAD_NAMES[l] = '+' + l + ' min'; });
+
+  function itData() { return (DATA && DATA.italia) || {}; }
+  function itB64Bytes(b64) {
+    try {
+      var bin = atob(b64 || '');
+      var a = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+      return a;
+    } catch (e) { return null; }
+  }
+  function itTiles(it) {
+    if (state.it._tiles && state.it._tilesRef === it) return state.it._tiles;
+    var g = it.grid || {};
+    var bytes = itB64Bytes(g.tiles_latlon_b64 || '');
+    if (!bytes || !bytes.length) { state.it._tiles = []; return []; }
+    var dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    var n = Math.floor(bytes.length / 4), sc = g.latlon_scale || 100, out = [];
+    for (var i = 0; i < n; i++) out.push({ lat: dv.getUint16(i * 4, true) / sc, lon: dv.getUint16(i * 4 + 2, true) / sc });
+    state.it._tiles = out; state.it._tilesRef = it;
+    return out;
+  }
+  function itPeriodKeys(it) {
+    var keys = ['val', 'prod', 'live', 'all81'], out = [];
+    keys.forEach(function (k) { if (it.periods && it.periods[k]) out.push(k); });
+    Object.keys(it.periods || {}).forEach(function (k) { if (out.indexOf(k) < 0) out.push(k); });
+    return out;
+  }
+  function itPeriodLabel(it, k) { return ((it.labels && it.labels[k]) || (it.periods && it.periods[k] && it.periods[k].label) || k); }
+  function itLeadRec(periodDoc, lead) {
+    var ls = (periodDoc && periodDoc.leads) || [];
+    for (var i = 0; i < ls.length; i++) if (ls[i].lead_min === lead) return ls[i];
+    return null;
+  }
+  function itDayInPeriod(d, period) {
+    if (period === 'all81') return d.period === 'val' || d.period === 'train' || d.period === 'all81';
+    return d.period === period;
+  }
+  function itSkillPctFromByte(b) { return b === 255 ? null : (b * 2 - 100); }
+  function itSkillColor(pct) {
+    if (pct == null || !isFinite(pct)) return 'rgb(22,33,58)';
+    var t = Math.max(-1, Math.min(1, pct / 50));
+    var c0 = [38, 52, 82], cpos = [52, 211, 153], cneg = [251, 113, 133];
+    var c1 = t >= 0 ? cpos : cneg, f = Math.abs(t);
+    var r = Math.round(c0[0] + (c1[0] - c0[0]) * f), g = Math.round(c0[1] + (c1[1] - c0[1]) * f), b = Math.round(c0[2] + (c1[2] - c0[2]) * f);
+    return 'rgb(' + r + ',' + g + ',' + b + ')';
+  }
+  function itMapBounds(tiles) {
+    var lonMin = 99, lonMax = -99, latMin = 99, latMax = -99;
+    tiles.forEach(function (t) { if (t.lon < lonMin) lonMin = t.lon; if (t.lon > lonMax) lonMax = t.lon; if (t.lat < latMin) latMin = t.lat; if (t.lat > latMax) latMax = t.lat; });
+    return { lonMin: lonMin - 0.25, lonMax: lonMax + 0.25, latMin: latMin - 0.25, latMax: latMax + 0.25 };
+  }
+  function itProject(lat, lon, b, W, H, pad) {
+    var x = pad + (lon - b.lonMin) / (b.lonMax - b.lonMin) * (W - 2 * pad);
+    var y = pad + (b.latMax - lat) / (b.latMax - b.latMin) * (H - 2 * pad);
+    return [x, y];
+  }
+  function itPointer(el, ev, W, H) {
+    var r = el.getBoundingClientRect();
+    if (!r.width || !r.height) return null;
+    return { x: (ev.clientX - r.left) * W / r.width, y: (ev.clientY - r.top) * H / r.height, cx: ev.clientX, cy: ev.clientY };
+  }
+  function itPlaceTip(tip, wrap, cx, cy, html) {
+    if (!tip || !wrap) return;
+    var wr = wrap.getBoundingClientRect();
+    tip.innerHTML = html;
+    tip.classList.add('show');
+    var tw = tip.offsetWidth || 200, th = tip.offsetHeight || 60;
+    var x = cx - wr.left + 12, y = cy - wr.top + 12;
+    if (x + tw > wr.width - 4) x = Math.max(4, cx - wr.left - tw - 12);
+    if (y + th > wr.height - 4) y = Math.max(4, cy - wr.top - th - 12);
+    tip.style.left = Math.round(x) + 'px';
+    tip.style.top = Math.round(y) + 'px';
+  }
+  function itHideTip(tip) { if (tip) tip.classList.remove('show'); }
+
+  function itState() {
+    var it = itData();
+    if (!it.available) return it;
+    var keys = itPeriodKeys(it);
+    if (!state.it.period || keys.indexOf(state.it.period) < 0) state.it.period = keys.indexOf('val') >= 0 ? 'val' : keys[0];
+    if (IT_LEADS.indexOf(state.it.lead) < 0) state.it.lead = 30;
+    if (!state.it._tiles || state.it._tilesRef !== it) itTiles(it);
+    return it;
+  }
+
+  function initItaliaControls() {
+    var it = itData();
+    if (!it.available) return;
+    itState();
+    var sel = $('#it-period');
+    if (sel) {
+      sel.innerHTML = itPeriodKeys(it).map(function (k) { return '<option value="' + esc(k) + '">' + esc(itPeriodLabel(it, k)) + '</option>'; }).join('');
+      sel.value = state.it.period;
+      sel.addEventListener('change', function () {
+        state.it.period = sel.value; state.it.zoom = null; state.it.pinnedSkill = null; state.it.pinnedMse = null; state.it.pinnedTile = null;
+        state.it.dayScope = 'period';
+        var dscope = $('#it-day-scope'); if (dscope) dscope.value = 'period';
+        renderItaliaDynamic();
+      });
+    }
+    var lead = $('#it-lead');
+    if (lead) {
+      lead.value = String(state.it.lead);
+      var out = $('#it-lead-val'); if (out) out.textContent = IT_LEAD_NAMES[state.it.lead];
+      var timer = null;
+      lead.addEventListener('input', function () {
+        state.it.lead = Math.max(5, Math.min(60, parseInt(lead.value, 10) || 30));
+        if (out) out.textContent = IT_LEAD_NAMES[state.it.lead];
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(renderItaliaDynamic, 35);
+      });
+    }
+    var df = $('#it-day-filter');
+    if (df) df.addEventListener('input', function () { state.it.dayFilter = df.value; renderItDayTable(); });
+    var ds = $('#it-day-scope');
+    if (ds) ds.addEventListener('change', function () { state.it.dayScope = ds.value; renderItDayTable(); });
+    var map = $('#it-map-canvas');
+    if (map) {
+      map.addEventListener('pointermove', function (ev) { itMapHover(ev, false); });
+      map.addEventListener('pointerleave', function () { if (state.it.pinnedTile == null) itHideTip($('#it-map-tip')); });
+      map.addEventListener('click', function (ev) {
+        var hit = itMapHit(ev);
+        if (hit) { state.it.pinnedTile = (state.it.pinnedTile === hit.idx) ? null : hit.idx; if (state.it.pinnedTile == null) itHideTip($('#it-map-tip')); else itMapHover(ev, true); }
+      });
+    }
+    ['pred', 'obs', 'pers'].forEach(function (k) {
+      var cv = $('#it-case-' + k);
+      if (!cv) return;
+      cv.addEventListener('pointermove', function (ev) { itCaseHover(ev); });
+      cv.addEventListener('pointerleave', function () { itHideTip($('#it-case-tip')); });
+      cv.addEventListener('pointerdown', function (ev) { itCaseHover(ev); });
+    });
+  }
+
+  function itMapHit(ev) {
+    var map = $('#it-map-canvas');
+    var centers = state.it._mapCenters;
+    if (!map || !centers || !centers.length) return null;
+    var p = itPointer(map, ev, map.width, map.height);
+    if (!p) return null;
+    var best = null, bd = 1e9;
+    for (var i = 0; i < centers.length; i++) {
+      var c = centers[i];
+      var d = (p.x - c.x) * (p.x - c.x) + (p.y - c.y) * (p.y - c.y);
+      if (d < bd) { bd = d; best = c; }
+    }
+    var lim = (best && best.r ? best.r + 2 : 9) * (best && best.r ? best.r + 2 : 9);
+    var acc = Math.max(lim, 64);
+    return bd <= acc ? best : null;
+  }
+  function itMapHover(ev, pinned) {
+    var it = itState();
+    if (!it.available) return;
+    var tip = $('#it-map-tip'), wrap = $('#it-map-wrap');
+    var hit = itMapHit(ev);
+    if (!hit) { if (!pinned) itHideTip(tip); return; }
+    var pct = itSkillPctFromByte(hit.byte);
+    var p = state.it.period, lead = state.it.lead;
+    var html = '<div class="tt-title">Tile #' + hit.idx + ' · ' + fmtNum(hit.tile.lat, 2) + '°N, ' + fmtNum(hit.tile.lon, 2) + '°E</div>' +
+      '<div class="tt-row"><span class="sw" style="background:' + itSkillColor(pct) + '"></span><span>Skill ' + esc(IT_LEAD_NAMES[lead]) + '</span><b>' + (pct == null ? 'n.d. (SSE pers. 0)' : fmtNum(pct, 1, true) + '%') + '</b></div>' +
+      '<div class="tt-note">' + esc(itPeriodLabel(it, p)) + ' · 16×16 km (passo 12 km) · pixel di terra del tile</div>';
+    itPlaceTip(tip, wrap, ev.clientX, ev.clientY, html);
+  }
+
+  function itCaseHit(canvas, ev) {
+    var centers = state.it._caseCenters;
+    if (!canvas || !centers) return null;
+    var p = itPointer(canvas, ev, canvas.width, canvas.height);
+    if (!p) return null;
+    var best = null, bd = 1e9;
+    for (var i = 0; i < centers.length; i++) {
+      var c = centers[i];
+      var d = (p.x - c.x) * (p.x - c.x) + (p.y - c.y) * (p.y - c.y);
+      if (d < bd) { bd = d; best = c; }
+    }
+    var r = best ? best.r + 2 : 10;
+    return bd <= r * r ? best : null;
+  }
+  function itCaseHover(ev) {
+    var it = itState();
+    if (!it.available || !it.case) return;
+    var canvas = ev.currentTarget;
+    var hit = itCaseHit(canvas, ev);
+    var tip = $('#it-case-tip'), wrap = $('#it-case-wrap');
+    if (!hit) { itHideTip(tip); return; }
+    var li = Math.round((state.it.lead - 5) / 5);
+    var cs = it.case, pred = itB64Bytes((cs.pred_b64 || [])[li]), obs = itB64Bytes((cs.obs_b64 || [])[li]), pers = itB64Bytes((cs.pers_b64 || [])[li]);
+    if (!pred || !obs || !pers) return;
+    var tile = itTiles(it)[hit.idx] || {};
+    var html = '<div class="tt-title">Tile #' + hit.idx + ' · ' + fmtNum(tile.lat, 2) + '°N, ' + fmtNum(tile.lon, 2) + '°E · ' + esc(IT_LEAD_NAMES[state.it.lead]) + '</div>' +
+      '<div class="tt-row"><span class="sw" style="background:' + rainColor(pred[hit.idx]) + '"></span><span>ML</span><b>' + fmtNum(qToRain(pred[hit.idx]), 2) + ' mm/h</b></div>' +
+      '<div class="tt-row"><span class="sw" style="background:' + rainColor(obs[hit.idx]) + '"></span><span>Osservato</span><b>' + fmtNum(qToRain(obs[hit.idx]), 2) + ' mm/h</b></div>' +
+      '<div class="tt-row"><span class="sw" style="background:' + rainColor(pers[hit.idx]) + '"></span><span>Persistenza</span><b>' + fmtNum(qToRain(pers[hit.idx]), 2) + ' mm/h</b></div>' +
+      '<div class="tt-note">valore = media q sul tile (log1p), convertito in mm/h</div>';
+    itPlaceTip(tip, wrap, ev.clientX, ev.clientY, html);
+  }
+
+  function renderItCards(it) {
+    var box = $('#it-cards');
+    if (!box) return;
+    var p = state.it.period, lead = state.it.lead;
+    var pd = (it.periods || {})[p] || {};
+    var lr = itLeadRec(pd, lead) || {};
+    var m = it.model || {}, g = it.grid || {};
+    var cards = [];
+    cards.push('<article class="card"><h3>Modello · nowcast_ml multi-lead</h3><div class="badges">' + statusBadge(m.status || 'shadow_candidate', false) + ' ' + badge('lead +5…+60', 'shadow') + '</div>' +
+      kv([
+        ['Versione', '<code>' + esc(m.model_version || 'n.d.') + '</code>'],
+        ['Creato', esc(fmtDt(m.created_at))],
+        ['Feature input', fmtInt((m.features || {}).in_dim) + ' dim (' + fmtInt(((m.features || {}).blocks || []).length) + ' blocchi)'],
+        ['Lead', fmtInt((m.leads_min || IT_LEADS).length) + ' · +5 → +60 min'],
+        ['Stato', 'candidato shadow, <strong>non attivo</strong>']
+      ]) + '</article>');
+    var best = null, worst = null;
+    (pd.leads || []).forEach(function (l) { if (!isNum(l.skill_vs_persistence)) return; if (!best || l.skill_vs_persistence > best.skill_vs_persistence) best = l; if (!worst || l.skill_vs_persistence < worst.skill_vs_persistence) worst = l; });
+    cards.push('<article class="card"><h3>Copertura nazionale</h3><div class="badges">' + badge(fmtInt(g.n_tiles) + ' tile', 'neutral') + ' ' + badge(fmtInt(g.land_pixels) + ' px terra', 'neutral') + '</div>' +
+      kv([
+        ['Area valutata', fmtNum((g.land_area_km2 || 0) / 1000, 1) + ' mila km² · 100% terra'],
+        ['Tile', '16×16 km · passo 12 km'],
+        ['Giorni totali', fmtInt((it.days || []).length) + ' (seed 81 + live/prod)'],
+        ['Periodo scelto', esc(itPeriodLabel(it, p)) + ' · ' + fmtInt(pd.n_days) + ' gg · ' + fmtInt(pd.n_issues) + ' slot'],
+        ['Lead migliori / peggiori', best ? ('+' + best.lead_min + ' (' + fmtPct(best.skill_vs_persistence, 1, true) + ') / +' + worst.lead_min + ' (' + fmtPct(worst.skill_vs_persistence, 1, true) + ')') : 'n.d.']
+      ]) + '</article>');
+    var ci = lr.delta_mse_q_bootstrap || {};
+    var th = lr.thresholds || {};
+    var thTxt = ['0.5', '2.0', '5.0'].map(function (t) {
+      var x = th[t] || {}; var ml = x.ml || {}, pe = x.persistence || {};
+      return '<span class="stack small">CSI@' + esc(t) + ' mm/h: ML ' + fmtNum(ml.csi, 3) + ' vs pers ' + fmtNum(pe.csi, 3) + '</span>';
+    }).join('');
+    cards.push('<article class="card"><h3>Lead ' + esc(IT_LEAD_NAMES[lead]) + ' · periodo scelto</h3>' +
+      kv([
+        ['MSE ML / persistenza', '<span class="big">' + fmtNum(lr.mse_model_q, 2) + '</span> vs ' + fmtNum(lr.mse_persistence_q, 2) + ' q²'],
+        ['Skill vs persistenza', skillHtml(lr.skill_vs_persistence)],
+        ['ΔMSE IC90', '[' + fmtNum((ci.ci90 || [])[0], 2) + '; ' + fmtNum((ci.ci90 || [])[1], 2) + '] q²'],
+        ['ΔMSE IC95', '[' + fmtNum((ci.ci95 || [])[0], 2) + '; ' + fmtNum((ci.ci95 || [])[1], 2) + '] q²'],
+        ['Soglie (pixel terra)', thTxt]
+      ]) + '</article>');
+    var pc = it.production_comparison;
+    if (pc && pc.mean_csi_9cells) {
+      var mc = pc.mean_csi_9cells;
+      var verdict = (isNum(mc.ml_italia) && isNum(mc.v2_orog)) ? (mc.ml_italia >= mc.v2_orog ? 'ML ≥ v2 sul CSI medio (9 celle)' : 'ML < v2 sul CSI medio: il ML non batte la produzione') : 'confronto non disponibile';
+      cards.push('<article class="card"><h3>Confronto produzione v2</h3><div class="badges">' + badge(fmtInt(pc.n_slots_matched_orog_verified) + ' slot comuni', 'neutral') + '</div>' +
+        kv([
+          ['CSI medio (lead 15/30/60 × soglie)', '<strong>' + fmtNum(mc.ml_italia, 3) + '</strong> ML Italia<br>' + fmtNum(mc.v2_orog, 3) + ' v2 (orog) · ' + fmtNum(mc.v2_no_orog, 3) + ' v2 (no_orog)'],
+          ['Persistenza', fmtNum(mc.persistence_italia, 3) + ' Italia · ' + fmtNum(mc.v2_persistenza_orog, 3) + ' v2'],
+          ['Verdetto onesto', esc(verdict)],
+          ['Limite', 'domini diversi (terra 305k px vs dominio nowcast ~0,89M px); solo CSI/POD/FAR, niente MSE v2']
+        ]) + '</article>');
+    } else {
+      cards.push('<article class="card"><h3>Confronto produzione v2</h3><div class="badges">' + badge('non disponibile', 'warn') + '</div>' + emptyHtml('Serie ufficiale nowcast_verification.json non inclusa in questa build.') + '</article>');
+    }
+    box.innerHTML = cards.join('');
+  }
+
+  function renderItMap(it) {
+    var cv = $('#it-map-canvas'), note = $('#it-map-note'), tip = $('#it-map-tip');
+    if (!cv) return;
+    var p = state.it.period, lead = state.it.lead;
+    var maps = it.maps || {};
+    var m = maps[p];
+    var ctx = cv.getContext && cv.getContext('2d');
+    var tiles = itTiles(it);
+    var W = cv.width, H = cv.height, pad = 16;
+    if (ctx) { ctx.clearRect(0, 0, W, H); ctx.fillStyle = '#0b1020'; ctx.fillRect(0, 0, W, H); }
+    state.it._mapCenters = null;
+    if (!m || !m[String(lead)]) {
+      if (note) note.textContent = 'Mappa di skill non disponibile per il periodo «' + itPeriodLabel(it, p) + '» (disponibile per validazione, produzione e live). La tabella per lead e i grafici giornalieri restano disponibili.';
+      if (ctx) { ctx.fillStyle = '#9fb0cc'; ctx.font = '16px system-ui,sans-serif'; ctx.fillText('Mappa non disponibile per questo periodo', 30, H / 2); }
+      itHideTip(tip);
+      return;
+    }
+    var bytes = itB64Bytes(m[String(lead)]);
+    if (!bytes || !tiles.length) { if (note) note.textContent = 'Dati mappa assenti.'; return; }
+    var b = itMapBounds(tiles);
+    var sx = (16 / (111.0 * Math.cos(42 * Math.PI / 180))) / (b.lonMax - b.lonMin) * (W - 2 * pad);
+    var sy = (16 / 111.0) / (b.latMax - b.latMin) * (H - 2 * pad);
+    var s = Math.max(3, Math.min(sx, sy, 14));
+    var centers = [];
+    for (var i = 0; i < tiles.length; i++) {
+      var t = tiles[i];
+      var c = itProject(t.lat, t.lon, b, W, H, pad);
+      centers.push({ x: c[0], y: c[1], idx: i, r: s / 2, byte: bytes[i], tile: t });
+    }
+    if (ctx) {
+      for (var j = 0; j < centers.length; j++) {
+        var cc = centers[j];
+        ctx.fillStyle = itSkillColor(itSkillPctFromByte(cc.byte));
+        ctx.fillRect(cc.x - s / 2, cc.y - s / 2, s, s);
+      }
+    }
+    state.it._mapCenters = centers;
+    if (note) {
+      var pd = (it.periods || {})[p] || {};
+      var lr = itLeadRec(pd, lead) || {};
+      var ci = lr.delta_mse_q_bootstrap || {};
+      note.textContent = 'Lead ' + IT_LEAD_NAMES[lead] + ' · ' + itPeriodLabel(it, p) + ' (' + fmtInt(pd.n_days) + ' gg). Skill aggregata ' + fmtPct(lr.skill_vs_persistence, 2, true) + ' · MSE ' + fmtNum(lr.mse_model_q, 2) + ' vs persistenza ' + fmtNum(lr.mse_persistence_q, 2) + ' q² · IC90 ΔMSE [' + fmtNum((ci.ci90 || [])[0], 2) + '; ' + fmtNum((ci.ci90 || [])[1], 2) + ']. Passa il mouse/tocca un tile per i valori; clic per fissare.';
+    }
+  }
+
+  function renderItCharts(it) {
+    var p = state.it.period, lead = state.it.lead;
+    var days = (it.days || []).filter(function (d) { return itDayInPeriod(d, p); });
+    var pts = days.map(function (d) {
+      var lr = itLeadRec({ leads: d.leads || [] }, lead) || {};
+      return {
+        date: d.date, skill: isNum(lr.skill_vs_persistence) ? lr.skill_vs_persistence * 100 : null,
+        mse_model: lr.mse_model_q, mse_persist: lr.mse_persistence_q, n: d.n_pixels, n_issues: d.n_issues,
+        period: d.period, slots: (d.issue_times_utc || []).join(',')
+      };
+    }).sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); });
+    var skillSeries = [
+      { key: 'skill', label: 'Skill ML vs persistenza', color: COLORS.model, get: function (x) { return x.skill; }, fmt: function (v) { return fmtNum(v, 2, true) + '%'; } },
+      { key: 'baseline', label: 'Baseline persistenza (0%)', color: COLORS.baseline, dash: true, get: function () { return 0; }, fmt: function (v) { return fmtNum(v, 2, false) + '%'; } }
+    ];
+    var mseSeries = [
+      { key: 'model', label: 'MSE modello', color: COLORS.model, get: function (x) { return x.mse_model; }, fmt: function (v) { return fmtNum(v, 2) + ' q²'; } },
+      { key: 'persist', label: 'MSE persistenza', color: COLORS.persist, get: function (x) { return x.mse_persist; }, fmt: function (v) { return fmtNum(v, 2) + ' q²'; } }
+    ];
+    var common = {
+      points: pts, zoom: state.it.zoom,
+      yTickFmt: function (v) { return fmtNum(v, 0); }, xLabel: function (x) { return shortDate(x.date); },
+      xTitle: function (x) { return fmtDt(x.date, false) + ' · ' + (x.n_issues || 0) + ' slot'; },
+      includeZero: true,
+      onZoom: function (z) { state.it.zoom = z; state.it.pinnedSkill = null; state.it.pinnedMse = null; renderItCharts(it); }
+    };
+    renderLineChart($('#it-chart-skill'), Object.assign({}, common, {
+      series: skillSeries, hidden: state.it.hiddenSkill, pinnedIdx: state.it.pinnedSkill,
+      yTickFmt: function (v) { return fmtNum(v, 0) + '%'; },
+      tipExtra: function (x) { return 'MSE ' + fmtNum(x.mse_model, 2) + ' vs persistenza ' + fmtNum(x.mse_persist, 2) + ' q² · ' + (x.n_issues || 0) + ' slot'; },
+      ariaLabel: 'Skill giornaliera Italia ' + IT_LEAD_NAMES[lead], emptyText: 'Nessun giorno per il periodo selezionato.',
+      onPin: function (i) { state.it.pinnedSkill = i; renderItCharts(it); }
+    }));
+    renderLineChart($('#it-chart-mse'), Object.assign({}, common, {
+      series: mseSeries, hidden: state.it.hiddenMse, pinnedIdx: state.it.pinnedMse,
+      tipExtra: function (x) { return isNum(x.skill) ? 'Skill ' + fmtNum(x.skill, 2, true) + '%' : ''; },
+      ariaLabel: 'MSE giornaliero Italia ' + IT_LEAD_NAMES[lead], emptyText: 'Nessun giorno per il periodo selezionato.',
+      onPin: function (i) { state.it.pinnedMse = i; renderItCharts(it); }
+    }));
+  }
+
+  function renderItLeadTable(it) {
+    var box = $('#it-lead-table');
+    if (!box) return;
+    var p = state.it.period, pd = (it.periods || {})[p] || {};
+    var rows = pd.leads || [];
+    if (!rows.length) { box.innerHTML = emptyHtml('Nessun lead disponibile per il periodo.'); return; }
+    var body = rows.map(function (l) {
+      var ci = l.delta_mse_q_bootstrap || {}, th = l.thresholds || {};
+      function csiCell(t) {
+        var x = th[t] || {}, ml = x.ml || {}, pe = x.persistence || {};
+        return fmtNum(ml.csi, 3) + ' <span class="muted">/ ' + fmtNum(pe.csi, 3) + '</span>';
+      }
+      var sel = l.lead_min === state.it.lead;
+      return '<tr' + (sel ? ' class="it-sel"' : '') + '><th scope="row"><button type="button" class="btn ghost it-lead-pick" data-lead="' + l.lead_min + '" aria-pressed="' + (sel ? 'true' : 'false') + '">' + esc(IT_LEAD_NAMES[l.lead_min]) + '</button></th>' +
+        '<td>' + fmtNum(l.mse_model_q, 2) + '</td><td>' + fmtNum(l.mse_persistence_q, 2) + '</td>' +
+        '<td>' + skillHtml(l.skill_vs_persistence) + '</td>' +
+        '<td>[' + fmtNum((ci.ci90 || [])[0], 2) + '; ' + fmtNum((ci.ci90 || [])[1], 2) + ']</td>' +
+        '<td>[' + fmtNum((ci.ci95 || [])[0], 2) + '; ' + fmtNum((ci.ci95 || [])[1], 2) + ']</td>' +
+        '<td>' + csiCell('0.5') + '</td><td>' + csiCell('2.0') + '</td><td>' + csiCell('5.0') + '</td></tr>';
+    }).join('');
+    box.innerHTML = '<table><caption>Italia · ' + esc(itPeriodLabel(it, p)) + ' · ' + fmtInt(pd.n_days) + ' giorni · ' + fmtInt(pd.n_pixels) + ' pixel-giorno di terra · ' + fmtInt(pd.n_issues) + ' slot. CSI = ML / persistenza (stesse soglie).</caption>' +
+      '<thead><tr><th scope="col">Lead</th><th scope="col">MSE ML (q²)</th><th scope="col">MSE pers. (q²)</th><th scope="col">Skill</th><th scope="col">ΔMSE IC90</th><th scope="col">ΔMSE IC95</th><th scope="col">CSI 0,5 mm/h ML / pers</th><th scope="col">CSI 2 mm/h ML / pers</th><th scope="col">CSI 5 mm/h ML / pers</th></tr></thead><tbody>' + body + '</tbody></table>';
+    $$('.it-lead-pick', box).forEach(function (b) {
+      b.addEventListener('click', function () {
+        state.it.lead = parseInt(b.getAttribute('data-lead'), 10);
+        var lead = $('#it-lead'); if (lead) lead.value = String(state.it.lead);
+        var out = $('#it-lead-val'); if (out) out.textContent = IT_LEAD_NAMES[state.it.lead];
+        renderItaliaDynamic();
+      });
+    });
+  }
+
+  function renderItProdTable(it) {
+    var box = $('#it-prod-table'), note = $('#it-prod-note');
+    if (!box) return;
+    var pc = it.production_comparison;
+    if (!pc || !pc.table || !pc.table.length) {
+      box.innerHTML = emptyHtml('Confronto con la produzione v2 non disponibile (serie nowcast_verification.json non passata all\'eval).');
+      if (note) note.textContent = '';
+      return;
+    }
+    var mc = pc.mean_csi_9cells || {};
+    var rows = pc.table.map(function (r) {
+      function cell(v) { return (v && isNum(v.csi)) ? (fmtNum(v.csi, 3) + '<span class="stack small muted">POD ' + fmtNum(v.pod, 2) + ' · FAR ' + fmtNum(v.far, 2) + '</span>') : 'n.d.'; }
+      return '<tr><td>+' + r.lead_min + ' min</td><td>' + esc(String(r.threshold_mmh).replace('.', ',')) + ' mm/h</td>' +
+        '<td>' + cell(r.ml_italia) + '</td><td>' + cell(r.persistence_italia) + '</td><td>' + cell(r.v2_orog) + '</td><td>' + cell(r.v2_no_orog) + '</td><td>' + cell(r.v2_persistenza_orog) + '</td></tr>';
+    }).join('');
+    box.innerHTML = '<div class="metrics-grid">' +
+      '<div><span>CSI medio 9 celle · ML Italia</span><span>' + fmtNum(mc.ml_italia, 4) + '</span></div>' +
+      '<div><span>CSI medio · persistenza Italia</span><span>' + fmtNum(mc.persistence_italia, 4) + '</span></div>' +
+      '<div><span>CSI medio · v2 (orog)</span><span>' + fmtNum(mc.v2_orog, 4) + '</span></div>' +
+      '<div><span>CSI medio · v2 (no_orog)</span><span>' + fmtNum(mc.v2_no_orog, 4) + '</span></div>' +
+      '<div><span>Slot comuni verificati</span><span>' + fmtInt(pc.n_slots_matched_orog_verified) + ' / ' + fmtInt(pc.n_slots_requested) + '</span></div>' +
+      '<div><span>Righe serie v2 usate</span><span>' + fmtInt(pc.n_rows_used) + '</span></div>' +
+      '</div>' +
+      '<div class="table-wrap"><table><caption>Confronto su slot corrispondenti (finestra 08-13 UTC dei giorni di produzione). CSI/POD/FAR alle soglie 0,5 / 2 / 5 mm/h; la serie v2 non pubblica MSE.</caption><thead><tr><th scope="col">Lead</th><th scope="col">Soglia</th><th scope="col">ML Italia (CSI)</th><th scope="col">Persistenza Italia (CSI)</th><th scope="col">v2 produzione orog (CSI)</th><th scope="col">v2 produzione no_orog (CSI)</th><th scope="col">v2 persistenza (CSI)</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+    if (note) note.innerHTML = (pc.caveats || []).map(function (c) { return '• ' + esc(c); }).join('<br>');
+  }
+
+  function renderItDayTable(it) {
+    it = it || itState();
+    var box = $('#it-day-table');
+    if (!box) return;
+    var p = state.it.period, lead = state.it.lead;
+    var scope = state.it.dayScope || 'period';
+    var f = (state.it.dayFilter || '').toLowerCase();
+    var rows = (it.days || []).filter(function (d) {
+      if (scope !== 'all' && !itDayInPeriod(d, p)) return false;
+      if (!f) return true;
+      var hay = [d.date, d.period, (d.issue_times_utc || []).join(' ')].join(' ').toLowerCase();
+      return hay.indexOf(f) >= 0;
+    }).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+    var body = rows.map(function (d) {
+      var lr = itLeadRec({ leads: d.leads || [] }, lead) || {};
+      var perTxt = d.period === 'train' ? 'seed (in training)' : (d.period === 'val' ? 'seed validazione (fuori training)' : (d.period === 'prod' ? 'produzione v2' : (d.period === 'live' ? 'live' : d.period)));
+      return '<tr><th scope="row">' + esc(d.date) + '</th><td>' + esc(perTxt) + '</td><td>' + esc((d.issue_times_utc || []).join(', ')) + '</td><td>' + fmtInt(d.n_pixels) + '</td>' +
+        '<td>' + fmtNum(lr.mse_model_q, 2) + '</td><td>' + fmtNum(lr.mse_persistence_q, 2) + '</td><td>' + skillHtml(lr.skill_vs_persistence) + '</td></tr>';
+    }).join('');
+    if (!rows.length) body = '<tr class="row-empty"><td colspan="7">Nessun giorno corrisponde ai filtri.</td></tr>';
+    box.innerHTML = '<table><caption>Dettaglio giornaliero Italia · ' + esc(IT_LEAD_NAMES[lead]) + ' · ' + fmtInt(rows.length) + ' giorni mostrati (' + (scope === 'all' ? 'tutti i giorni valutati' : 'periodo: ' + itPeriodLabel(it, p)) + '). Fonte: metrics/nowcast_ml_italia.json.</caption>' +
+      '<thead><tr><th scope="col">Data (UTC)</th><th scope="col">Periodo</th><th scope="col">Slot (UTC)</th><th scope="col">Pixel-giorno</th><th scope="col">MSE ML (q²)</th><th scope="col">MSE pers. (q²)</th><th scope="col">Skill</th></tr></thead><tbody>' + body + '</tbody></table>';
+  }
+
+  function renderItCase(it) {
+    var info = $('#it-case-info');
+    var c = it.case;
+    var tiles = itTiles(it);
+    if (!info) return;
+    if (!c || !c.pred_b64) {
+      info.textContent = 'Nessun caso esemplare disponibile (predictions/nowcast_ml/italia_case.json assente).';
+      state.it._caseCenters = null;
+      return;
+    }
+    var lead = state.it.lead, li = Math.round((lead - 5) / 5);
+    var W = 640, H = 560, pad = 10;
+    var b = itMapBounds(tiles);
+    var sx = (16 / (111.0 * Math.cos(42 * Math.PI / 180))) / (b.lonMax - b.lonMin) * (W - 2 * pad);
+    var sy = (16 / 111.0) / (b.latMax - b.latMin) * (H - 2 * pad);
+    var s = Math.max(3, Math.min(sx, sy, 14));
+    var centers = [];
+    for (var i = 0; i < tiles.length; i++) {
+      var t = tiles[i], pos = itProject(t.lat, t.lon, b, W, H, pad);
+      centers.push({ x: pos[0], y: pos[1], idx: i, r: s / 2 });
+    }
+    state.it._caseCenters = centers;
+    ['pred', 'obs', 'pers'].forEach(function (k) {
+      var cv = $('#it-case-' + k), meta = $('#it-case-' + k + '-meta');
+      var arr = itB64Bytes((c[k + '_b64'] || [])[li]);
+      if (!cv) return;
+      var ctx = cv.getContext && cv.getContext('2d');
+      if (!ctx) return;
+      ctx.clearRect(0, 0, W, H); ctx.fillStyle = '#0b1020'; ctx.fillRect(0, 0, W, H);
+      if (!arr) { if (meta) meta.textContent = 'dati assenti per il lead selezionato'; return; }
+      var sum = 0, mx = 0, n = 0;
+      for (var j = 0; j < centers.length; j++) {
+        var q = arr[j]; if (q == null) continue;
+        ctx.fillStyle = rainColor(q);
+        ctx.fillRect(centers[j].x - s / 2, centers[j].y - s / 2, s, s);
+        var r = qToRain(q); sum += r; if (r > mx) mx = r; n++;
+      }
+      if (meta) meta.innerHTML = 'media <strong>' + fmtNum(n ? sum / n : null, 2) + '</strong> mm/h · max <strong>' + fmtNum(mx, 2) + '</strong> mm/h · ' + fmtInt(n) + ' tile';
+    });
+    var vt = (c.valid_times_utc || [])[li] || '';
+    info.innerHTML = 'Giorno <strong>' + esc(c.day || 'n.d.') + '</strong> · emissione <strong>' + esc(fmtDt(c.issue_time_utc)) + '</strong> · lead <strong>' + esc(IT_LEAD_NAMES[lead]) + '</strong> → valido <strong>' + esc(fmtDt(vt)) + '</strong> · modello <code>' + esc(c.model_version || 'n.d.') + '</code>';
+  }
+
+  function renderItLimits(it) {
+    var el = $('#it-limits');
+    if (!el) return;
+    var lim = it.limits || [];
+    el.innerHTML = lim.length ? lim.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') : '<li>Nessun limite dichiarato.</li>';
+  }
+
+  function renderItaliaDynamic() {
+    var it = itState();
+    if (!it.available) return;
+    renderItCards(it);
+    renderItMap(it);
+    renderItCharts(it);
+    renderItLeadTable(it);
+    renderItProdTable(it);
+    renderItDayTable(it);
+    renderItCase(it);
+  }
+
+  function renderItaliaTab() {
+    var it = itData();
+    var empty = $('#it-empty'), body = $('#it-body');
+    if (!it.available) {
+      if (empty) empty.hidden = false;
+      if (body) body.hidden = true;
+      return;
+    }
+    if (empty) empty.hidden = true;
+    if (body) body.hidden = false;
+    renderItaliaDynamic();
+    renderItLimits(it);
+  }
+
+  /* ------------------------------------------------------------------ */
   /* tabs + boot                                                        */
   /* ------------------------------------------------------------------ */
   var activateTab = null;
@@ -1516,6 +2026,7 @@
       if (focus) { var fb = tabs.filter(function (b) { return b.getAttribute('data-tab') === id; })[0]; if (fb) fb.focus(); }
       if (id === 'panoramica') renderOverview();
       else if (id === 'motore-a') renderNowcastTab();
+      else if (id === 'italia') renderItaliaTab();
       else if (id === 'motore-b') renderStructureTab();
       else if (id === 'recorder') renderRecorderTab();
       else renderMethodTab();
@@ -1544,6 +2055,11 @@
     resizeTimer = setTimeout(function () {
       if (state.tab === 'panoramica') renderOverview();
       else if (state.tab === 'motore-a') renderNowcastCharts();
+      else if (state.tab === 'italia') {
+        itHideTip($('#it-map-tip')); itHideTip($('#it-case-tip'));
+        if ($('#panel-italia')) $$('#panel-italia .chart-tip.show').forEach(function (t) { t.classList.remove('show'); });
+        renderItMap(itState()); renderItCharts(itState()); renderItCase(itState());
+      }
       else if (state.tab === 'motore-b') { renderRocChart(); renderStructureAuc(); renderCalibration(); }
       else if (state.tab === 'recorder') renderRecorderCharts();
     }, 150);
@@ -1553,11 +2069,12 @@
     initNowcastControls();
     initStructureControls();
     initRecorderControls();
+    initItaliaControls();
     activateTab = initTabs();
     window.addEventListener('resize', onResize);
     var hash = (location.hash || '').replace(/^#/, '');
     activateTab(hash || 'panoramica');
-    window.__MNET__ = { DATA: DATA, state: state, activateTab: activateTab, renderOverview: renderOverview, renderNowcastTab: renderNowcastTab, renderStructureTab: renderStructureTab, renderRecorderTab: renderRecorderTab, renderMethodTab: renderMethodTab };
+    window.__MNET__ = { DATA: DATA, state: state, activateTab: activateTab, renderOverview: renderOverview, renderNowcastTab: renderNowcastTab, renderItaliaTab: renderItaliaTab, renderStructureTab: renderStructureTab, renderRecorderTab: renderRecorderTab, renderMethodTab: renderMethodTab };
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

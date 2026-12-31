@@ -1,0 +1,269 @@
+{
+ "model_version": "nowcast_ml_multi-20261231T004800Z",
+ "created_at": "2026-12-31T00:48:00Z",
+ "checkpoint_sha256": "0e3bd78931d06b646679516da2bf6d67e5948739af02f4a426e889dd7014a729",
+ "validation": {
+  "n": 480,
+  "n_days": 16,
+  "leads": [
+   {
+    "lead_min": 5,
+    "n": 480,
+    "n_days": 16,
+    "mse_model_q": 84.9952,
+    "mse_persistence_q": 86.909,
+    "skill_vs_persistence": 0.022021,
+    "delta_mse_q_bootstrap": {
+     "n_days": 16,
+     "delta_mse_q": 124444.0037,
+     "ci90": [
+      -128713.0131,
+      400435.9038
+     ],
+     "ci95": [
+      -175108.5166,
+      467008.0364
+     ],
+     "std_q": 663528.3408
+    }
+   },
+   {
+    "lead_min": 10,
+    "n": 480,
+    "n_days": 16,
+    "mse_model_q": 150.8687,
+    "mse_persistence_q": 166.0193,
+    "skill_vs_persistence": 0.091258,
+    "delta_mse_q_bootstrap": {
+     "n_days": 16,
+     "delta_mse_q": 985168.7162,
+     "ci90": [
+      -29228.4017,
+      2095257.5094
+     ],
+     "ci95": [
+      -189691.0983,
+      2345755.4614
+     ],
+     "std_q": 2655513.5239
+    }
+   },
+   {
+    "lead_min": 15,
+    "n": 480,
+    "n_days": 16,
+    "mse_model_q": 224.443,
+    "mse_persistence_q": 251.3072,
+    "skill_vs_persistence": 0.106898,
+    "delta_mse_q_bootstrap": {
+     "n_days": 16,
+     "delta_mse_q": 1746845.101,
+     "ci90": [
+      30763.2134,
+      3650203.8242
+     ],
+     "ci95": [
+      -264971.597,
+      4056921.3263
+     ],
+     "std_q": 4521753.7174
+    }
+   },
+   {
+    "lead_min": 20,
+    "n": 480,
+    "n_days": 16,
+    "mse_model_q": 262.2505,
+    "mse_persistence_q": 299.6808,
+    "skill_vs_persistence": 0.124901,
+    "delta_mse_q_bootstrap": {
+     "n_days": 16,
+     "delta_mse_q": 2433906.6643,
+     "ci90": [
+      223771.2907,
+      4974455.6647
+     ],
+     "ci95": [
+      -132769.4736,
+      5482727.3053
+     ],
+     "std_q": 5988478.785
+    }
+   },
+   {
+    "lead_min": 25,
+    "n": 480,
+    "n_days": 16,
+    "mse_model_q": 326.2619,
+    "mse_persistence_q": 376.6679,
+    "skill_vs_persistence": 0.133821,
+    "delta_mse_q_bootstrap": {
+     "n_days": 16,
+     "delta_mse_q": 3277648.7323,
+     "ci90": [
+      283612.8588,
+      6513122.8862
+     ],
+     "ci95": [
+      -187075.0146,
+      7223961.055
+     ],
+     "std_q": 7786831.8764
+    }
+   },
+   {
+    "lead_min": 30,
+    "n": 480,
+    "n_days": 16,
+    "mse_model_q": 379.7491,
+    "mse_persistence_q": 440.1559,
+    "skill_vs_persistence": 0.137239,
+    "delta_mse_q_bootstrap": {
+     "n_days": 16,
+     "delta_mse_q": 3927954.1933,
+     "ci90": [
+      -461637.7186,
+      8767451.8972
+     ],
+     "ci95": [
+      -1125172.9559,
+      9839391.1231
+     ],
+     "std_q": 11640025.3514
+    }
+   },
+   {
+    "lead_min": 35,
+    "n": 480,
+    "n_days": 16,
+    "mse_model_q": 462.0939,
+    "mse_persistence_q": 536.4532,
+    "skill_vs_persistence": 0.138613,
+    "delta_mse_q_bootstrap": {
+     "n_days": 16,
+     "delta_mse_q": 4835216.4141,
+     "ci90": [
+      -807035.8866,
+      11440075.3689
+     ],
+     "ci95": [
+      -1712914.9017,
+      12845669.8262
+     ],
+     "std_q": 15485020.4786
+    }
+   },
+   {
+    "lead_min": 40,
+    "n": 480,
+    "n_days": 16,
+    "mse_model_q": 535.6517,
+    "mse_persistence_q": 619.2351,
+    "skill_vs_persistence": 0.134978,
+    "delta_mse_q_bootstrap": {
+     "n_days": 16,
+     "delta_mse_q": 5435007.0446,
+     "ci90": [
+      -1667938.6992,
+      14016004.346
+     ],
+     "ci95": [
+      -2689581.2352,
+      16115480.0133
+     ],
+     "std_q": 20122318.33
+    }
+   },
+   {
+    "lead_min": 45,
+    "n": 480,
+    "n_days": 16,
+    "mse_model_q": 611.3875,
+    "mse_persistence_q": 710.907,
+    "skill_vs_persistence": 0.139989,
+    "delta_mse_q_bootstrap": {
+     "n_days": 16,
+     "delta_mse_q": 6471251.6034,
+     "ci90": [
+      -1702080.6586,
+      16322958.3036
+     ],
+     "ci95": [
+      -2862090.2474,
+      18891807.3773
+     ],
+     "std_q": 23268500.6715
+    }
+   },
+   {
+    "lead_min": 50,
+    "n": 480,
+    "n_days": 16,
+    "mse_model_q": 647.3301,
+    "mse_persistence_q": 746.7289,
+    "skill_vs_persistence": 0.133112,
+    "delta_mse_q_bootstrap": {
+     "n_days": 16,
+     "delta_mse_q": 6463408.5165,
+     "ci90": [
+      -1982491.6823,
+      16756418.2995
+     ],
+     "ci95": [
+      -3255390.863,
+      19130303.832
+     ],
+     "std_q": 23743087.2545
+    }
+   },
+   {
+    "lead_min": 55,
+    "n": 480,
+    "n_days": 16,
+    "mse_model_q": 665.108,
+    "mse_persistence_q": 777.4719,
+    "skill_vs_persistence": 0.144525,
+    "delta_mse_q_bootstrap": {
+     "n_days": 16,
+     "delta_mse_q": 7306459.8775,
+     "ci90": [
+      -798745.9118,
+      16869977.3439
+     ],
+     "ci95": [
+      -2151370.0545,
+      19039407.6911
+     ],
+     "std_q": 22436994.3103
+    }
+   },
+   {
+    "lead_min": 60,
+    "n": 480,
+    "n_days": 16,
+    "mse_model_q": 653.8756,
+    "mse_persistence_q": 775.9171,
+    "skill_vs_persistence": 0.157287,
+    "delta_mse_q_bootstrap": {
+     "n_days": 16,
+     "delta_mse_q": 7935747.0843,
+     "ci90": [
+      333859.1459,
+      17083951.263
+     ],
+     "ci95": [
+      -878040.4757,
+      19174256.0277
+     ],
+     "std_q": 21192144.8781
+    }
+   }
+  ],
+  "aggregate": {
+   "mse_model_q_mean_leads": 417.0013,
+   "mse_persistence_q_mean_leads": 482.2878,
+   "skill_mean_leads": 0.135368
+  },
+  "note": "16 giorni tenuti fuori dal training (split cronologico del seed); RainViewer mask=0, NWP Open-Meteo historical-forecast (12 punti IDW, ora 11 UTC)."
+ }
+}

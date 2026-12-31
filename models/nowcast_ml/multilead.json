@@ -1,0 +1,829 @@
+{
+ "schema": "meteorisk-nowcast-ml-multilead-v1",
+ "engine": "nowcast_ml",
+ "model_type": "numpy_mlp_multilead_patch_nowcast",
+ "model_version": "nowcast_ml_multi-20261231T005837Z",
+ "status": "shadow_candidate",
+ "active": false,
+ "created_at": "2026-12-31T00:58:37Z",
+ "leads_min": [
+  5,
+  10,
+  15,
+  20,
+  25,
+  30,
+  35,
+  40,
+  45,
+  50,
+  55,
+  60
+ ],
+ "lead_weights": [
+  1.0,
+  1.0,
+  1.0,
+  1.05,
+  1.05,
+  1.1,
+  1.1,
+  1.15,
+  1.15,
+  1.2,
+  1.2,
+  1.25
+ ],
+ "pixel_alpha_strong": 0.0,
+ "strong_q_threshold": 22,
+ "input_frames": 3,
+ "frame_spacing_min": 5,
+ "patch_px": 16,
+ "patch_km": 16,
+ "architecture": {
+  "in": 843,
+  "hidden": [
+   48,
+   32
+  ],
+  "out": 3072,
+  "out_per_lead": 256,
+  "n_leads": 12,
+  "activation": "relu/relu/linear",
+  "residual_skip": "persistence_last_input_frame_clip_0_1"
+ },
+ "n_params": 143456,
+ "features": {
+  "schema": "meteorisk-nowcast-features/2",
+  "in_dim": 843,
+  "patch_px": 16,
+  "n_in": 3,
+  "leads_min": [
+   5,
+   10,
+   15,
+   20,
+   25,
+   30,
+   35,
+   40,
+   45,
+   50,
+   55,
+   60
+  ],
+  "blocks": [
+   {
+    "name": "radar_q",
+    "dim": 768,
+    "note": "3 frame x 16x16 q/255 (q=round(255*log1p(clip(R,0,100))/log1p(100)))"
+   },
+   {
+    "name": "rv_context",
+    "dim": 18,
+    "note": "18 RainViewer context features normalized; 0 when missing"
+   },
+   {
+    "name": "rv_mask",
+    "dim": 1,
+    "note": "1 if RainViewer frame matched within 600 s else 0"
+   },
+   {
+    "name": "orography",
+    "dim": 6,
+    "note": "elev_mean/2000, elev_std/800, elev_max/2500, slope_e/300 m per km, slope_n/300, land_frac"
+   },
+   {
+    "name": "time_cyclic",
+    "dim": 4,
+    "note": "sin/cos hour UTC, sin/cos day-of-year"
+   },
+   {
+    "name": "nwp_values",
+    "dim": 20,
+    "fields": [
+     "u10",
+     "v10",
+     "u925",
+     "v925",
+     "u850",
+     "v850",
+     "u700",
+     "v700",
+     "rh850",
+     "rh700",
+     "t850",
+     "t500",
+     "z850",
+     "z700",
+     "cape",
+     "cin",
+     "lifted_index",
+     "freezing_level_height",
+     "precipitation_probability",
+     "pwat"
+    ],
+    "note": "Open-Meteo historical-forecast / v2 points, IDW on tile centres; normalised by fixed scales"
+   },
+   {
+    "name": "nwp_mask",
+    "dim": 20,
+    "note": "per-field validity mask (1 present, 0 missing/not available); ECMWF partial coverage allowed"
+   },
+   {
+    "name": "activity",
+    "dim": 6,
+    "note": "per input frame (3): mean q/255 and max q/255 of the patch (learned baseline gating signal)"
+   }
+  ],
+  "nwp_fields": [
+   {
+    "name": "u10",
+    "unit": "m/s",
+    "scale": 20.0
+   },
+   {
+    "name": "v10",
+    "unit": "m/s",
+    "scale": 20.0
+   },
+   {
+    "name": "u925",
+    "unit": "m/s",
+    "scale": 25.0
+   },
+   {
+    "name": "v925",
+    "unit": "m/s",
+    "scale": 25.0
+   },
+   {
+    "name": "u850",
+    "unit": "m/s",
+    "scale": 30.0
+   },
+   {
+    "name": "v850",
+    "unit": "m/s",
+    "scale": 30.0
+   },
+   {
+    "name": "u700",
+    "unit": "m/s",
+    "scale": 30.0
+   },
+   {
+    "name": "v700",
+    "unit": "m/s",
+    "scale": 30.0
+   },
+   {
+    "name": "rh850",
+    "unit": "%",
+    "scale": 100.0
+   },
+   {
+    "name": "rh700",
+    "unit": "%",
+    "scale": 100.0
+   },
+   {
+    "name": "t850",
+    "unit": "degC",
+    "scale": 30.0
+   },
+   {
+    "name": "t500",
+    "unit": "degC",
+    "scale": 40.0
+   },
+   {
+    "name": "z850",
+    "unit": "m",
+    "scale": 200.0
+   },
+   {
+    "name": "z700",
+    "unit": "m",
+    "scale": 200.0
+   },
+   {
+    "name": "cape",
+    "unit": "J/kg",
+    "scale": 2000.0
+   },
+   {
+    "name": "cin",
+    "unit": "J/kg",
+    "scale": 300.0
+   },
+   {
+    "name": "lifted_index",
+    "unit": "K",
+    "scale": 15.0
+   },
+   {
+    "name": "freezing_level_height",
+    "unit": "m",
+    "scale": 4000.0
+   },
+   {
+    "name": "precipitation_probability",
+    "unit": "%",
+    "scale": 100.0
+   },
+   {
+    "name": "pwat",
+    "unit": "kg/m2",
+    "scale": 50.0
+   }
+  ],
+  "nwp_note": "PWAT = total_column_integrated_water_vapour (kg/m2); z850=(z-1500)/200, z700=(z-3000)/200; wind direction meteorological (from) converted to u,v."
+ },
+ "warm_start": "legacy_plus5:latest.npz",
+ "training": {
+  "epochs": 25,
+  "lr": 0.001,
+  "batch_size": 32,
+  "seed_samples_train": 1950,
+  "live_samples": 0,
+  "live_days": [],
+  "samples_train_total": 1950,
+  "losses_tail": [
+   0.010665,
+   0.010644,
+   0.010389,
+   0.010406,
+   0.01038
+  ]
+ },
+ "dataset": {
+  "seed": {
+   "path": "data/nowcast_ml/seed_multilead.npz",
+   "sha256": "d07d7ae8cd24935d715de358475cbecc6d0b1cecefa6c73ff0f3883363fe2fe8",
+   "n": 2430,
+   "n_train": 1950,
+   "n_val": 480,
+   "val_days": [
+    "20261201",
+    "20261202",
+    "20261203",
+    "20261204",
+    "20261205",
+    "20261206",
+    "20261207",
+    "20261208",
+    "20261209",
+    "20261210",
+    "20261211",
+    "20261212",
+    "20261213",
+    "20261214",
+    "20261215",
+    "20261216"
+   ]
+  },
+  "live_archive": {
+   "samples": 0,
+   "days": [],
+   "retention_days": 30
+  }
+ },
+ "validation_seed_heldout": {
+  "n": 480,
+  "n_days": 16,
+  "leads": [
+   {
+    "lead_min": 5,
+    "n": 480,
+    "n_days": 16,
+    "mse_model_q": 86.9363,
+    "mse_persistence_q": 86.909,
+    "skill_vs_persistence": -0.000314,
+    "delta_mse_q_bootstrap": {
+     "n_days": 16,
+     "delta_mse_q": -1775.6889,
+     "ci90": [
+      -307769.3798,
+      330398.2554
+     ],
+     "ci95": [
+      -362532.302,
+      393133.9202
+     ],
+     "std_q": 794533.035
+    }
+   },
+   {
+    "lead_min": 10,
+    "n": 480,
+    "n_days": 16,
+    "mse_model_q": 159.3719,
+    "mse_persistence_q": 166.0193,
+    "skill_vs_persistence": 0.04004,
+    "delta_mse_q_bootstrap": {
+     "n_days": 16,
+     "delta_mse_q": 432248.4398,
+     "ci90": [
+      -623056.0,
+      1687665.0043
+     ],
+     "ci95": [
+      -789770.4649,
+      1938793.0927
+     ],
+     "std_q": 2882542.8289
+    }
+   },
+   {
+    "lead_min": 15,
+    "n": 480,
+    "n_days": 16,
+    "mse_model_q": 238.8917,
+    "mse_persistence_q": 251.3072,
+    "skill_vs_persistence": 0.049404,
+    "delta_mse_q_bootstrap": {
+     "n_days": 16,
+     "delta_mse_q": 807315.8723,
+     "ci90": [
+      -652073.5938,
+      2498473.3306
+     ],
+     "ci95": [
+      -908950.2321,
+      2819185.3986
+     ],
+     "std_q": 3931909.6746
+    }
+   },
+   {
+    "lead_min": 20,
+    "n": 480,
+    "n_days": 16,
+    "mse_model_q": 278.1644,
+    "mse_persistence_q": 299.6808,
+    "skill_vs_persistence": 0.071798,
+    "delta_mse_q_bootstrap": {
+     "n_days": 16,
+     "delta_mse_q": 1399104.9521,
+     "ci90": [
+      -459016.0736,
+      3424934.0501
+     ],
+     "ci95": [
+      -814131.8732,
+      3817690.2616
+     ],
+     "std_q": 4924988.6941
+    }
+   },
+   {
+    "lead_min": 25,
+    "n": 480,
+    "n_days": 16,
+    "mse_model_q": 343.9367,
+    "mse_persistence_q": 376.6679,
+    "skill_vs_persistence": 0.086897,
+    "delta_mse_q_bootstrap": {
+     "n_days": 16,
+     "delta_mse_q": 2128346.2826,
+     "ci90": [
+      -225017.5142,
+      4795154.0799
+     ],
+     "ci95": [
+      -616819.5746,
+      5308117.8385
+     ],
+     "std_q": 6292644.5302
+    }
+   },
+   {
+    "lead_min": 30,
+    "n": 480,
+    "n_days": 16,
+    "mse_model_q": 403.2755,
+    "mse_persistence_q": 440.1559,
+    "skill_vs_persistence": 0.08379,
+    "delta_mse_q_bootstrap": {
+     "n_days": 16,
+     "delta_mse_q": 2398156.7956,
+     "ci90": [
+      -943805.5708,
+      6314229.7993
+     ],
+     "ci95": [
+      -1424319.4164,
+      7289858.0809
+     ],
+     "std_q": 9257273.0623
+    }
+   },
+   {
+    "lead_min": 35,
+    "n": 480,
+    "n_days": 16,
+    "mse_model_q": 485.1644,
+    "mse_persistence_q": 536.4532,
+    "skill_vs_persistence": 0.095607,
+    "delta_mse_q_bootstrap": {
+     "n_days": 16,
+     "delta_mse_q": 3335059.2745,
+     "ci90": [
+      -748708.4798,
+      8464009.5657
+     ],
+     "ci95": [
+      -1221872.6246,
+      9495001.9292
+     ],
+     "std_q": 11729678.1926
+    }
+   },
+   {
+    "lead_min": 40,
+    "n": 480,
+    "n_days": 16,
+    "mse_model_q": 563.1924,
+    "mse_persistence_q": 619.2351,
+    "skill_vs_persistence": 0.090503,
+    "delta_mse_q_bootstrap": {
+     "n_days": 16,
+     "delta_mse_q": 3644171.4183,
+     "ci90": [
+      -1730844.3021,
+      11288895.6001
+     ],
+     "ci95": [
+      -2164263.4724,
+      12703928.2546
+     ],
+     "std_q": 16795288.6625
+    }
+   },
+   {
+    "lead_min": 45,
+    "n": 480,
+    "n_days": 16,
+    "mse_model_q": 628.6406,
+    "mse_persistence_q": 710.907,
+    "skill_vs_persistence": 0.11572,
+    "delta_mse_q_bootstrap": {
+     "n_days": 16,
+     "delta_mse_q": 5349370.0866,
+     "ci90": [
+      -715059.973,
+      14510970.5596
+     ],
+     "ci95": [
+      -1036679.5377,
+      15932488.5855
+     ],
+     "std_q": 19803215.0171
+    }
+   },
+   {
+    "lead_min": 50,
+    "n": 480,
+    "n_days": 16,
+    "mse_model_q": 662.9387,
+    "mse_persistence_q": 746.7289,
+    "skill_vs_persistence": 0.11221,
+    "delta_mse_q_bootstrap": {
+     "n_days": 16,
+     "delta_mse_q": 5448463.5536,
+     "ci90": [
+      -1162288.7434,
+      15009949.7822
+     ],
+     "ci95": [
+      -1609890.3633,
+      16768390.6568
+     ],
+     "std_q": 20952230.3659
+    }
+   },
+   {
+    "lead_min": 55,
+    "n": 480,
+    "n_days": 16,
+    "mse_model_q": 668.114,
+    "mse_persistence_q": 777.4719,
+    "skill_vs_persistence": 0.140658,
+    "delta_mse_q_bootstrap": {
+     "n_days": 16,
+     "delta_mse_q": 7110998.7078,
+     "ci90": [
+      857612.4513,
+      15645123.146
+     ],
+     "ci95": [
+      502606.3688,
+      17363988.7266
+     ],
+     "std_q": 18941188.7535
+    }
+   },
+   {
+    "lead_min": 60,
+    "n": 480,
+    "n_days": 16,
+    "mse_model_q": 647.7785,
+    "mse_persistence_q": 775.9171,
+    "skill_vs_persistence": 0.165145,
+    "delta_mse_q_bootstrap": {
+     "n_days": 16,
+     "delta_mse_q": 8332208.9869,
+     "ci90": [
+      1941035.5694,
+      16836274.4819
+     ],
+     "ci95": [
+      1430863.7927,
+      18629377.4741
+     ],
+     "std_q": 19066912.2771
+    }
+   }
+  ],
+  "aggregate": {
+   "mse_model_q_mean_leads": 430.5338,
+   "mse_persistence_q_mean_leads": 482.2878,
+   "skill_mean_leads": 0.107309
+  },
+  "note": "16 giorni tenuti fuori dal training (split cronologico del seed); RainViewer mask=0, NWP Open-Meteo historical-forecast (12 punti IDW, ora 11 UTC)."
+ },
+ "train_subsample": {
+  "n": 800,
+  "aggregate": {
+   "mse_model_q_mean_leads": 787.5871,
+   "mse_persistence_q_mean_leads": 1881.4494,
+   "skill_mean_leads": 0.581393
+  }
+ },
+ "baseline_rollout_legacy_plus5": {
+  "name": "rollout_ricorsivo_modello_+5_legacy",
+  "val": {
+   "n": 480,
+   "n_days": 16,
+   "leads": [
+    {
+     "lead_min": 5,
+     "n": 480,
+     "n_days": 16,
+     "mse_model_q": 83.1094,
+     "mse_persistence_q": 86.909,
+     "skill_vs_persistence": 0.043719,
+     "delta_mse_q_bootstrap": {
+      "n_days": 16,
+      "delta_mse_q": 247067.4167,
+      "ci90": [
+       -228863.9387,
+       800960.3397
+      ],
+      "ci95": [
+       -305950.3497,
+       921223.2447
+      ],
+      "std_q": 1282941.6523
+     }
+    },
+    {
+     "lead_min": 10,
+     "n": 480,
+     "n_days": 16,
+     "mse_model_q": 170.291,
+     "mse_persistence_q": 166.0193,
+     "skill_vs_persistence": -0.02573,
+     "delta_mse_q_bootstrap": {
+      "n_days": 16,
+      "delta_mse_q": -277762.9713,
+      "ci90": [
+       -1542004.4175,
+       1043008.1151
+      ],
+      "ci95": [
+       -1780359.7656,
+       1299484.0478
+      ],
+      "std_q": 3218403.8174
+     }
+    },
+    {
+     "lead_min": 15,
+     "n": 480,
+     "n_days": 16,
+     "mse_model_q": 290.2433,
+     "mse_persistence_q": 251.3072,
+     "skill_vs_persistence": -0.154935,
+     "delta_mse_q_bootstrap": {
+      "n_days": 16,
+      "delta_mse_q": -2531824.6061,
+      "ci90": [
+       -4120259.782,
+       -799985.8542
+      ],
+      "ci95": [
+       -4438631.8856,
+       -474532.5229
+      ],
+      "std_q": 4133927.3881
+     }
+    },
+    {
+     "lead_min": 20,
+     "n": 480,
+     "n_days": 16,
+     "mse_model_q": 372.8657,
+     "mse_persistence_q": 299.6808,
+     "skill_vs_persistence": -0.244209,
+     "delta_mse_q_bootstrap": {
+      "n_days": 16,
+      "delta_mse_q": -4758847.6163,
+      "ci90": [
+       -6859843.3562,
+       -2543836.6061
+      ],
+      "ci95": [
+       -7232487.1725,
+       -2142388.9809
+      ],
+      "std_q": 5407668.2008
+     }
+    },
+    {
+     "lead_min": 25,
+     "n": 480,
+     "n_days": 16,
+     "mse_model_q": 465.3111,
+     "mse_persistence_q": 376.6679,
+     "skill_vs_persistence": -0.235335,
+     "delta_mse_q_bootstrap": {
+      "n_days": 16,
+      "delta_mse_q": -5764021.5813,
+      "ci90": [
+       -9402999.3739,
+       -2357387.1612
+      ],
+      "ci95": [
+       -10019627.7007,
+       -1744455.9158
+      ],
+      "std_q": 8824695.7337
+     }
+    },
+    {
+     "lead_min": 30,
+     "n": 480,
+     "n_days": 16,
+     "mse_model_q": 519.0568,
+     "mse_persistence_q": 440.1559,
+     "skill_vs_persistence": -0.179257,
+     "delta_mse_q_bootstrap": {
+      "n_days": 16,
+      "delta_mse_q": -5130523.733,
+      "ci90": [
+       -10350142.1541,
+       -112186.2281
+      ],
+      "ci95": [
+       -11387684.7016,
+       933436.6903
+      ],
+      "std_q": 12850908.5842
+     }
+    },
+    {
+     "lead_min": 35,
+     "n": 480,
+     "n_days": 16,
+     "mse_model_q": 593.5526,
+     "mse_persistence_q": 536.4532,
+     "skill_vs_persistence": -0.106439,
+     "delta_mse_q_bootstrap": {
+      "n_days": 16,
+      "delta_mse_q": -3712888.2992,
+      "ci90": [
+       -10268578.2484,
+       2701735.9123
+      ],
+      "ci95": [
+       -11460379.6003,
+       4195796.6366
+      ],
+      "std_q": 16308384.6697
+     }
+    },
+    {
+     "lead_min": 40,
+     "n": 480,
+     "n_days": 16,
+     "mse_model_q": 659.8183,
+     "mse_persistence_q": 619.2351,
+     "skill_vs_persistence": -0.065538,
+     "delta_mse_q_bootstrap": {
+      "n_days": 16,
+      "delta_mse_q": -2638920.2598,
+      "ci90": [
+       -10674499.7682,
+       5515585.5789
+      ],
+      "ci95": [
+       -12035000.4904,
+       7382268.8663
+      ],
+      "std_q": 20314359.9572
+     }
+    },
+    {
+     "lead_min": 45,
+     "n": 480,
+     "n_days": 16,
+     "mse_model_q": 735.959,
+     "mse_persistence_q": 710.907,
+     "skill_vs_persistence": -0.035239,
+     "delta_mse_q_bootstrap": {
+      "n_days": 16,
+      "delta_mse_q": -1629007.6903,
+      "ci90": [
+       -10543089.0483,
+       7768326.3096
+      ],
+      "ci95": [
+       -12061869.3145,
+       9663842.1812
+      ],
+      "std_q": 22851945.7296
+     }
+    },
+    {
+     "lead_min": 50,
+     "n": 480,
+     "n_days": 16,
+     "mse_model_q": 771.0059,
+     "mse_persistence_q": 746.7289,
+     "skill_vs_persistence": -0.032511,
+     "delta_mse_q_bootstrap": {
+      "n_days": 16,
+      "delta_mse_q": -1578610.1545,
+      "ci90": [
+       -11004126.9068,
+       8141496.6706
+      ],
+      "ci95": [
+       -12614243.209,
+       10276500.0256
+      ],
+      "std_q": 23983988.7462
+     }
+    },
+    {
+     "lead_min": 55,
+     "n": 480,
+     "n_days": 16,
+     "mse_model_q": 801.7001,
+     "mse_persistence_q": 777.4719,
+     "skill_vs_persistence": -0.031163,
+     "delta_mse_q_bootstrap": {
+      "n_days": 16,
+      "delta_mse_q": -1575443.5668,
+      "ci90": [
+       -11022989.7847,
+       8018281.9781
+      ],
+      "ci95": [
+       -12617198.6604,
+       10168696.7727
+      ],
+      "std_q": 23973269.2221
+     }
+    },
+    {
+     "lead_min": 60,
+     "n": 480,
+     "n_days": 16,
+     "mse_model_q": 813.4327,
+     "mse_persistence_q": 775.9171,
+     "skill_vs_persistence": -0.04835,
+     "delta_mse_q_bootstrap": {
+      "n_days": 16,
+      "delta_mse_q": -2439448.7738,
+      "ci90": [
+       -11519289.9022,
+       6959991.7445
+      ],
+      "ci95": [
+       -13165554.6178,
+       9111377.5994
+      ],
+      "std_q": 23413288.1801
+     }
+    }
+   ]
+  }
+ },
+ "note": "Modello multi-lead sperimentale; NON attivo in MeteoRisk-Light-v2. Gate di attivazione futuro: battere il nowcast di produzione a +30 e +60 su piu' giorni out-of-sample (IC90).",
+ "checkpoint": "models/nowcast_ml/multilead.npz",
+ "checkpoint_sha256": "893e4f7ca5626f2c5f69ff1e035a9132bd652849aafae640a42a43ebd783f49c",
+ "checkpoint_bytes": 535620
+}

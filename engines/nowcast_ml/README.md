@@ -34,3 +34,14 @@ soglie né uno storico obbligatorio: cold start supportato, warm start dal seed/
   python -m engines.nowcast_ml.train --root . --offline      # solo seed/live già salvati
   python -m engines.nowcast_ml.infer --root .
   ```
+
+## Multi-lead (+5…+60 min) e contesto NWP
+
+`engines/nowcast_ml/multilead.py` estende la stessa famiglia (MLP numpy residuale, skip di persistenza, clip [0,1]) a **12 lead diretti** (+5…+60) con input arricchiti (`features.py`, 843 dim):
+- 3 frame radar 16×16 q/255 (768) + attività per frame (media/max q, 6);
+- contesto RainViewer 18+1 maschera (storico: maschera 0, nessuna copertura storica);
+- orografia statica 6 feature dai tile Italia (DEM SRTM 0,02°, `data/nowcast_ml/italia_grid.npz`);
+- tempo ciclico 4 (ora UTC, giorno dell'anno);
+- **contesto NWP 20 campi + 20 maschere per campo** (`nwp.py`): vento 10 m/925/850/700 u,v, RH850/700, T850/500, geopotenziali 850/700, CAPE, CIN, LI, freezing level, precipitation_probability, PWAT. Fonti: archivio storico Open-Meteo historical-forecast-api (6 punti Italia, IDW sui tile, `data/nowcast_ml/nwp/nwp_context.npz`, solo le ore valutate) e, per il live, `MeteoRisk-Light-v2 data/latest/meteorisk-points.json` (306 punti) / fetch storico del giorno. I giorni senza NWP hanno maschera 0 (cold start accettato); lo storico completo NWP non esiste e si accumula da ora.
+
+Training continuo: `train_multilead.py` (warm-start da `models/nowcast_ml/multilead.npz` o dal +5 legacy, replay `data/nowcast_ml/seed_multilead.npz` 81 giorni/2430 patch + live `data/nowcast_ml/live_multilead/*.jsonl`, retention 30 giorni, split cronologico 65 train / 16 val tenuti fuori). Valutazione nazionale: `eval_italia.py` (griglia 2.610 tile 16 km passo 12 km su 304.935 px di terra italiana; MSE/skill per lead e giorno, CSI/POD/FAR 0,5/2/5 mm/h, confronto con serie ufficiale v2 `nowcast_verification.json`). Output: `metrics/nowcast_ml_italia.json`, `predictions/nowcast_ml/italia_case.json`. Workflow: `eval-nowcast-ml.yml` (giornaliero) e `train-nowcast.yml` (ogni 6 h). Modello sempre `active:false`.
