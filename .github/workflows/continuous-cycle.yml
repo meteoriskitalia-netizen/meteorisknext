@@ -1,0 +1,104 @@
+name: Continuous learning cycle (Engine A + Engine B, no promotion)
+
+# Fase 3C — ciclo di apprendimento continuo.
+# Esegue il ciclo definito in src/continuous_cycle.py e configurato in
+# config/continuous_learning.json:
+#   1 rileva nuovi dati (archivio radar, eventi struttura, LIVE_SHADOW)
+#   2 QC (hash dataset congelati, integrita' archivio, dataset recente)
+#   3 aggiorna dataset/sequenze (recenti da radar-archive + replay da TRAIN)
+#   4 training warm-start Motore A (solo se nuovi dati e QC ok)
+#   5 validazione su VALIDATION congelata; TEST solo diagnostico
+#   6 confronto diagnostico con il champion sperimentale corrente
+#   7 decisione (champion sperimentale solo con margine + CI; altrimenti tiene)
+#   8 checkpoint immutabile versionato in models/continuous/ (EXPERIMENTAL)
+#   9 shadow (LIVE_SHADOW sola lettura)
+#  10 report metrics/continuous/ + state.json
+# Tutti i modelli restano EXPERIMENTAL livello 1: active=false, promoted=false.
+# Nessuna promozione automatica, nessuna modifica ai modelli seed/produzione.
+#
+# Trigger:
+#  - schedule (cron nativo, ogni 6h, offset :25)
+#  - workflow_dispatch (force bypassa SOLO la guardia di frequenza, mai dati/QC)
+#  - dispatch condizionale da recorder.yml solo se un'attivita' con trigger e'
+#    dovuta: nuovi dati + QC ok + intervallo scaduto (src/continuous_cycle.py --due-check)
+
+on:
+  schedule:
+    - cron: "25 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Bypassa solo la guardia di frequenza (non i controlli dati/QC)"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: continuous-learning
+  cancel-in-progress: false
+
+jobs:
+  continuous-cycle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout main (codice, dataset congelati, stato/metriche)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Checkout radar archive frames (branch radar-archive, sola lettura)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: radar-archive
+          path: _radar_archive
+          sparse-checkout: frames
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: Run continuous-cycle tests
+        run: python -m pytest tests/test_continuous_cycle.py -q
+
+      - name: Run continuous learning cycle
+        env:
+          FORCE: ${{ github.event.inputs.force }}
+        run: |
+          set -euo pipefail
+          ARGS=""
+          if [ "${FORCE:-false}" = "true" ]; then
+            ARGS="--force"
+          fi
+          python -m src.continuous_cycle --root . --frames-dir _radar_archive ${ARGS}
+
+      - name: Commit cycle state, metrics and experimental checkpoints (no promotion)
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "actions@users.noreply.github.com"
+          git add metrics/continuous models/continuous
+          if git diff --cached --quiet; then
+            echo "no changes (no-op cycle)"
+            exit 0
+          fi
+          git commit -m "continuous(cycle): $(date -u +%Y-%m-%dT%H:%MZ) [experimental, no-promotion]"
+          for i in 1 2 3; do
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            git pull --rebase --autostash origin main
+          done
+          echo "push failed after retries" >&2
+          exit 1

@@ -138,3 +138,49 @@ jobs:
           done
           echo "push failed after retries" >&2
           exit 1
+
+      - name: Dispatch continuous learning cycle only if due (new data + QC ok + frequency)
+        # Fase 3C: schedula il ciclo continuo SOLO se src/continuous_cycle.py
+        # --due-check conferma che un'attivita' con trigger e' dovuta (nuovi dati
+        # radar/struttura + QC ok + intervallo configurabile scaduto). Se non
+        # e' dovuto non fa nulla (no-op). Disattivabile con la variabile
+        # repository MNEXT_CONTINUOUS_LEARNING=false. Non aumenta la frequenza:
+        # il ciclo ha una propria concurrency e guardie in config.
+        if: ${{ success() && vars.MNEXT_CONTINUOUS_LEARNING != 'false' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if python -m src.continuous_cycle --root . --due-check > /tmp/mnext_due.json 2>&1; then
+            echo "continuous learning due:"
+            cat /tmp/mnext_due.json
+            python - <<'PY'
+          import json
+          import os
+          import urllib.error
+          import urllib.request
+
+          repo = os.environ["REPO"]
+          token = os.environ["GH_TOKEN"]
+          url = ("https://api.github.com/repos/%s/actions/workflows/"
+                 "continuous-cycle.yml/dispatches" % repo)
+          req = urllib.request.Request(
+              url, data=json.dumps({"ref": "main"}).encode("utf-8"), method="POST",
+              headers={"Authorization": "Bearer " + token,
+                       "Accept": "application/vnd.github+json",
+                       "X-GitHub-Api-Version": "2022-11-28",
+                       "User-Agent": "meteorisknext-recorder",
+                       "Content-Type": "application/json"})
+          try:
+              with urllib.request.urlopen(req, timeout=30) as resp:
+                  print("continuous-cycle dispatch -> HTTP", resp.status)
+          except urllib.error.HTTPError as exc:
+              print("continuous-cycle dispatch -> HTTP", exc.code,
+                    exc.read().decode("utf-8", "replace")[:300])
+          PY
+          else
+            echo "continuous learning not due (no new data / QC / frequency guard):"
+            cat /tmp/mnext_due.json
+          fi

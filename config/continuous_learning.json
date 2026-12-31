@@ -1,0 +1,150 @@
+{
+ "schema": "meteorisk-continuous-config-v1",
+ "description": "Configurazione del ciclo di apprendimento continuo Motore A (nowcast_ml) e Motore B (structure_ml). Tutte le frequenze, quote di replay, guardie e limiti sono qui; nessun valore e' hard-coded nel codice. Modificare questo file per cambiare frequenze/limiti.",
+ "enabled": true,
+ "status_policy": {
+  "model_status": "EXPERIMENTAL",
+  "level": 1,
+  "automatic_promotion": false,
+  "promotion_requires_manual_decision": true,
+  "note": "Il ciclo puo' solo produrre checkpoint sperimentali (EXPERIMENTAL, livello 1) con confronto numerico e aggiornare un puntatore interno di 'champion sperimentale' usato come warm start. Non tocca i modelli attivi/seed ne' promuove a SHADOW VALIDATED o OPERATIONAL CANDIDATE."
+ },
+ "activities": {
+  "data_qc": {
+   "enabled": true,
+   "interval_minutes": 0,
+   "triggers_dispatch": false,
+   "requires_new_data": false,
+   "requires_qc": false,
+   "description": "Rilevamento nuovi dati (archivio radar, eventi struttura, LIVE_SHADOW) + controlli qualita' + integrita' dataset congelati. Eseguita come primo passo di ogni ciclo attivo."
+  },
+  "train_nowcast": {
+   "enabled": true,
+   "interval_minutes": 360,
+   "triggers_dispatch": true,
+   "requires_new_data": true,
+   "requires_qc": true,
+   "description": "Training sperimentale Motore A (warm start dal champion sperimentale + dati recenti + replay storico). Massimo 1 volta ogni 6 ore e SOLO con nuovi slot radar e QC superato."
+  },
+  "train_structure": {
+   "enabled": true,
+   "interval_minutes": 1440,
+   "triggers_dispatch": true,
+   "requires_new_data": true,
+   "requires_qc": true,
+   "description": "Esperimento Motore B su nuovi eventi/celle registrati (seed e reale mai mescolati). Massimo 1 volta al giorno e SOLO con nuovi dati struttura."
+  },
+  "shadow_eval": {
+   "enabled": true,
+   "interval_minutes": 120,
+   "triggers_dispatch": true,
+   "requires_new_data": false,
+   "requires_qc": false,
+   "description": "Sintesi read-only dello store LIVE_SHADOW (previsioni registrate/verificate/pending, MSE vs persistenza). Non scrive nello store e i record verificati non entrano nel training."
+  },
+  "report": {
+   "enabled": true,
+   "interval_minutes": 360,
+   "triggers_dispatch": true,
+   "requires_new_data": false,
+   "requires_qc": false,
+   "description": "Report periodico metrics/continuous/REPORT.md + latest.json + history/."
+  },
+  "cleanup_retention": {
+   "enabled": true,
+   "interval_minutes": 1440,
+   "triggers_dispatch": true,
+   "requires_new_data": false,
+   "requires_qc": false,
+   "description": "Pulizia staging temporaneo e trimming dello storico report. Non cancella mai checkpoint, modelli o dataset congelati."
+  }
+ },
+ "nowcast": {
+  "variant": "arch_small_32_16",
+  "epochs": 10,
+  "lr": 0.001,
+  "batch_size": 32,
+  "seed": 20261231,
+  "weight_decay": 1e-05,
+  "recent": {
+   "lookback_hours": 24,
+   "tiles_per_issue": 1,
+   "max_samples": 96,
+   "min_samples": 24,
+   "tile_seed_base": 20261231,
+   "note": "Costruito con pipelines/build_real_radar_datasets.py (riuso) sull'archivio radar (finestra 24h, cap 96 campioni equispaziati); target non osservati restano mascherati (mai zero)."
+  },
+  "replay": {
+   "enabled": true,
+   "fraction_of_frozen_train_days": 0.25,
+   "max_samples": 320,
+   "seed": 20261231,
+   "source_split": "TRAIN",
+   "never_use_splits": ["VALIDATION", "TEST"],
+   "note": "Campione di interi giorni dal solo REAL_RADAR_TRAIN congelato (seed deterministico). Validation e test congelati non entrano mai nel training."
+  },
+  "evaluation": {
+   "validation_split": "VALIDATION",
+   "test_split": "TEST",
+   "n_boot": 2000,
+   "bootstrap_seed": 20261230,
+   "selection_uses_test": false,
+   "note": "Confronto con il champion corrente sugli stessi campioni di VALIDATION; TEST valutato solo come diagnostica indipendente e mai usato per la decisione."
+  },
+  "decision": {
+   "rule": "diagnostic_non_regression_guard",
+   "gate_evaluated": false,
+   "diagnostic_only": true,
+   "selection_uses_test": false,
+   "margin_rel": 0.01,
+   "require_ci95_upper_lt_zero": true,
+   "min_val_samples": 100,
+   "min_val_days": 10,
+   "min_val_leads": 8,
+   "note": "Soglie multi-lead pre-registrate NON esistono: confronto solo diagnostico. Il candidato diventa champion sperimentale (warm start successivo, sempre EXPERIMENTAL) solo se la validation e' rappresentativa, batte il corrente con margine >=1% e il bootstrap appaiato per giorno ha CI95 del delta (corrente-candidato) > 0. Altrimenti si tiene il corrente. Nessuna promozione automatica."
+  }
+ },
+ "structure": {
+  "n_boot": 1000,
+  "model_seed": 20261230,
+  "lambda": 5.0,
+  "hidden": 8,
+  "mlp_epochs": 80,
+  "mlp_lr": 0.03,
+  "keep_seed_and_real_separate": true,
+  "min_independent_events": 5,
+  "min_positives": 10,
+  "note": "Motore B: si addestra solo su nuovi eventi/celle reali (mai mescolati con il seed); verdetto NON CONCLUSIVO se sotto le soglie 3B dichiarate."
+ },
+ "qc": {
+  "require_frozen_dataset_hashes": true,
+  "max_archive_qc_failed": 0,
+  "max_archive_slot_mismatch": 0,
+  "max_archive_errors": 0,
+  "min_input_valid_frac": 0.2,
+  "min_observed_targets": 1,
+  "min_recent_samples": 24,
+  "require_frames_dir_for_training": true,
+  "note": "Se un controllo fallisce il training NON parte; i dati restano non processati e lo stato registra qc_blocked."
+ },
+ "drift": {
+  "warn_wet_fraction_ratio_outside": [0.25, 4.0],
+  "warn_mean_q_ratio_outside": [0.25, 4.0],
+  "warn_valid_fraction_ratio_outside": [0.5, 1.5],
+  "note": "Monitoraggio indicatori di distribuzione dati recenti vs dataset congelati (validita' input, frazione bagnata, q media). Solo segnalazione: non modifica la decisione, viene registrata nel report."
+ },
+ "retention": {
+  "keep_history_files": 200,
+  "delete_temp_staging": true,
+  "never_delete_checkpoints": true,
+  "never_delete_frozen_datasets": true
+ },
+ "limits": {
+  "max_recent_samples": 96,
+  "max_replay_samples": 320,
+  "max_training_epochs": 10,
+  "max_history_files": 200,
+  "workflow_timeout_minutes": 35,
+  "note": "Limiti di risorse del ciclo GitHub Actions: campioni recenti e replay limitati, epoch limitate, nessun dataset grande committato (solo checkpoint ~300KB e JSON)."
+ }
+}
