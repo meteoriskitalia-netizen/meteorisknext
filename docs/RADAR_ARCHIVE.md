@@ -119,6 +119,9 @@ Misure 2026-12-31:
   Actions artifact: utilissimi solo come buffer (retention max 90 giorni, accesso via API, non adatti
   a dataset riproducibili); Pages non è un archivio (pubblicazione statica, non va usata per i frame).
   Su repo pubblico Actions/minuti non sono il collo di bottiglia; lo è lo storage Git.
+- Misura reale 2026-12-31 (giornata piovosa, 171 slot contigui 00:00–14:10Z): **17.892.458 B** di frame
+  (media **104.634 B**, min 63.587, max 126.277; TIFF grezzi 121.471.086 B, ~5,7× in meno) → ~30 MB/giorno
+  (~11 GB/anno) se tutte le giornate fossero così piovose; manifest giorno 144.401 B.
 - **Scelta conservativa applicata (in attesa di decisione)**: frame compressi solo su branch orphan
   `radar-archive`, retention **45 giorni**, main solo manifest/indice; nessuna dipendenza esterna.
 - **Proposta per decisione**: per archivio pluriennale usare storage oggetti esterno (S3/R2/OCI)
