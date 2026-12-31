@@ -4,15 +4,16 @@
 Two sources, both public and key-less:
   (a) Open-Meteo historical-forecast-api (best_match, hourly): used to build
       the compact historical archive `data/nowcast_ml/nwp/nwp_context.npz`
-      (only the hours actually evaluated, 12 coarse points over Italy). Live
+      (only the hours actually evaluated, 6 coarse points over Italy). Live
       eval/training can extend it on the fly (single-point requests, cached).
   (b) `MeteoRisk-Light-v2` public `data/latest/meteorisk-points.json` (306
       points, best_match + ecmwf_ifs): live context at forecast hours; fields
       missing in a model (e.g. ECMWF partial) are zeroed with mask 0.
 
 Spatial mapping: inverse-distance-squared weights (k nearest coarse points)
-computed once per tile set. Temporal mapping: linear interpolation between
-bracketing hourly UTC times when both exist, else nearest within 3 h.
+computed once per tile set. Temporal mapping (causal): nearest archive hour
+whose valid_time is <= issue time, within MAX_AGE_MS (3 h); otherwise the
+context is missing (mask 0). Never uses future valid times.
 """
 import datetime as dt
 import json
@@ -242,39 +243,36 @@ def idw_matrix(points_latlon, tile_latlon, k=4, power=2.0):
     return W
 
 
+MAX_AGE_MS = 3 * 3600 * 1000  # declared tolerance for the nearest PAST archive hour
+
+
 def features_at(arch, ts_ms, W):
-    """Archive + IDW matrix -> (n_tiles, 20) values, (n_tiles, 20) masks."""
+    """Archive + IDW matrix -> (n_tiles, 20) values, (n_tiles, 20) masks.
+
+    Causal lookup only: uses archive rows with valid_time <= ts_ms. The nearest
+    past hour is used only when it is within MAX_AGE_MS (3 h); otherwise the
+    context is missing (values 0, masks 0). Never clamps to the first/last
+    archive row, never uses a future valid_time, never returns another day's
+    vector with mask 1. (Before Phase 1 a ts before times[0] returned
+    archive[0] with mask 1 for 58/81 seed days: fixed.)
+    """
     n_t = W.shape[0]
+    zeros_v = np.zeros((n_t, F.NWP_DIM), np.float32)
+    zeros_m = np.zeros((n_t, F.NWP_DIM), np.float32)
     times = np.asarray(arch["times_ms"], np.int64)
     if len(times) == 0:
-        return np.zeros((n_t, F.NWP_DIM), np.float32), np.zeros((n_t, F.NWP_DIM), np.float32)
+        return zeros_v, zeros_m
     ts = int(ts_ms)
-    if ts <= times[0]:
-        t0 = t1 = 0
-        a = 0.0
-    elif ts >= times[-1]:
-        t0 = t1 = len(times) - 1
-        a = 0.0
-    else:
-        j = int(np.searchsorted(times, ts, side="right"))
-        t0, t1 = j - 1, j
-        span = float(times[t1] - times[t0])
-        a = float(ts - times[t0]) / span if span > 0 else 0.0
-    # refuse interpolation across gaps > 2h: use nearest within 3h else missing
-    if t0 != t1 and (times[t1] - times[t0]) > 2 * 3600 * 1000 + 1:
-        near = t0 if abs(ts - times[t0]) <= abs(times[t1] - ts) else t1
-        if abs(int(times[near]) - ts) > 3 * 3600 * 1000:
-            return np.zeros((n_t, F.NWP_DIM), np.float32), np.zeros((n_t, F.NWP_DIM), np.float32)
-        t0 = t1 = near
-        a = 0.0
-    v0, m0 = arch["values"][t0], arch["mask"][t0]
-    if t1 != t0 and 0.0 < a < 1.0:
-        v = (1.0 - a) * v0 + a * arch["values"][t1]
-        m = (1.0 - a) * m0 + a * arch["mask"][t1]
-    else:
-        v, m = v0, m0
+    j = int(np.searchsorted(times, ts, side="right")) - 1  # last row with time <= ts
+    if j < 0:
+        return zeros_v, zeros_m
+    if ts - int(times[j]) > MAX_AGE_MS:
+        return zeros_v, zeros_m
+    v, m = arch["values"][j], arch["mask"][j]
     vals = W @ v
     masks = W @ m
+    # a missing field (mask 0) never carries a value
+    vals = np.where(masks > 0.0, vals, 0.0)
     return vals.astype(np.float32), masks.astype(np.float32)
 
 
@@ -301,7 +299,8 @@ def v2_points_to_matrix(doc, ts_ms, model="best_match"):
         tz = dt.timezone.utc
     d0 = dt.datetime.strptime(day0, "%Y-%m-%d").replace(tzinfo=tz)
     local = dt.datetime.fromtimestamp(int(ts_ms) / 1000.0, tz)
-    idx = int(round((local - d0).total_seconds() / 3600.0))
+    # causal hour: floor to the hour starting at or before the issue time (never the next hour)
+    idx = int((local - d0).total_seconds() // 3600.0)
     latlon, vals, masks = [], [], []
     for p in pts:
         mod = ((p.get("models") or {}).get(model) or {})

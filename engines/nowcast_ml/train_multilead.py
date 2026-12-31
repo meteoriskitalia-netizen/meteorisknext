@@ -114,7 +114,19 @@ def main(argv=None):
 
     ckpt = root / "models" / "nowcast_ml" / "multilead.npz"
     legacy_ckpt = root / "models" / "nowcast_ml" / "latest.npz"
+    meta_path = root / "models" / "nowcast_ml" / "multilead.json"
+    cur_val = None
+    cur_version = None
     if ckpt.exists():
+        # evaluate the CURRENT checkpoint on the SAME validation samples before training
+        cur_model, cur_meta = ML.load_weights(ckpt)
+        if len(x_va) > 0:
+            cur_val = ML.evaluate_patches(cur_model, x_va, y_va, c_va, day_va)
+        try:
+            cur_version = json.loads(meta_path.read_text(encoding="utf-8")).get("model_version")
+        except Exception:  # noqa: BLE001
+            cur_version = None
+        cur_version = cur_version or cur_meta.get("model_version")
         model, prev_meta = ML.load_weights(ckpt)
         warm = "multilead:%s" % prev_meta.get("model_version")
     elif legacy_ckpt.exists():
@@ -144,7 +156,7 @@ def main(argv=None):
     def agg(leads):
         mm = [l["mse_model_q"] for l in leads]
         pp = [l["mse_persistence_q"] for l in leads]
-        if not mm or not any(pp):
+        if not mm or not pp or any(v is None for v in mm) or any(v is None for v in pp) or not any(pp):
             return None
         return {"mse_model_q_mean_leads": round(float(np.mean(mm)), 4),
                 "mse_persistence_q_mean_leads": round(float(np.mean(pp)), 4),
@@ -191,24 +203,65 @@ def main(argv=None):
             "n": val["n"], "n_days": val["n_days"],
             "leads": val["leads"],
             "aggregate": agg(val["leads"]),
-            "note": "16 giorni tenuti fuori dal training (split cronologico del seed); RainViewer mask=0, NWP Open-Meteo historical-forecast (12 punti IDW, ora 11 UTC).",
+            "note": "16 giorni tenuti fuori dal training (split cronologico del seed); RainViewer mask=0, NWP Open-Meteo historical-forecast (6 punti IDW, ora 11 UTC nel seed storico).",
         },
         "train_subsample": {"n": train_eval["n"], "aggregate": agg(train_eval["leads"])},
         "baseline_rollout_legacy_plus5": baseline,
+        "current_checkpoint_validation": ({"model_version": cur_version, "aggregate": agg(cur_val["leads"])} if cur_val else None),
         "note": "Modello multi-lead sperimentale; NON attivo in MeteoRisk-Light-v2. Gate di attivazione futuro: battere il nowcast di produzione a +30 e +60 su piu' giorni out-of-sample (IC90).",
     }
+
+    # --- non-regression promotion guard + immutable archive (Phase 1, audit P5) ---
+    import sys as _sys  # noqa: F401
+    from engines.nowcast_ml import checkpoint_guard as CG
+    archive_dir = root / "models" / "nowcast_ml" / "checkpoints" / "multilead"
+    candidates_dir = root / "models" / "nowcast_ml" / "candidates"
+    cand_path = candidates_dir / (version + ".npz")
+    ML.save_weights(cand_path, model, metadata={k: meta[k] for k in ("model_version", "created_at", "leads_min", "features") if k in meta})
+    guard = CG.guard_and_promote(
+        cand_path, val, ckpt, cur_val if ckpt.exists() else None, archive_dir, version,
+        current_version=cur_version, candidates_dir=None, log=lambda m: print(m, flush=True))
+    log_entry = {
+        "generated_at": created, "family": "multilead", "version": version,
+        "promoted": guard["promoted"], "decision": guard["decision"],
+        "candidate_archive": guard["candidate_archive"], "current_archived": guard["current_archived"],
+        "current_sha256_before": guard["current_sha256_before"],
+        "current_sha256_after": guard["current_sha256_after"],
+        "validation_aggregate": agg(val["leads"]),
+    }
+    CG.append_promotion_log(root / "models" / "nowcast_ml" / "promotions.jsonl", log_entry)
+    meta["promotion"] = guard
+
+    if not guard["promoted"]:
+        meta["checkpoint"] = str(cand_path.relative_to(root)).replace("\\", "/")
+        meta["checkpoint_sha256"] = CG.sha256_file(cand_path)
+        meta["checkpoint_bytes"] = cand_path.stat().st_size
+        meta["promoted"] = False
+        write_json(root / "models" / "nowcast_ml" / "multilead_candidate.json", meta)
+        write_json(root / "metrics" / "nowcast_ml_multilead" / "candidate.json", {
+            "schema": "meteorisk-nowcast-ml-multilead-metrics-v1",
+            "generated_at": created, "model_version": version, "active": False, "status": "candidate_rejected",
+            "promoted": False, "promotion": guard["decision"],
+            "leads_min": list(ML.LEADS), "validation_seed_heldout": meta["validation_seed_heldout"],
+            "baseline_rollout_legacy_plus5": baseline,
+        })
+        print("CANDIDATE REJECTED (non-regression): current checkpoint untouched; candidate archived at", guard["candidate_archive"]["path"], flush=True)
+        return 0
+
     ML.save_weights(ckpt, model, metadata={k: meta[k] for k in ("model_version", "created_at", "leads_min", "features") if k in meta})
     meta["checkpoint"] = "models/nowcast_ml/multilead.npz"
     meta["checkpoint_sha256"] = sha256_file(ckpt)
     meta["checkpoint_bytes"] = ckpt.stat().st_size
-    write_json(root / "models" / "nowcast_ml" / "multilead.json", meta)
+    meta["promoted"] = True
+    write_json(meta_path, meta)
     hist = root / "models" / "nowcast_ml" / "multilead_history" / (stamp + ".json")
     write_json(hist, {"model_version": version, "created_at": created, "checkpoint_sha256": meta["checkpoint_sha256"],
-                      "validation": meta["validation_seed_heldout"]})
+                      "promoted": True, "promotion": guard["decision"], "validation": meta["validation_seed_heldout"]})
     prune_history(hist.parent, 30)
     write_json(root / "metrics" / "nowcast_ml_multilead" / "latest.json", {
         "schema": "meteorisk-nowcast-ml-multilead-metrics-v1",
         "generated_at": created, "model_version": version, "active": False, "status": "shadow_candidate",
+        "promoted": True, "promotion": guard["decision"],
         "leads_min": list(ML.LEADS), "validation_seed_heldout": meta["validation_seed_heldout"],
         "baseline_rollout_legacy_plus5": baseline,
     })
@@ -216,7 +269,6 @@ def main(argv=None):
     for l in val["leads"]:
         print("  lead +%02d skill=%s mse=%.2f pers=%.2f" % (l["lead_min"], l["skill_vs_persistence"], l["mse_model_q"], l["mse_persistence_q"]))
     return 0
-
 
 if __name__ == "__main__":
     raise SystemExit(main())

@@ -3,8 +3,9 @@
 
 Same family as the legacy +5 model (numpy MLP, residual skip from the last
 input frame, clip [0,1], Adam, no deep-learning runtime), extended with:
-  - input vector 837 dims (radar 3x16x16 + RainViewer 18+mask + orography 6 +
-    cyclic time 4 + NWP 20 fields + 20 per-field masks; see features.py);
+  - input vector 843 dims (radar 3x16x16 + activity 6 + RainViewer 18+mask +
+    orography 6 + cyclic time 4 + NWP 20 fields + 20 per-field masks; see
+    features.py);
   - 12 output heads concatenated (lead-major, 256 values each): prediction at
     lead L = clip(last_input_frame + delta_L, 0, 1).
 Trained with a weighted MSE on the quantised log1p rain rate (q/255) that
@@ -24,14 +25,19 @@ LEADS = tuple(range(5, 61, 5))
 N_LEADS = len(LEADS)              # 12
 OUT_PER_LEAD = PATCH * PATCH      # 256
 OUT_DIM = N_LEADS * OUT_PER_LEAD  # 3072
-IN_DIM = F.IN_DIM                 # 837
+IN_DIM = F.IN_DIM                 # 843
 DEFAULT_HIDDEN = (48, 32)
 DEFAULT_SEED = 20261230
 
 # q threshold corresponding to 0.5 mm/h: round(255*log1p(0.5)/log1p(100)) = 22
 STRONG_Q = 22
 DEFAULT_LEAD_WEIGHTS = (1.0, 1.0, 1.0, 1.05, 1.05, 1.1, 1.1, 1.15, 1.15, 1.2, 1.2, 1.25)
+# Code default is 1.0; the training workflow (train-nowcast.yml) passes
+# `--pixel-alpha 0` (measured in the model metadata `pixel_alpha_strong`).
 DEFAULT_PIXEL_ALPHA = 1.0
+EVAL_THRESHOLDS_MMH = (0.5, 2.0, 5.0)
+EVAL_FSS_SCALES_PX = (1, 5, 10, 20)
+Q_PER_MMH = 255.0 / float(np.log1p(100.0))
 
 
 def _default_lead_weights(leads=LEADS):
@@ -202,8 +208,14 @@ def init_from_legacy(path, seed=DEFAULT_SEED):
 
 
 def train_epochs(model, patches_q, y_q, ctx, epochs, lr=1e-3, batch_size=32, seed=DEFAULT_SEED,
-                 lead_weights=None, pixel_alpha=DEFAULT_PIXEL_ALPHA, strong_q=STRONG_Q, log=None):
-    """Train on (patches_q (N,3,16,16), y_q (N,12,16,16), ctx (N,CTX_DIM))."""
+                 lead_weights=None, pixel_alpha=DEFAULT_PIXEL_ALPHA, strong_q=STRONG_Q, log=None,
+                 valid_out=None):
+    """Train on (patches_q (N,3,16,16), y_q (N,12,16,16), ctx (N,CTX_DIM)).
+
+    valid_out: optional (N,12,16,16) bool/uint8 validity mask of the targets.
+    Pixels with valid_out == 0 are EXCLUDED from the loss (weight 0), never
+    treated as zero rain. Default None keeps the historical behaviour.
+    """
     n = len(patches_q)
     if n == 0:
         return []
@@ -214,6 +226,9 @@ def train_epochs(model, patches_q, y_q, ctx, epochs, lr=1e-3, batch_size=32, see
     lw = np.asarray(lead_weights, np.float32)[None, :, None]  # (1,12,1)
     strong = (np.asarray(y_q).reshape(n, N_LEADS, OUT_PER_LEAD) > float(strong_q)).astype(np.float32)
     w = (lw * (1.0 + float(pixel_alpha) * strong)).reshape(n, -1).astype(np.float32)
+    if valid_out is not None:
+        vm = np.asarray(valid_out).astype(bool).reshape(n, -1)
+        w = w * vm.astype(np.float32)
     rng = np.random.default_rng(int(seed))
     opt = Adam(model.weights, lr=lr)
     bs = min(int(batch_size), n)
@@ -237,30 +252,154 @@ def train_epochs(model, patches_q, y_q, ctx, epochs, lr=1e-3, batch_size=32, see
 # ---------------------------------------------------------------------------
 # Evaluation helpers
 # ---------------------------------------------------------------------------
+from engines.nowcast_ml import dataset_splits as DS  # noqa: E402
+
+
+def q_from_mmh(r_mmh):
+    """Quantisation used everywhere for rain rate: q = 255*log1p(clip(R,0,100))/log1p(100) (float)."""
+    r = np.clip(np.asarray(r_mmh, np.float64), 0.0, 100.0)
+    return 255.0 * np.log1p(r) / np.log1p(100.0)
+
+
 def bootstrap_delta_by_day(m_err2, p_err2, days, seed=DEFAULT_SEED, n_boot=5000):
-    """Paired bootstrap by day of delta = persistence MSE - model MSE (q^2)."""
+    """Paired bootstrap by day of delta = persistence MSE - model MSE (q^2).
+
+    m_err2 / p_err2 are per-sample squared errors ALREADY expressed in q^2
+    (evaluate_patches scales the normalised q/255 errors once, by 255^2).
+    No further scale factor is applied here: a synthetic delta of 3 q^2 gives
+    delta_mse_q == 3.0 (the historical x255^2 double scaling bug is fixed).
+    """
     m_err2 = np.asarray(m_err2, np.float64)
     p_err2 = np.asarray(p_err2, np.float64)
     days = np.asarray(days)
     uniq = sorted(set(days.tolist()))
     if not uniq:
-        return {"n_days": 0, "delta_mse_q": None, "ci90": None, "ci95": None, "std_q": None}
+        return {"n_days": 0, "delta_mse_q": None, "ci90": None, "ci95": None, "std_q": None,
+                "unit": "q^2", "method": "paired_day_bootstrap"}
     m_days = np.asarray([float(m_err2[days == d].mean()) for d in uniq])
     p_days = np.asarray([float(p_err2[days == d].mean()) for d in uniq])
     point = float(p_days.mean() - m_days.mean())
-    scale = 255.0 ** 2
     rng = np.random.default_rng(int(seed))
     idx = rng.integers(0, len(uniq), size=(int(n_boot), len(uniq)))
     d_boot = p_days[idx].mean(axis=1) - m_days[idx].mean(axis=1)
     return {
         "n_days": int(len(uniq)),
-        "delta_mse_q": round(point * scale, 4),
-        "ci90": [round(float(np.quantile(d_boot, 0.05)) * scale, 4),
-                 round(float(np.quantile(d_boot, 0.95)) * scale, 4)],
-        "ci95": [round(float(np.quantile(d_boot, 0.025)) * scale, 4),
-                 round(float(np.quantile(d_boot, 0.975)) * scale, 4)],
-        "std_q": round(float(np.std(p_days - m_days, ddof=1)) * scale, 4) if len(uniq) > 1 else None,
+        "delta_mse_q": round(point, 4),
+        "ci90": [round(float(np.quantile(d_boot, 0.05)), 4),
+                 round(float(np.quantile(d_boot, 0.95)), 4)],
+        "ci95": [round(float(np.quantile(d_boot, 0.025)), 4),
+                 round(float(np.quantile(d_boot, 0.975)), 4)],
+        "std_q": round(float(np.std(p_days - m_days, ddof=1)), 4) if len(uniq) > 1 else None,
+        "unit": "q^2",
+        "method": "paired_day_bootstrap",
     }
+
+
+def _csi_pod_far(h, m, fa):
+    h, m, fa = float(h), float(m), float(fa)
+    den = h + m + fa
+    return {
+        "csi": round(h / den, 4) if den > 0 else None,
+        "pod": round(h / (h + m), 4) if (h + m) > 0 else None,
+        "far": round(fa / (h + fa), 4) if (h + fa) > 0 else None,
+        "hits": int(h), "misses": int(m), "false_alarms": int(fa),
+    }
+
+
+def _box_sum_2d(a, win):
+    """Sum over win x win neighborhoods (odd win) with zero padding; same shape as a (N,H,W)."""
+    if win <= 1:
+        return a.astype(np.float64, copy=False)
+    r = win // 2
+    p = np.pad(a, ((0, 0), (r, r), (r, r)), mode="constant", constant_values=0.0)
+    c = p.cumsum(axis=1).cumsum(axis=2)
+    c = np.pad(c, ((0, 0), (1, 0), (1, 0)), mode="constant", constant_values=0.0)
+    h, w = a.shape[1], a.shape[2]
+    return (c[:, win:win + h, win:win + w] - c[:, 0:h, win:win + w]
+            - c[:, win:win + h, 0:w] + c[:, 0:h, 0:w])
+
+
+def fss_score(pred_bin, obs_bin, valid, scale_px):
+    """Fractions Skill Score (Roberts & Lean 2008) on valid pixels only; None if n.d."""
+    win = 2 * (int(scale_px) // 2) + 1
+    v = valid.astype(np.float64)
+    vsum = _box_sum_2d(v, win)
+    ok = vsum > 0
+    if not np.any(ok):
+        return None
+    pfrac = _box_sum_2d(pred_bin.astype(np.float64) * v, win) / np.where(ok, vsum, 1.0)
+    ofrac = _box_sum_2d(obs_bin.astype(np.float64) * v, win) / np.where(ok, vsum, 1.0)
+    num = float(np.sum(((pfrac - ofrac) ** 2)[ok]))
+    den = float(np.sum(((pfrac ** 2) + (ofrac ** 2))[ok]))
+    if den <= 0.0:
+        return None
+    return round(1.0 - num / den, 4)
+
+
+def extra_lead_metrics(pred_q, obs_q, pers_q, valid, thresholds=EVAL_THRESHOLDS_MMH,
+                       fss_scales=EVAL_FSS_SCALES_PX):
+    """MAE/bias/CSI/POD/FAR/FSS per lead, in q units, valid pixels only.
+
+    pred_q, obs_q: (N, L, H, W) float q units; pers_q: (N, 1 or L, H, W);
+    valid: (N, L, H, W) bool; invalid pixels are excluded (never treated as 0).
+    None means not available (n.d.), never 0.
+    """
+    n, n_leads = pred_q.shape[0], pred_q.shape[1]
+    out = []
+    p_flat = pred_q.reshape(n, n_leads, -1)
+    o_flat = obs_q.reshape(n, n_leads, -1)
+    pe_flat = np.broadcast_to(pers_q, pred_q.shape).reshape(n, n_leads, -1)
+    v_flat = valid.reshape(n, n_leads, -1)
+    for li in range(n_leads):
+        v = v_flat[:, li, :]
+        cnt = int(v.sum())
+        if cnt <= 0:
+            nd_thr = {str(t): {"model": _csi_pod_far(0, 0, 0), "persistence": _csi_pod_far(0, 0, 0)}
+                      for t in thresholds}
+            nd_fss = {str(t): {str(sc): {"model": None, "persistence": None} for sc in fss_scales}
+                      for t in thresholds}
+            out.append({"n_pixels_valid": 0, "mae_model_q": None, "mae_persistence_q": None,
+                        "mae_skill_vs_persistence": None, "bias_model_q": None,
+                        "thresholds": nd_thr, "fss": nd_fss})
+            continue
+        p = p_flat[:, li, :][v]
+        o = o_flat[:, li, :][v]
+        pe = pe_flat[:, li, :][v]
+        mae_m = float(np.abs(p - o).mean())
+        mae_p = float(np.abs(pe - o).mean())
+        thr = {}
+        fss = {}
+        pv = pred_q[:, li]
+        ov = obs_q[:, li]
+        pev = np.broadcast_to(pers_q[:, :1], pred_q[:, li:li + 1].shape)[:, 0]
+        vv = valid[:, li]
+        for t in thresholds:
+            qt = float(q_from_mmh(t))
+            pb = pv >= qt
+            ob = ov >= qt
+            qb = pev >= qt
+            h = int(np.sum(pb & ob & vv))
+            m = int(np.sum((~pb) & ob & vv))
+            fa = int(np.sum(pb & (~ob) & vv))
+            ph = int(np.sum(qb & ob & vv))
+            pm = int(np.sum((~qb) & ob & vv))
+            pf = int(np.sum(qb & (~ob) & vv))
+            thr[str(t)] = {"model": _csi_pod_far(h, m, fa), "persistence": _csi_pod_far(ph, pm, pf)}
+            fs = {}
+            for sc in fss_scales:
+                fs[str(sc)] = {"model": fss_score(pb, ob, vv, sc),
+                               "persistence": fss_score(qb, ob, vv, sc)}
+            fss[str(t)] = fs
+        out.append({
+            "n_pixels_valid": cnt,
+            "mae_model_q": round(mae_m, 4),
+            "mae_persistence_q": round(mae_p, 4),
+            "mae_skill_vs_persistence": round(1.0 - mae_m / mae_p, 6) if mae_p > 0 else None,
+            "bias_model_q": round(float((p - o).mean()), 4),
+            "thresholds": thr,
+            "fss": fss,
+        })
+    return out
 
 
 def _day_metrics_from_errors(m_err2, p_err2, days):
@@ -271,33 +410,91 @@ def _day_metrics_from_errors(m_err2, p_err2, days):
     for li, lead in enumerate(LEADS):
         me = m_err2[:, li]
         pe = p_err2[:, li]
-        mse_m = float(me.mean())
-        mse_p = float(pe.mean())
-        boot = bootstrap_delta_by_day(me, pe, days)
+        ok = np.isfinite(me) & np.isfinite(pe)
+        if not np.any(ok):
+            out.append({
+                "lead_min": int(lead), "n": 0, "n_days": 0,
+                "mse_model_q": None, "mse_persistence_q": None,
+                "skill_vs_persistence": None,
+                "delta_mse_q_bootstrap": {"n_days": 0, "delta_mse_q": None, "ci90": None,
+                                          "ci95": None, "std_q": None, "unit": "q^2"},
+                "delta_mse_q_bootstrap_event": {"n_days": 0, "n_events": 0, "delta_mse_q": None,
+                                                "ci90": None, "ci95": None, "std_q": None, "unit": "q^2"},
+            })
+            continue
+        me_v, pe_v, days_v = me[ok], pe[ok], days[ok]
+        mse_m = float(me_v.mean())
+        mse_p = float(pe_v.mean())
+        boot = bootstrap_delta_by_day(me_v, pe_v, days_v)
+        boot_ev = DS.bootstrap_delta_by_event(me_v, pe_v, days_v)
         out.append({
             "lead_min": int(lead),
-            "n": int(len(me)),
-            "n_days": int(len(uniq)),
+            "n": int(len(me_v)),
+            "n_days": int(len(set(days_v.tolist()))),
             "mse_model_q": round(mse_m, 4),
             "mse_persistence_q": round(mse_p, 4),
             "skill_vs_persistence": round(1.0 - mse_m / mse_p, 6) if mse_p > 0 else None,
             "delta_mse_q_bootstrap": boot,
+            "delta_mse_q_bootstrap_event": boot_ev,
         })
     return out
 
 
-def evaluate_patches(model, patches_q, y_q, ctx, days):
-    """Per-lead MSE / skill / day-bootstrap CI on patch samples."""
-    if len(patches_q) == 0:
-        return {"n": 0, "leads": []}
-    x = F.make_x(patches_q, ctx)
-    pred = model.predict(x).reshape(len(x), N_LEADS, OUT_PER_LEAD)
-    y = np.asarray(y_q, np.float32).reshape(len(x), N_LEADS, OUT_PER_LEAD) / 255.0
-    persist = np.repeat(np.asarray(patches_q[:, -1], np.float32).reshape(len(x), 1, OUT_PER_LEAD) / 255.0, N_LEADS, axis=1)
-    m_err2 = ((pred - y) ** 2).mean(axis=2) * (255.0 ** 2)
-    p_err2 = ((persist - y) ** 2).mean(axis=2) * (255.0 ** 2)
+def _valid_pixel_mask(n, patches_valid, y_valid):
+    """Combine input-frame validity with target validity -> (N, L, 256) bool."""
+    valid = np.ones((n, N_LEADS, OUT_PER_LEAD), dtype=bool)
+    if patches_valid is not None:
+        pv = np.asarray(patches_valid).astype(bool).reshape(n, N_IN, OUT_PER_LEAD)
+        valid &= np.all(pv, axis=1)[:, None, :]
+    if y_valid is not None:
+        yv = np.asarray(y_valid).astype(bool).reshape(n, N_LEADS, OUT_PER_LEAD)
+        valid &= yv
+    return valid
+
+
+def _evaluate_predictions(pred_norm, patches_q, y_q, days, patches_valid=None, y_valid=None):
+    n = len(patches_q)
+    if n == 0:
+        return {"n": 0, "n_days": 0, "leads": []}
+    days = np.asarray(days)
+    pred_q = np.asarray(pred_norm, np.float32).reshape(n, N_LEADS, PATCH, PATCH) * 255.0
+    obs_q = np.asarray(y_q, np.float32).reshape(n, N_LEADS, PATCH, PATCH)
+    pers_q = np.repeat(np.asarray(patches_q[:, -1], np.float32).reshape(n, 1, PATCH, PATCH), N_LEADS, axis=1)
+    valid = _valid_pixel_mask(n, patches_valid, y_valid).reshape(n, N_LEADS, PATCH, PATCH)
+    vf = valid.reshape(n, N_LEADS, OUT_PER_LEAD).astype(np.float64)
+    cnt = vf.sum(axis=2)
+    sq_m = ((pred_q.reshape(n, N_LEADS, OUT_PER_LEAD) - obs_q.reshape(n, N_LEADS, OUT_PER_LEAD)) ** 2) * vf
+    sq_p = ((pers_q.reshape(n, N_LEADS, OUT_PER_LEAD) - obs_q.reshape(n, N_LEADS, OUT_PER_LEAD)) ** 2) * vf
+    with np.errstate(divide="ignore", invalid="ignore"):
+        m_err2 = np.where(cnt > 0, sq_m.sum(axis=2) / cnt, np.nan)
+        p_err2 = np.where(cnt > 0, sq_p.sum(axis=2) / cnt, np.nan)
     leads = _day_metrics_from_errors(m_err2, p_err2, days)
-    return {"n": int(len(x)), "n_days": int(len(set(np.asarray(days).tolist()))), "leads": leads}
+    extra = extra_lead_metrics(pred_q, obs_q, pers_q, valid)
+    for li, l in enumerate(leads):
+        ex = extra[li]
+        l["n_pixels_valid"] = ex["n_pixels_valid"]
+        l["mae_model_q"] = ex["mae_model_q"]
+        l["mae_persistence_q"] = ex["mae_persistence_q"]
+        l["mae_skill_vs_persistence"] = ex["mae_skill_vs_persistence"]
+        l["bias_model_q"] = ex["bias_model_q"]
+        l["thresholds"] = ex["thresholds"]
+        l["fss"] = ex["fss"]
+    n_days = int(len(set(days.tolist()))) if n else 0
+    return {"n": int(n), "n_days": n_days, "leads": leads}
+
+
+def evaluate_patches(model, patches_q, y_q, ctx, days, patches_valid=None, y_valid=None):
+    """Per-lead MSE/MAE/CSI/FSS/skill + bootstrap CI on patch samples.
+
+    Optional validity masks (patches_valid (N,3,16,16), y_valid (N,12,16,16))
+    exclude invalid pixels from all metrics (never zero-filled). Missing/all
+    invalid leads return None (n.d.), never 0.
+    """
+    if len(patches_q) == 0:
+        return {"n": 0, "n_days": 0, "leads": []}
+    x = F.make_x(patches_q, ctx)
+    pred = model.predict(x)
+    return _evaluate_predictions(pred, patches_q, y_q, days, patches_valid=patches_valid, y_valid=y_valid)
 
 
 def rollout_legacy(legacy_model, patches_q, steps=N_LEADS, rv_zeros=True):
@@ -318,15 +515,10 @@ def rollout_legacy(legacy_model, patches_q, steps=N_LEADS, rv_zeros=True):
     return np.stack(preds, axis=1)
 
 
-def evaluate_rollout(legacy_model, patches_q, y_q, days):
+def evaluate_rollout(legacy_model, patches_q, y_q, days, patches_valid=None, y_valid=None):
     """Recursive rollout of the legacy +5 model vs persistence at every lead."""
     n = len(patches_q)
     if n == 0:
-        return {"n": 0, "leads": []}
+        return {"n": 0, "n_days": 0, "leads": []}
     pred = rollout_legacy(legacy_model, patches_q)
-    y = np.asarray(y_q, np.float32).reshape(n, N_LEADS, OUT_PER_LEAD) / 255.0
-    persist = np.repeat(np.asarray(patches_q[:, -1], np.float32).reshape(n, 1, OUT_PER_LEAD) / 255.0, N_LEADS, axis=1)
-    m_err2 = ((pred - y) ** 2).mean(axis=2) * (255.0 ** 2)
-    p_err2 = ((persist - y) ** 2).mean(axis=2) * (255.0 ** 2)
-    return {"n": int(n), "n_days": int(len(set(np.asarray(days).tolist()))),
-            "leads": _day_metrics_from_errors(m_err2, p_err2, days)}
+    return _evaluate_predictions(pred, patches_q, y_q, days, patches_valid=patches_valid, y_valid=y_valid)

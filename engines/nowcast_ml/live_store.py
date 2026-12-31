@@ -100,8 +100,8 @@ def append_record(root, record):
     return True
 
 
-def make_record(time_ms, tile_ids, X, Y, ctx, model_version=None):
-    return {
+def make_record(time_ms, tile_ids, X, Y, ctx, model_version=None, valid=None, selection=None):
+    rec = {
         "schema": SCHEMA,
         "time_ms": int(time_ms),
         "time_iso": dt.datetime.fromtimestamp(int(time_ms) / 1000.0, dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -115,10 +115,18 @@ def make_record(time_ms, tile_ids, X, Y, ctx, model_version=None):
         "Y_zlib_b64": _pack_u8(Y),
         "CTX_f16_zlib_b64": _pack_f16(ctx),
     }
+    if selection is not None:
+        rec["tile_selection"] = selection
+    if valid is not None:
+        rec["shape_valid"] = list(np.asarray(valid).shape)
+        rec["VALID_zlib_b64"] = _pack_u8(np.asarray(valid, np.uint8))
+        rec["valid_layout"] = "N,15,16,16 = 3 input frames + 12 target leads (+5..+60); 1=valid, 0=invalid"
+    return rec
 
 
 def load_records(root):
-    xs, ys, ctxs, days, tms = [], [], [], [], []
+    xs, ys, ctxs, days, tms, valids = [], [], [], [], [], []
+    all_have_valid = True
     for p in sorted(live_dir(root).glob("*.jsonl")):
         with open(p, "r", encoding="utf-8") as fh:
             for line in fh:
@@ -140,12 +148,19 @@ def load_records(root):
                 ctxs.append(C.astype(np.float32))
                 days.extend([str(r.get("time_iso", ""))[:10]] * n)
                 tms.extend([int(r["time_ms"])] * n)
+                if "VALID_zlib_b64" in r and "shape_valid" in r:
+                    valids.append(_unpack_u8(r["VALID_zlib_b64"], tuple(r["shape_valid"])).astype(bool))
+                else:
+                    all_have_valid = False
     if not xs:
         return None
-    return {
+    out = {
         "X": np.concatenate(xs, 0).astype(np.uint8),
         "Y": np.concatenate(ys, 0).astype(np.uint8),
         "CTX": np.concatenate(ctxs, 0).astype(np.float32),
         "day": np.asarray(days),
         "time_ms": np.asarray(tms, np.int64),
     }
+    if all_have_valid and valids:
+        out["VALID"] = np.concatenate(valids, 0)
+    return out

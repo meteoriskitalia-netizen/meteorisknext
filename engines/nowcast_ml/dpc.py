@@ -222,11 +222,24 @@ def rv_record_to_vec(rec):
     return np.asarray(vals, np.float32)
 
 
+def is_rv_observation(rec):
+    """True for observed RainViewer frames; forecast frames (kind=nowcast) are never observations."""
+    if not isinstance(rec, dict):
+        return False
+    return str(rec.get("kind") or "past").strip().lower() != "nowcast"
+
+
 def rv_context_for_time(root, ts, max_age_s=600, _cache=None):
-    """Latest RainViewer frame at or before ts (age <= max_age_s); else zeros."""
+    """Latest observed RainViewer frame at or before ts (age <= max_age_s); else zeros.
+
+    Records with kind == "nowcast" are forecast frames and are excluded from
+    the context (leakage guard: never use a nowcast frame as an observation).
+    """
     recs = _cache if _cache is not None else load_rainviewer_records(root)
     best = None
     for r in recs:
+        if not is_rv_observation(r):
+            continue
         t = int(r["frame_time"])
         if t <= ts and (best is None or t > int(best["frame_time"])):
             best = r
@@ -256,9 +269,14 @@ def iso_ms(ms):
 
 
 def fetch_live_batch(root, k=4, step_s=STEP_S, end_time_ms=None, rv_records=None):
-    """Fetch latest n_in+1 VMI frames, extract top-k patches and join RV context."""
+    """Fetch latest n_in+1 VMI frames, extract k patches and join RV context.
+
+    Patch selection uses ONLY the last INPUT frame (grids[-2], t-5 min); the
+    target frame (grids[-1], future) is never inspected for selection
+    (Phase 1 fix: no sampling conditioned on the target/Y).
+    """
     times, grids, metas = fetch_recent_vmi(n=N_IN + 1, step_s=step_s, end_time_ms=end_time_ms)
-    blocks = choose_blocks(grids[-1], k=k)
+    blocks = choose_blocks(grids[-2], k=k)
     X, Y = extract_patches(grids, blocks)
     if X.shape[0] == 0:
         return {"target_time_ms": int(times[-1]), "X": X, "Y": Y, "blocks": [],
@@ -275,6 +293,7 @@ def fetch_live_batch(root, k=4, step_s=STEP_S, end_time_ms=None, rv_records=None
         "blocks": [[int(a), int(b)] for a, b in blocks],
         "X": X, "Y": Y, "rv": rv_all.astype(np.float32),
         "rv_meta": rv_meta,
+        "blocks_selection": "last_input_frame_no_target",
         "source": "dpc_vmi_public+rainviewer_context",
     }
 
@@ -293,6 +312,7 @@ def batch_to_record(batch):
         "Y_zlib_b64": _pack_uint8(batch["Y"]),
         "rv": [round(float(v), 5) for v in np.asarray(batch["rv"])[0]] if len(batch["rv"]) else [],
         "rv_meta": batch.get("rv_meta") or {},
+        "blocks_selection": batch.get("blocks_selection"),
         "source": batch.get("source", "dpc_vmi_public+rainviewer_context"),
     }
 
@@ -309,6 +329,7 @@ def record_to_batch(rec):
         "target_time_iso": rec.get("target_time_iso") or iso_ms(rec["target_time_ms"]),
         "frame_times_ms": rec.get("frame_times_ms"),
         "blocks": rec.get("blocks") or [],
+        "blocks_selection": rec.get("blocks_selection"),
         "X": X, "Y": Y, "rv": rv, "rv_meta": rec.get("rv_meta") or {},
     }
 

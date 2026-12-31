@@ -7,7 +7,7 @@ Input vector per 16x16 km patch (1 km pixels), fixed order:
   [ static orography 6 features ]
   [ cyclic time 4 features (sin/cos hour UTC, sin/cos day-of-year) ]
   [ NWP context 20 normalized features + 20 per-field validity masks = 40 ]
-Total = 837 dims. Every extra block beyond radar has an explicit validity mask
+Total = 843 dims. Every extra block beyond radar has an explicit validity mask
 or is static; missing NWP/RV fields are encoded as 0 with mask 0 (cold start).
 
 The order keeps the legacy +5 model input (768 radar + 18 RainViewer) in the

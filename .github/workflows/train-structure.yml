@@ -30,7 +30,10 @@ jobs:
           cache: pip
 
       - name: Install dependencies
-        run: pip install -r requirements.txt
+        run: pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: Run test suite (block commit on regressions)
+        run: python -m pytest tests -q
 
       - name: Record new DWD mesocyclone events and volume cells (soft fail if DWD is down)
         run: python -m engines.structure_ml.recorder --root . --max-events 2 --soft-fail

@@ -13,6 +13,14 @@ Engine B structure_ml (LOEO validation):
   4. calibration ECE (5 bins) <= 0.10.
 Passing a gate only allows a candidate to leave `shadow` after review; it never
 activates anything in MeteoRisk-Light-v2.
+
+Phase 1 extension (audit P7) WITHOUT changing any pre-registered threshold:
+  - the legacy nowcast gate also reports MAE / CSI / POD / FAR / FSS values as
+    `diagnostics` (None = n.d., never 0); they do NOT alter `passed`;
+  - the multi-lead model (metrics/nowcast_ml_multilead/latest.json) is reported
+    in a separate `multilead` section as DIAGNOSTIC ONLY (`gate_evaluated:
+    false`, `passed: null`): pre-registered gate thresholds for multi-lead are
+    a scientific decision and are not invented here.
 """
 import argparse
 import datetime as dt
@@ -23,6 +31,34 @@ from pathlib import Path
 ROOT_DEFAULT = Path(__file__).resolve().parents[1]
 
 
+def _diagnostics_from_validation(v):
+    """MAE / CSI / POD / FAR / FSS diagnostics from a validation dict; None = n.d."""
+    out = {"mae_model_q": None, "mae_persistence_q": None, "mae_skill_vs_persistence": None,
+           "csi": None, "fss": None}
+    if not isinstance(v, dict):
+        return out
+    mm, mp = v.get("mae_model_q"), v.get("mae_persistence_q")
+    out["mae_model_q"] = mm
+    out["mae_persistence_q"] = mp
+    if isinstance(mm, (int, float)) and isinstance(mp, (int, float)) and mp > 0:
+        out["mae_skill_vs_persistence"] = round(1.0 - float(mm) / float(mp), 6)
+    thr = v.get("thresholds")
+    if isinstance(thr, dict) and thr:
+        csi = {}
+        for t, d in thr.items():
+            if not isinstance(d, dict):
+                continue
+            csi[str(t)] = {
+                "model": {k: (d.get("model") or {}).get(k) for k in ("csi", "pod", "far")} if isinstance(d.get("model"), dict) else None,
+                "persistence": {k: (d.get("persistence") or {}).get(k) for k in ("csi", "pod", "far")} if isinstance(d.get("persistence"), dict) else None,
+            }
+        out["csi"] = csi
+    fss = v.get("fss")
+    if isinstance(fss, dict) and fss:
+        out["fss"] = fss
+    return out
+
+
 def evaluate_nowcast_gate(metrics):
     v = (metrics or {}).get("validation") or {}
     n = int(v.get("n") or 0)
@@ -30,7 +66,8 @@ def evaluate_nowcast_gate(metrics):
     checks = {}
     if n == 0:
         return {"passed": False, "status": "not_evaluable", "reasons": ["no_validation_samples"],
-                "checks": {}, "spec": "nowcast_ml: n>=100, skill>=2%, CI90(delta)>0"}
+                "checks": {}, "diagnostics": _diagnostics_from_validation(v),
+                "spec": "nowcast_ml: n>=100, skill>=2%, CI90(delta)>0"}
     skill = v.get("skill_vs_persistence")
     boot = v.get("delta_mse_q_bootstrap") or {}
     ci90 = boot.get("ci90") or [None, None]
@@ -47,9 +84,79 @@ def evaluate_nowcast_gate(metrics):
         "status": "passed" if passed else "not_passed",
         "checks": checks,
         "reasons": reasons,
+        "diagnostics": _diagnostics_from_validation(v),
         "spec": "nowcast_ml: n>=100, skill>=2%, delta_ci90_low>0 (MSE q-units, paired bootstrap by day)",
-        "note": "Gate superato = candidato revisionabile; nessuna attivazione automatica.",
+        "note": "Gate superato = candidato revisionabile; nessuna attivazione automatica. MAE/CSI/FSS sono diagnostica e non modificano le soglie pre-registrate.",
     }
+
+
+def evaluate_nowcast_multilead_diagnostic(multilead_metrics, current_model_version=None):
+    """Report multi-lead metrics (per lead) + MAE/CSI/FSS as DIAGNOSTIC ONLY.
+
+    No pre-registered threshold exists for the multi-lead model: this function
+    never declares a gate passed (`passed` is None, `gate_evaluated` is False).
+    Missing values are None (n.d.), never 0.
+    """
+    base = {"gate_evaluated": False, "diagnostic_only": True, "passed": None,
+            "status": "diagnostic_only",
+            "note": "Nessuna soglia pre-registrata per il multi-lead: solo diagnostica (nessuna decisione di gate)."}
+    m = multilead_metrics or {}
+    val = m.get("validation_seed_heldout") or {}
+    leads = val.get("leads") or []
+    if not leads:
+        base.update({"reasons": ["no_multilead_metrics"], "leads": [], "aggregate": None,
+                     "model_version": m.get("model_version"), "model_version_current": current_model_version})
+        return base
+    out_leads = []
+    for l in leads:
+        if not isinstance(l, dict):
+            continue
+        out_leads.append({
+            "lead_min": l.get("lead_min"),
+            "n": l.get("n"),
+            "n_days": l.get("n_days"),
+            "mse_model_q": l.get("mse_model_q"),
+            "mse_persistence_q": l.get("mse_persistence_q"),
+            "skill_vs_persistence": l.get("skill_vs_persistence"),
+            "mae_model_q": l.get("mae_model_q"),
+            "mae_persistence_q": l.get("mae_persistence_q"),
+            "mae_skill_vs_persistence": l.get("mae_skill_vs_persistence"),
+            "bias_model_q": l.get("bias_model_q"),
+            "n_pixels_valid": l.get("n_pixels_valid"),
+            "thresholds": l.get("thresholds"),
+            "fss": l.get("fss"),
+            "delta_mse_q_bootstrap": l.get("delta_mse_q_bootstrap"),
+            "delta_mse_q_bootstrap_event": l.get("delta_mse_q_bootstrap_event"),
+        })
+    mm = [l["mse_model_q"] for l in out_leads if l.get("mse_model_q") is not None]
+    pp = [l["mse_persistence_q"] for l in out_leads if l.get("mse_persistence_q") is not None]
+    skills = [l["skill_vs_persistence"] for l in out_leads if l.get("skill_vs_persistence") is not None]
+    agg = None
+    if mm and pp and len(mm) == len(pp) and sum(pp) > 0:
+        agg = {
+            "mse_model_q_mean_leads": round(sum(mm) / len(mm), 4),
+            "mse_persistence_q_mean_leads": round(sum(pp) / len(pp), 4),
+            "skill_mean_leads": round(1.0 - (sum(mm) / len(mm)) / (sum(pp) / len(pp)), 6),
+            "leads_with_positive_skill": int(sum(1 for s in skills if s > 0)),
+            "n_leads": len(out_leads),
+        }
+    mae_vals = [l for l in out_leads if l.get("mae_model_q") is not None and l.get("mae_persistence_q") is not None]
+    base.update({
+        "model_version": m.get("model_version"),
+        "model_version_current": current_model_version,
+        "stale_vs_current_model": bool(current_model_version and str(m.get("model_version")) != str(current_model_version)),
+        "n": val.get("n"),
+        "n_days": val.get("n_days"),
+        "aggregate": agg,
+        "leads": out_leads,
+        "diagnostics": {
+            "mae_available": bool(mae_vals),
+            "csi_available": any(l.get("thresholds") for l in out_leads),
+            "fss_available": any(l.get("fss") for l in out_leads),
+        },
+        "reasons": [],
+    })
+    return base
 
 
 def evaluate_structure_gate(metrics):
@@ -99,21 +206,28 @@ def main(argv=None):
     out_path = Path(args.out) if args.out else root / "metrics" / "gate.json"
     m_now = _load(root / "metrics" / "nowcast_ml" / "latest.json")
     m_str = _load(root / "metrics" / "structure_ml" / "latest.json")
+    m_ml = _load(root / "metrics" / "nowcast_ml_multilead" / "latest.json")
+    ml_model = _load(root / "models" / "nowcast_ml" / "multilead.json")
     g_now = evaluate_nowcast_gate(m_now)
+    g_ml = evaluate_nowcast_multilead_diagnostic(m_ml, current_model_version=ml_model.get("model_version"))
     g_str = evaluate_structure_gate(m_str)
     doc = {
         "schema": "meteorisk-gate-v1",
         "generated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "nowcast_ml": g_now,
+        "nowcast_ml_multilead": g_ml,
         "structure_ml": g_str,
         "any_gate_passed": bool(g_now.get("passed") or g_str.get("passed")),
         "activated": False,
-        "note": "Nessuna attivazione automatica in MeteoRisk-Light-v2: anche con gate superato serve un passo esplicito e reversibile.",
+        "note": "Nessuna attivazione automatica in MeteoRisk-Light-v2: anche con gate superato serve un passo esplicito e reversibile. Multi-lead riportato solo come diagnostica (nessuna soglia pre-registrata).",
     }
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(json.dumps({
-        "nowcast_ml": {"passed": g_now.get("passed"), "status": g_now.get("status"), "reasons": g_now.get("reasons")},
+        "nowcast_ml": {"passed": g_now.get("passed"), "status": g_now.get("status"), "reasons": g_now.get("reasons"),
+                       "diagnostics": g_now.get("diagnostics")},
+        "nowcast_ml_multilead": {"status": g_ml.get("status"), "model_version": g_ml.get("model_version"),
+                                 "aggregate": g_ml.get("aggregate")},
         "structure_ml": {"passed": g_str.get("passed"), "status": g_str.get("status"), "reasons": g_str.get("reasons")},
         "activated": False,
     }, ensure_ascii=False), flush=True)

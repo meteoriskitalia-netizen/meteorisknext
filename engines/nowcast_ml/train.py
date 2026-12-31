@@ -32,6 +32,7 @@ ROOT_DEFAULT = Path(__file__).resolve().parents[2]
 if str(ROOT_DEFAULT) not in sys.path:
     sys.path.insert(0, str(ROOT_DEFAULT))
 
+from engines.nowcast_ml import checkpoint_guard as CG  # noqa: E402
 from engines.nowcast_ml import dpc  # noqa: E402
 from engines.nowcast_ml.model import (  # noqa: E402
     Adam, IN_DIM, N_IN, NowcastMLP, OUT_DIM, PATCH, RV_DIM, load_weights, save_weights,
@@ -485,6 +486,11 @@ def main(argv=None):
         sX = sY = sRV = sSplit = sDays = None
         tr_idx = va_idx = np.asarray([], dtype=int)
 
+    # evaluation of previous checkpoint on the SAME held-out validation samples (guard, Phase 1)
+    prev_val = None
+    if prev_model is not None and len(va_idx) > 0:
+        prev_val = evaluate_arrays(prev_model, sX[va_idx], sY[va_idx], sRV[va_idx], sDays[va_idx])
+
     # evaluation of previous checkpoint on fresh/current live data (before update)
     online_before = None
     if prev_model is not None and live_X is not None:
@@ -583,7 +589,43 @@ def main(argv=None):
         "Il gate si riferisce alla validazione su giorni seed tenuti fuori dal training."
     )
 
-    # real model outputs for the interactive viewer (never fail the training run)
+    # --- non-regression promotion guard + immutable archive (Phase 1, audit P5/P17) ---
+    archive_dir = model_dir / "checkpoints" / "legacy"
+    candidates_dir = model_dir / "candidates"
+    cand_path = candidates_dir / (stamp + ".npz")
+    save_weights(cand_path, model, metadata={"model_version": model_version, "created_at": created})
+    guard = CG.guard_and_promote(
+        cand_path, val_metrics, ckpt_path, prev_val if ckpt_path.exists() else None,
+        archive_dir, model_version, current_version=(prev_meta or {}).get("model_version"),
+        candidates_dir=None, log=lambda m: print(m, flush=True))
+    CG.append_promotion_log(model_dir / "promotions.jsonl", {
+        "generated_at": created, "family": "legacy_plus5", "version": model_version,
+        "promoted": guard["promoted"], "decision": guard["decision"],
+        "candidate_archive": guard["candidate_archive"], "current_archived": guard["current_archived"],
+        "current_sha256_before": guard["current_sha256_before"],
+        "current_sha256_after": guard["current_sha256_after"],
+        "validation": {k: val_metrics.get(k) for k in ("n", "n_days", "mse_model_q", "mse_persistence_q",
+                                                       "mae_model_q", "mae_persistence_q", "skill_vs_persistence")},
+    })
+    metrics["promotion"] = guard
+    if not guard["promoted"]:
+        cand_meta = {
+            "schema": "meteorisk-nowcast-ml-model-v1", "engine": "nowcast_ml",
+            "model_type": "numpy_mlp_patch_nowcast", "model_version": model_version,
+            "status": "candidate_rejected", "active": False, "created_at": created,
+            "promoted": False, "promotion": guard["decision"],
+            "checkpoint": str(cand_path.relative_to(root)).replace("\\", "/"),
+            "checkpoint_sha256": CG.sha256_file(cand_path),
+            "validation": val_metrics, "gate": gate,
+        }
+        write_json(model_dir / "candidate.json", cand_meta)
+        write_json(metrics_dir / "candidate.json", metrics)
+        write_json(metrics_dir / "history" / (stamp + ".json"), metrics)
+        print("CANDIDATE REJECTED (non-regression): current checkpoint untouched; candidate archived at",
+              guard["candidate_archive"]["path"], flush=True)
+        return 0
+
+    # promoted: real model outputs for the interactive viewer (never fail the training run)
     try:
         pred_path, pred_doc = export_nowcast_samples(
             root, model, seed, va_idx, batches, model_version, created)
@@ -616,12 +658,14 @@ def main(argv=None):
         "dataset": dataset_info,
         "validation": val_metrics,
         "gate": gate,
+        "promotion": guard,
+        "promoted": True,
         "checkpoint": "models/nowcast_ml/latest.npz",
         "checkpoint_sha256": None,
         "note": "Pesi appresi con training auto-supervisionato (frame successivo); NON attivo in MeteoRisk-Light-v2.",
     }
 
-    save_weights(ckpt_path, model, metadata={"model_version": model_version, "created_at": created})
+    # candidate was already atomically promoted to ckpt_path by the guard
     model_meta["checkpoint_sha256"] = sha256_file(ckpt_path)
 
     write_json(model_dir / "latest.json", model_meta)
@@ -633,7 +677,6 @@ def main(argv=None):
         model_version, metrics["status"], gate.get("passed"), val_metrics.get("n", 0),
         val_metrics.get("skill_vs_persistence"), live_n, time.time() - t0), flush=True)
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())
