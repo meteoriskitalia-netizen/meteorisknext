@@ -855,6 +855,29 @@
     ctx.strokeStyle = 'rgba(255,255,255,0.07)'; ctx.lineWidth = 1;
     for (var k = 1; k < S; k++) { ctx.beginPath(); ctx.moveTo(k * N + 0.5, 0); ctx.lineTo(k * N + 0.5, canvas.height); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, k * N + 0.5); ctx.lineTo(canvas.width, k * N + 0.5); ctx.stroke(); }
   }
+  function diffColor(d) {
+    var a = Math.min(1, Math.abs(d) / 128);
+    if (d > 0) return 'rgba(251,113,133,' + (0.15 + 0.85 * a).toFixed(2) + ')';
+    if (d < 0) return 'rgba(96,165,250,' + (0.15 + 0.85 * a).toFixed(2) + ')';
+    return 'rgb(15,23,42)';
+  }
+  function drawDiff(canvas, pred, obs) {
+    if (!canvas || !pred || !obs) return;
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    var S = 16, N = canvas.width / S;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (var r = 0; r < S; r++) for (var c = 0; c < S; c++) {
+      var i = r * S + c;
+      ctx.fillStyle = diffColor(pred[i] - obs[i]);
+      ctx.fillRect(c * N, r * N, N, N);
+    }
+    ctx.strokeStyle = 'rgba(255,255,255,0.07)'; ctx.lineWidth = 1;
+    for (var k = 1; k < S; k++) {
+      ctx.beginPath(); ctx.moveTo(k * N + 0.5, 0); ctx.lineTo(k * N + 0.5, canvas.height); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, k * N + 0.5); ctx.lineTo(canvas.width, k * N + 0.5); ctx.stroke();
+    }
+  }
   function sampleGroups() {
     var doc = (DATA.nowcast_ml && DATA.nowcast_ml.samples) || {};
     var samples = doc.samples || [];
@@ -952,6 +975,18 @@
       if (meta) meta.innerHTML = '<strong>' + fmtNum(st.meanR, 2) + '</strong> mm/h media · <strong>' + fmtNum(st.maxR, 2) + '</strong> max<br>q medio ' + fmtNum(st.meanQ, 1) + ' · q max ' + fmtNum(st.maxQ, 0);
       if (cv) cv.setAttribute('aria-label', titles[key] + ': media ' + fmtNum(st.meanR, 2) + ' mm/h, massimo ' + fmtNum(st.maxR, 2) + ' mm/h');
     });
+    var diffCv = document.getElementById('cv-diff'), diffMeta = document.getElementById('meta-diff');
+    if (diffCv && diffMeta) {
+      if (grids.pred && grids.obs) {
+        drawDiff(diffCv, grids.pred, grids.obs);
+        var sdiff = 0, mdiff = 0, madiff = 0;
+        for (var di = 0; di < 256; di++) { var dv = grids.pred[di] - grids.obs[di]; sdiff += dv; madiff += Math.abs(dv); if (Math.abs(dv) > Math.abs(mdiff)) mdiff = dv; }
+        diffMeta.innerHTML = '<strong>' + fmtNum(sdiff / 256, 2) + '</strong> q medio (pred − obs) · MAE ' + fmtNum(madiff / 256, 2) + ' q<br>max |diff| ' + fmtNum(Math.abs(mdiff), 0) + ' q';
+        diffCv.setAttribute('aria-label', 'Differenza predizione meno osservato: media ' + fmtNum(sdiff / 256, 2) + ' q');
+      } else {
+        diffMeta.textContent = 'griglia non valida';
+      }
+    }
   }
   function renderLiveInference() {
     var box = $('#a-live-inference');
@@ -2015,7 +2050,10 @@
   function initTabs() {
     var tabs = $$('.tab');
     function activate(id, focus) {
-      if (!tabs.some(function (b) { return b.getAttribute('data-tab') === id; })) id = 'panoramica';
+      if (typeof window.__MNET_TAB_GUARD__ === 'function') {
+        try { var gid = window.__MNET_TAB_GUARD__(id); if (gid) id = gid; } catch (e) {}
+      }
+      if (!tabs.some(function (b) { return b.getAttribute('data-tab') === id; })) id = 'stato';
       tabs.forEach(function (btn) {
         var on = btn.getAttribute('data-tab') === id;
         btn.setAttribute('aria-selected', on ? 'true' : 'false');
@@ -2030,7 +2068,10 @@
       else if (id === 'italia') renderItaliaTab();
       else if (id === 'motore-b') renderStructureTab();
       else if (id === 'recorder') renderRecorderTab();
-      else renderMethodTab();
+      else if (id === 'metodo') renderMethodTab();
+      if (typeof window.__MNET_TAB_HOOK__ === 'function') {
+        try { window.__MNET_TAB_HOOK__(id); } catch (e) { if (window.console && console.warn) console.warn(e); }
+      }
       try { history.replaceState(null, '', '#' + id); } catch (e) {}
     }
     tabs.forEach(function (btn, idx) {
@@ -2063,6 +2104,7 @@
       }
       else if (state.tab === 'motore-b') { renderRocChart(); renderStructureAuc(); renderCalibration(); }
       else if (state.tab === 'recorder') renderRecorderCharts();
+      if (typeof window.__MNET_RESIZE_HOOK__ === 'function') { try { window.__MNET_RESIZE_HOOK__(); } catch (e) {} }
     }, 150);
   }
 
@@ -2074,8 +2116,17 @@
     activateTab = initTabs();
     window.addEventListener('resize', onResize);
     var hash = (location.hash || '').replace(/^#/, '');
-    activateTab(hash || 'panoramica');
-    window.__MNET__ = { DATA: DATA, state: state, activateTab: activateTab, renderOverview: renderOverview, renderNowcastTab: renderNowcastTab, renderItaliaTab: renderItaliaTab, renderStructureTab: renderStructureTab, renderRecorderTab: renderRecorderTab, renderMethodTab: renderMethodTab };
+    activateTab(hash || 'stato');
+    window.__MNET__ = {
+      DATA: DATA, state: state, activateTab: activateTab,
+      renderOverview: renderOverview, renderNowcastTab: renderNowcastTab, renderItaliaTab: renderItaliaTab,
+      renderStructureTab: renderStructureTab, renderRecorderTab: renderRecorderTab, renderMethodTab: renderMethodTab,
+      renderLineChart: renderLineChart, renderBars: renderBars, renderLegend: renderLegend,
+      decodeGrid: decodeGrid, drawGrid: drawGrid, drawDiff: drawDiff, qToRain: qToRain, rainColor: rainColor, gridStats: gridStats,
+      fmtNum: fmtNum, fmtInt: fmtInt, fmtPct: fmtPct, fmtPctNum: fmtPctNum, fmtDt: fmtDt, fmtBytes: fmtBytes,
+      esc: esc, badge: badge, isNum: isNum, asNum: asNum, hm: hm, shortDate: shortDate, emptyHtml: emptyHtml,
+      sampleGroups: sampleGroups, currentSampleGroup: currentSampleGroup, renderSampleViewer: renderSampleViewer
+    };
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
