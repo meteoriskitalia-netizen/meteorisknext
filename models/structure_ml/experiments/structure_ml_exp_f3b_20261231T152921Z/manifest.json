@@ -1,0 +1,28 @@
+{
+ "schema": "meteorisk-structure-ml-f3b-checkpoint-manifest-v1",
+ "model_version": "structure_ml_exp_f3b_20261231T152921Z",
+ "created_at": "2026-12-31T15:32:42Z",
+ "state": "EXPERIMENTAL",
+ "active": false,
+ "promoted": false,
+ "files": {
+  "seed_dbzh": {
+   "file": "seed_dbzh.json",
+   "bytes": 3628,
+   "sha256": "39bc6475480935116d4031ac54ca15a1a108454d558c6016d46079f0d325ccb8"
+  },
+  "real_dbzh": {
+   "file": "real_dbzh.json",
+   "bytes": 3487,
+   "sha256": "ec2915fe6b6b67d64540fe830dcb67ca98884f5f650023e4a986a8b6a144ebb5"
+  },
+  "real_dbzh_doppler": {
+   "file": "real_dbzh_doppler.json",
+   "bytes": 5854,
+   "sha256": "9e59e4479e24e3461a536e4a8157b96a96adf38279cdc11fe600c198f5fc9aba"
+  }
+ },
+ "legacy_files_touched": [],
+ "metrics_file": "metrics/structure_ml/experiments_f3b.json",
+ "note": "checkpoint sperimentali Fase 3B, separati dai modelli legacy non modificati"
+}

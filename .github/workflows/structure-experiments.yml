@@ -1,0 +1,55 @@
+name: Structure ML experiments (Engine B, Fase 3B)
+
+# Esecuzione manuale degli esperimenti Motore B (Fase 3B): test + training
+# esplorativo logistic/MLP/baseline su seed e dati reali separati + esperimento
+# Doppler (dalla cache feature committata). NON committa e NON pusha: i file
+# prodotti vengono caricati come artifact. Stato EXPERIMENTAL, nessuna promozione.
+
+on:
+  workflow_dispatch:
+    inputs:
+      n_bootstrap:
+        description: "Repliche bootstrap per evento (default 1000)"
+        required: false
+        default: "1000"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: structure-experiments
+  cancel-in-progress: false
+
+jobs:
+  experiments:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: Run test suite
+        run: python -m pytest tests -q
+
+      - name: Run Fase 3B experiments (no commit, artifact only)
+        run: python -m engines.structure_ml.experiments --root . --n-bootstrap "${{ github.event.inputs.n_bootstrap || '1000' }}"
+
+      - name: Upload experiment results and checkpoints
+        uses: actions/upload-artifact@v4
+        with:
+          name: structure-f3b-experiments
+          path: |
+            metrics/structure_ml/experiments_f3b.json
+            models/structure_ml/experiments/
+          if-no-files-found: error
