@@ -1,12 +1,12 @@
 {
  "schema": "meteorisk-continuous-state-v1",
  "created_at": "2026-12-31T16:10:04Z",
- "updated_at": "2027-01-01T03:21:27Z",
+ "updated_at": "2027-01-01T04:42:00Z",
  "activities": {
   "train_nowcast": {
-   "last_run_at": "2026-12-31T22:31:49Z",
-   "last_status": "error",
-   "version": "nowcast_cont-20261231T161004Z",
+   "last_run_at": "2027-01-01T04:42:00Z",
+   "last_status": "executed",
+   "version": "nowcast_cont-20270101T044200Z",
    "decision": "keep_current_experimental",
    "selected_as_experimental_champion": false,
    "error": "OverflowError('Python integer 256 out of bounds for uint8')"
@@ -26,13 +26,13 @@
    "deleted": 0
   },
   "data_qc": {
-   "last_run_at": "2027-01-01T03:21:27Z",
+   "last_run_at": "2027-01-01T04:42:00Z",
    "last_status": "ok"
   },
   "report": {
-   "last_run_at": "2027-01-01T03:21:27Z",
+   "last_run_at": "2027-01-01T04:42:00Z",
    "last_status": "executed",
-   "run_id": "cont-20270101T032127Z"
+   "run_id": "cont-20270101T044200Z"
   },
   "train_structure": {
    "last_run_at": "2027-01-01T03:21:27Z",
@@ -42,17 +42,17 @@
   }
  },
  "archive": {
-  "last_processed_slot_ms": 1798732200000,
-  "last_processed_slot_iso": "2026-12-31T15:50:00Z",
+  "last_processed_slot_ms": 1798777800000,
+  "last_processed_slot_iso": "2027-01-01T04:30:00Z",
   "last_processed_counts": {
-   "ok": 298,
+   "ok": 450,
    "qc_failed": 0,
    "slot_mismatch": 0,
    "error": 0,
-   "days": 2
+   "days": 3
   },
-  "last_processed_version": "nowcast_cont-20261231T161004Z",
-  "last_processed_at": "2026-12-31T16:10:04Z"
+  "last_processed_version": "nowcast_cont-20270101T044200Z",
+  "last_processed_at": "2027-01-01T04:42:00Z"
  },
  "structure": {
   "last_processed_fingerprint": "72f0653b9d710e5e3dc3272843f5ec174c52ff790d3a037f7a3973c7cad18b7e",
@@ -199,16 +199,16 @@
   "not_used_for_training": true
  },
  "last_qc": {
-  "at": "2027-01-01T03:21:27Z",
+  "at": "2027-01-01T04:42:00Z",
   "passed": true,
   "quick_ok": true,
-  "recent": null,
+  "recent": true,
   "reasons": []
  },
  "last_decision": {
-  "at": "2026-12-31T16:10:04Z",
+  "at": "2027-01-01T04:42:00Z",
   "engine": "nowcast_ml",
-  "model_version": "nowcast_cont-20261231T161004Z",
+  "model_version": "nowcast_cont-20270101T044200Z",
   "decision": "keep_current_experimental",
   "reason": "paired_day_bootstrap_ci95_not_positive",
   "selected_as_experimental_champion": false,
@@ -217,9 +217,9 @@
   "status": "EXPERIMENTAL",
   "validation_guard_passed": true
  },
- "last_run_id": "cont-20270101T032127Z",
+ "last_run_id": "cont-20270101T044200Z",
  "runs": {
-  "count": 7,
+  "count": 8,
   "last_status": "completed"
  }
 }
