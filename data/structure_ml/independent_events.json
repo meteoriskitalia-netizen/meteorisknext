@@ -1,12 +1,12 @@
 {
  "schema": "structure_ml_independent_events_v1",
- "generated_at_utc": "2027-01-01T20:21:30Z",
+ "generated_at_utc": "2027-01-01T20:31:54Z",
  "parameters": {
   "link_km": 20.0,
   "link_min": 30.0,
   "status": "provisional_operational_design_value_to_validate_on_real_tracks"
  },
- "n_observations": 33,
+ "n_observations": 34,
  "n_independent_events": 16,
  "events": [
   {
@@ -678,19 +678,20 @@
   {
    "event_id": "indep-20270101T201000Z-tur-5e07d559",
    "first_seen_utc": "2027-01-01T20:10:00Z",
-   "last_seen_utc": "2027-01-01T20:10:00Z",
-   "n_observations": 1,
+   "last_seen_utc": "2027-01-01T20:20:00Z",
+   "n_observations": 2,
    "sites": [
     "tur"
    ],
    "dwd_event_ids": [
+    "30",
     "37"
    ],
-   "dwd_id_changes_within_event": 0,
+   "dwd_id_changes_within_event": 1,
    "lat_min": 48.37893,
-   "lat_max": 48.37893,
+   "lat_max": 48.391,
    "lon_min": 7.91032,
-   "lon_max": 7.91032,
+   "lon_max": 8.132,
    "intensities": [
     1.0
    ],
@@ -703,6 +704,16 @@
      "lon": 7.91032,
      "dwd_event_id": "37",
      "file": "meso_20270101_2010.xml",
+     "intensity": 1.0
+    },
+    {
+     "key": "dwd-tur-20270101T202000Z-42144b",
+     "time_utc": "2027-01-01T20:20:00Z",
+     "site": "tur",
+     "lat": 48.391,
+     "lon": 8.132,
+     "dwd_event_id": "30",
+     "file": "meso_20270101_2020.xml",
      "intensity": 1.0
     }
    ]
@@ -736,6 +747,10 @@
     "indep-20261231T163500Z-pro-55d28fd6",
     "indep-20261231T170500Z-hnr-c641f4f2",
     "indep-20261231T212000Z-umd-24920443"
+   ],
+   "30": [
+    "indep-20270101T185000Z-tur-ef7d3e42",
+    "indep-20270101T201000Z-tur-5e07d559"
    ]
   }
  },
@@ -772,6 +787,7 @@
   "dwd-pro-20261231T163500Z-6826dc": "indep-20261231T163500Z-pro-55d28fd6",
   "dwd-tur-20270101T185000Z-d470dc": "indep-20270101T185000Z-tur-ef7d3e42",
   "dwd-tur-20270101T201000Z-fbbfb6": "indep-20270101T201000Z-tur-5e07d559",
+  "dwd-tur-20270101T202000Z-42144b": "indep-20270101T201000Z-tur-5e07d559",
   "dwd-umd-20261231T212000Z-5aa802": "indep-20261231T212000Z-umd-24920443"
  }
 }
