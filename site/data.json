@@ -1,7 +1,7 @@
 {
  "schema": "meteorisknext-pages-v2",
- "generated_at": "2027-01-01T02:19:12Z",
- "data_updated_at": "2026-12-31T17:29:09Z",
+ "generated_at": "2027-01-01T02:29:45Z",
+ "data_updated_at": "2027-01-01T02:20:00Z",
  "links": {
   "repo": "https://github.com/meteoriskitalia-netizen/meteorisknext",
   "meteorisk_v2_repo": "https://github.com/meteoriskitalia-netizen/MeteoRisk-Light-v2",
@@ -162,12 +162,12 @@
    "predictions_n": 108
   },
   "recorder": {
-   "rv_frames_total": 135,
-   "rv_days": 2,
-   "rv_files_total": 2,
-   "rv_bytes_total": 114649,
+   "rv_frames_total": 191,
+   "rv_days": 3,
+   "rv_files_total": 3,
+   "rv_bytes_total": 161905,
    "rv_first": "2026-12-30T18:40:00Z",
-   "rv_last": "2026-12-31T17:00:00Z",
+   "rv_last": "2027-01-01T02:20:00Z",
    "dwd_recorded_cells": 19,
    "dwd_recorded_positives": 2,
    "dwd_recorded_events": 2,
@@ -192,7 +192,7 @@
     "updated_at": "2026-12-31T14:22:59Z",
     "processed_events": 2
    },
-   "frames_n": 135
+   "frames_n": 191
   },
   "any_gate_passed": true,
   "activated": false,
@@ -5518,15 +5518,33 @@
  "recorder": {
   "rows": [
    {
+    "date": "2027-01-01",
+    "rv_frames": 15,
+    "rv_files": [
+     "2027-01-01.jsonl"
+    ],
+    "rv_bytes": 12673,
+    "rv_first": "2027-01-01T00:00:00Z",
+    "rv_last": "2027-01-01T02:20:00Z",
+    "rv_echo_pct": 10.116933333333332,
+    "dwd_cells": 0,
+    "dwd_positives": 0,
+    "dwd_events": 0,
+    "dwd_files": [],
+    "seed_cells": 0,
+    "seed_positives": 0,
+    "seed_events": 0
+   },
+   {
     "date": "2026-12-31",
-    "rv_frames": 103,
+    "rv_frames": 144,
     "rv_files": [
      "2026-12-31.jsonl"
     ],
-    "rv_bytes": 86925,
+    "rv_bytes": 121508,
     "rv_first": "2026-12-31T00:00:00Z",
-    "rv_last": "2026-12-31T17:00:00Z",
-    "rv_echo_pct": 12.04147572815534,
+    "rv_last": "2026-12-31T23:50:00Z",
+    "rv_echo_pct": 11.427034722222224,
     "dwd_cells": 19,
     "dwd_positives": 2,
     "dwd_events": 2,
@@ -5573,12 +5591,12 @@
    }
   ],
   "summary": {
-   "rv_frames_total": 135,
-   "rv_days": 2,
-   "rv_files_total": 2,
-   "rv_bytes_total": 114649,
+   "rv_frames_total": 191,
+   "rv_days": 3,
+   "rv_files_total": 3,
+   "rv_bytes_total": 161905,
    "rv_first": "2026-12-30T18:40:00Z",
-   "rv_last": "2026-12-31T17:00:00Z",
+   "rv_last": "2027-01-01T02:20:00Z",
    "dwd_recorded_cells": 19,
    "dwd_recorded_positives": 2,
    "dwd_recorded_events": 2,
@@ -5603,7 +5621,7 @@
     "updated_at": "2026-12-31T14:22:59Z",
     "processed_events": 2
    },
-   "frames_n": 135
+   "frames_n": 191
   },
   "frames": [
    {
@@ -6683,6 +6701,454 @@
     "frame_time": 1798736400,
     "echo_frac": 0.10272,
     "tiles_bytes": 65131,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2026-12-31T17:10:00Z",
+    "frame_time": 1798737000,
+    "echo_frac": 0.10186,
+    "tiles_bytes": 64828,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2026-12-31T17:20:00Z",
+    "frame_time": 1798737600,
+    "echo_frac": 0.10162,
+    "tiles_bytes": 64794,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2026-12-31T17:30:00Z",
+    "frame_time": 1798738200,
+    "echo_frac": 0.1004,
+    "tiles_bytes": 64321,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2026-12-31T17:40:00Z",
+    "frame_time": 1798738800,
+    "echo_frac": 0.10029,
+    "tiles_bytes": 64120,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2026-12-31T17:50:00Z",
+    "frame_time": 1798739400,
+    "echo_frac": 0.09931,
+    "tiles_bytes": 63601,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2026-12-31T18:00:00Z",
+    "frame_time": 1798740000,
+    "echo_frac": 0.10142,
+    "tiles_bytes": 64609,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2026-12-31T18:10:00Z",
+    "frame_time": 1798740600,
+    "echo_frac": 0.09886,
+    "tiles_bytes": 63178,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2026-12-31T18:20:00Z",
+    "frame_time": 1798741200,
+    "echo_frac": 0.1001,
+    "tiles_bytes": 63980,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2026-12-31T18:30:00Z",
+    "frame_time": 1798741800,
+    "echo_frac": 0.09823,
+    "tiles_bytes": 63179,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2026-12-31T18:40:00Z",
+    "frame_time": 1798742400,
+    "echo_frac": 0.09827,
+    "tiles_bytes": 63221,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2026-12-31T18:50:00Z",
+    "frame_time": 1798743000,
+    "echo_frac": 0.09792,
+    "tiles_bytes": 62794,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2026-12-31T19:00:00Z",
+    "frame_time": 1798743600,
+    "echo_frac": 0.09783,
+    "tiles_bytes": 62990,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2026-12-31T19:10:00Z",
+    "frame_time": 1798744200,
+    "echo_frac": 0.09677,
+    "tiles_bytes": 62633,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2026-12-31T19:20:00Z",
+    "frame_time": 1798744800,
+    "echo_frac": 0.09653,
+    "tiles_bytes": 62722,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2026-12-31T19:30:00Z",
+    "frame_time": 1798745400,
+    "echo_frac": 0.09545,
+    "tiles_bytes": 62093,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2026-12-31T19:40:00Z",
+    "frame_time": 1798746000,
+    "echo_frac": 0.09503,
+    "tiles_bytes": 61907,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2026-12-31T19:50:00Z",
+    "frame_time": 1798746600,
+    "echo_frac": 0.09515,
+    "tiles_bytes": 62021,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2026-12-31T20:00:00Z",
+    "frame_time": 1798747200,
+    "echo_frac": 0.09506,
+    "tiles_bytes": 61915,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2026-12-31T20:10:00Z",
+    "frame_time": 1798747800,
+    "echo_frac": 0.09722,
+    "tiles_bytes": 62872,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2026-12-31T20:20:00Z",
+    "frame_time": 1798748400,
+    "echo_frac": 0.0957,
+    "tiles_bytes": 62183,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2026-12-31T20:30:00Z",
+    "frame_time": 1798749000,
+    "echo_frac": 0.099,
+    "tiles_bytes": 63798,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2026-12-31T20:40:00Z",
+    "frame_time": 1798749600,
+    "echo_frac": 0.09883,
+    "tiles_bytes": 63164,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2026-12-31T20:50:00Z",
+    "frame_time": 1798750200,
+    "echo_frac": 0.09844,
+    "tiles_bytes": 62835,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2026-12-31T21:00:00Z",
+    "frame_time": 1798750800,
+    "echo_frac": 0.09875,
+    "tiles_bytes": 63062,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2026-12-31T21:10:00Z",
+    "frame_time": 1798751400,
+    "echo_frac": 0.09682,
+    "tiles_bytes": 62237,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2026-12-31T21:20:00Z",
+    "frame_time": 1798752000,
+    "echo_frac": 0.09857,
+    "tiles_bytes": 62851,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2026-12-31T21:30:00Z",
+    "frame_time": 1798752600,
+    "echo_frac": 0.09872,
+    "tiles_bytes": 62946,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2026-12-31T21:40:00Z",
+    "frame_time": 1798753200,
+    "echo_frac": 0.09885,
+    "tiles_bytes": 62760,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2026-12-31T21:50:00Z",
+    "frame_time": 1798753800,
+    "echo_frac": 0.09797,
+    "tiles_bytes": 62344,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2026-12-31T22:00:00Z",
+    "frame_time": 1798754400,
+    "echo_frac": 0.09809,
+    "tiles_bytes": 62252,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2026-12-31T22:10:00Z",
+    "frame_time": 1798755000,
+    "echo_frac": 0.09837,
+    "tiles_bytes": 62710,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2026-12-31T22:20:00Z",
+    "frame_time": 1798755600,
+    "echo_frac": 0.09886,
+    "tiles_bytes": 63271,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2026-12-31T22:30:00Z",
+    "frame_time": 1798756200,
+    "echo_frac": 0.09848,
+    "tiles_bytes": 62823,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2026-12-31T22:40:00Z",
+    "frame_time": 1798756800,
+    "echo_frac": 0.09948,
+    "tiles_bytes": 63144,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2026-12-31T22:50:00Z",
+    "frame_time": 1798757400,
+    "echo_frac": 0.09978,
+    "tiles_bytes": 63088,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2026-12-31T23:00:00Z",
+    "frame_time": 1798758000,
+    "echo_frac": 0.10033,
+    "tiles_bytes": 63269,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2026-12-31T23:10:00Z",
+    "frame_time": 1798758600,
+    "echo_frac": 0.10125,
+    "tiles_bytes": 63653,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2026-12-31T23:20:00Z",
+    "frame_time": 1798759200,
+    "echo_frac": 0.10241,
+    "tiles_bytes": 63893,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2026-12-31T23:30:00Z",
+    "frame_time": 1798759800,
+    "echo_frac": 0.10188,
+    "tiles_bytes": 63602,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2026-12-31T23:40:00Z",
+    "frame_time": 1798760400,
+    "echo_frac": 0.10219,
+    "tiles_bytes": 63775,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2026-12-31T23:50:00Z",
+    "frame_time": 1798761000,
+    "echo_frac": 0.10212,
+    "tiles_bytes": 63646,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T00:00:00Z",
+    "frame_time": 1798761600,
+    "echo_frac": 0.10156,
+    "tiles_bytes": 63469,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T00:10:00Z",
+    "frame_time": 1798762200,
+    "echo_frac": 0.10181,
+    "tiles_bytes": 63438,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T00:20:00Z",
+    "frame_time": 1798762800,
+    "echo_frac": 0.10076,
+    "tiles_bytes": 62435,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T00:30:00Z",
+    "frame_time": 1798763400,
+    "echo_frac": 0.09938,
+    "tiles_bytes": 61823,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T00:40:00Z",
+    "frame_time": 1798764000,
+    "echo_frac": 0.10024,
+    "tiles_bytes": 61968,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T00:50:00Z",
+    "frame_time": 1798764600,
+    "echo_frac": 0.10025,
+    "tiles_bytes": 61788,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T01:00:00Z",
+    "frame_time": 1798765200,
+    "echo_frac": 0.10096,
+    "tiles_bytes": 61950,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T01:10:00Z",
+    "frame_time": 1798765800,
+    "echo_frac": 0.10128,
+    "tiles_bytes": 62217,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T01:20:00Z",
+    "frame_time": 1798766400,
+    "echo_frac": 0.10094,
+    "tiles_bytes": 62002,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T01:30:00Z",
+    "frame_time": 1798767000,
+    "echo_frac": 0.10164,
+    "tiles_bytes": 62082,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T01:40:00Z",
+    "frame_time": 1798767600,
+    "echo_frac": 0.10181,
+    "tiles_bytes": 62186,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T01:50:00Z",
+    "frame_time": 1798768200,
+    "echo_frac": 0.10148,
+    "tiles_bytes": 62091,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T02:00:00Z",
+    "frame_time": 1798768800,
+    "echo_frac": 0.10128,
+    "tiles_bytes": 61883,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T02:10:00Z",
+    "frame_time": 1798769400,
+    "echo_frac": 0.10234,
+    "tiles_bytes": 62272,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T02:20:00Z",
+    "frame_time": 1798770000,
+    "echo_frac": 0.10181,
+    "tiles_bytes": 61804,
     "n_tiles": 6,
     "kind": "past"
    }
@@ -32546,11 +33012,11 @@
   "n_models_available": 2
  },
  "status": {
-  "generated_at": "2027-01-01T02:19:12Z",
+  "generated_at": "2027-01-01T02:29:45Z",
   "freshness": {
    "state": "LIVE",
-   "age_s": 715.9,
-   "as_of_utc": "2026-12-31T17:01:55Z",
+   "age_s": 675.0,
+   "as_of_utc": "2027-01-01T02:21:14Z",
    "thresholds": {
     "delayed_max_s": 3600,
     "live_max_s": 900,
@@ -32585,10 +33051,10 @@
     "id": "recorder",
     "n": 3,
     "label": "Stato recorder",
-    "value": "Operativo · 135 frame",
+    "value": "Operativo · 191 frame",
     "state": "Operativo",
     "color": "green",
-    "detail": "RainViewer 135 frame (ultimo 2026-12-31 17:00 UTC) · DWD ultimo XML meso_20261231_1330.xml · radar archive ok 310 / error 0 · last_run errors 0",
+    "detail": "RainViewer 191 frame (ultimo 2027-01-01 02:20 UTC) · DWD ultimo XML meso_20261231_1330.xml · radar archive ok 422 / error 0 · last_run errors 0",
     "source": "data/rainviewer/*.jsonl; data/structure_ml/recorder_state.json; data/radar_archive/index.json",
     "tip": "Recorder RainViewer, DWD meso e archivio radar SRI."
    },
@@ -32596,10 +33062,10 @@
     "id": "data_freshness",
     "n": 4,
     "label": "Ultimo aggiornamento dati",
-    "value": "LIVE · 11.9 min",
+    "value": "LIVE · 11.2 min",
     "state": "Operativo",
     "color": "green",
-    "detail": "Freschezza calcolata su data/radar_archive/index.json (as_of 2026-12-31 17:01 UTC); soglie: LIVE ≤ 900 s, RECENT ≤ 1800 s, DELAYED ≤ 3600 s, oltre = STALE.",
+    "detail": "Freschezza calcolata su data/radar_archive/index.json (as_of 2027-01-01 02:21 UTC); soglie: LIVE ≤ 900 s, RECENT ≤ 1800 s, DELAYED ≤ 3600 s, oltre = STALE.",
     "source": "data/radar_archive/index.json (freshness); fallback timestamps dati",
     "tip": "Stato freschezza: LIVE / RECENT / DELAYED / STALE / MISSING / ERROR."
    },
@@ -32640,10 +33106,10 @@
     "id": "frames_available",
     "n": 8,
     "label": "Numero di frame disponibili",
-    "value": "310 frame radar",
+    "value": "422 frame radar",
     "state": "Operativo",
     "color": "green",
-    "detail": "Radar SRI 310 frame · RainViewer 135 frame · REAL_RADAR 810 frame (81 gg)",
+    "detail": "Radar SRI 422 frame · RainViewer 191 frame · REAL_RADAR 810 frame (81 gg)",
     "source": "data/radar_archive/index.json; data/rainviewer/; data/datasets/real_radar/manifest.json",
     "tip": "Disponibilita' dei dati radar (non e' una promozione del modello)."
    },
@@ -32673,10 +33139,10 @@
     "id": "acquisition_quality",
     "n": 11,
     "label": "Qualità delle acquisizioni",
-    "value": "ok 310 · problemi 0",
+    "value": "ok 422 · problemi 0",
     "state": "Operativo",
     "color": "green",
-    "detail": "Archivio radar SRI: ok 310, error 0, qc_failed 0, missing 0, slot_mismatch 0, gap 0, longest_gap 0 s. Ultimo tentativo: ok · 2026-12-31T16:50:00Z.",
+    "detail": "Archivio radar SRI: ok 422, error 0, qc_failed 0, missing 0, slot_mismatch 0, gap 0, longest_gap 0 s. Ultimo tentativo: ok · 2027-01-01T02:10:00Z.",
     "source": "data/radar_archive/index.json",
     "tip": "Qualita' delle acquisizioni radar; errori => rosso."
    },
@@ -32684,7 +33150,7 @@
     "id": "live_shadow",
     "n": 12,
     "label": "Stato LIVE_SHADOW",
-    "value": "80 previsioni · 8 verificate",
+    "value": "160 previsioni · 120 verificate",
     "state": "Operativo",
     "color": "green",
     "detail": "Manifest: active_shadow_predictions. Lotti live di training (NON LIVE_SHADOW): legacy 8 lotti / 32 campioni; multi-lead 8 record (2026-12-28, 2026-12-29).",
@@ -34093,18 +34559,18 @@
    "live_shadow": {
     "manifest_available": true,
     "status": "active_shadow_predictions",
-    "predictions_total": 80,
-    "verified_total": 8,
-    "pending_total": 72,
-    "predictions_file_rows": 80,
-    "verified_file_rows": 8,
+    "predictions_total": 160,
+    "verified_total": 120,
+    "pending_total": 40,
+    "predictions_file_rows": 160,
+    "verified_file_rows": 120,
     "rules": [
      "una previsione resta pending finche' il frame target non e' osservato e valido nell'archivio",
      "target mancante non diventa zero: nessuna metrica finche' il frame non esiste",
      "i record verificati non entrano nel training automatico"
     ],
     "note": null,
-    "updated_at": "2026-12-31T15:37:26Z",
+    "updated_at": "2027-01-01T02:04:15Z",
     "leads_recorded": [
      5,
      10,
@@ -34122,34 +34588,114 @@
     ],
     "verified_summary": {
      "available": true,
-     "n": 8,
+     "n": 120,
      "leads": [
       {
        "lead_min": 5,
-       "n": 4,
-       "mse_model_q2": 128.8467,
-       "mse_persistence_q2": 128.5293,
-       "delta_mse_q2": -0.3174,
-       "skill": -0.002469,
-       "mae_model_q": 4.5225,
-       "mae_persistence_q": 3.9668
+       "n": 12,
+       "mse_model_q2": 43.6686,
+       "mse_persistence_q2": 43.1357,
+       "delta_mse_q2": -0.5329,
+       "skill": -0.012353,
+       "mae_model_q": 1.7507,
+       "mae_persistence_q": 1.3441
       },
       {
        "lead_min": 10,
-       "n": 4,
-       "mse_model_q2": 391.0264,
-       "mse_persistence_q2": 352.0127,
-       "delta_mse_q2": -39.0137,
-       "skill": -0.11083,
-       "mae_model_q": 9.501,
-       "mae_persistence_q": 7.7822
+       "n": 12,
+       "mse_model_q2": 134.1221,
+       "mse_persistence_q2": 118.0394,
+       "delta_mse_q2": -16.0827,
+       "skill": -0.136249,
+       "mae_model_q": 4.1514,
+       "mae_persistence_q": 2.6442
+      },
+      {
+       "lead_min": 15,
+       "n": 12,
+       "mse_model_q2": 124.1999,
+       "mse_persistence_q2": 129.0889,
+       "delta_mse_q2": 4.889,
+       "skill": 0.037873,
+       "mae_model_q": 2.7891,
+       "mae_persistence_q": 2.6553
+      },
+      {
+       "lead_min": 20,
+       "n": 12,
+       "mse_model_q2": 83.1856,
+       "mse_persistence_q2": 105.903,
+       "delta_mse_q2": 22.7174,
+       "skill": 0.214512,
+       "mae_model_q": 1.9225,
+       "mae_persistence_q": 2.2174
+      },
+      {
+       "lead_min": 25,
+       "n": 12,
+       "mse_model_q2": 134.7018,
+       "mse_persistence_q2": 61.8369,
+       "delta_mse_q2": -72.8649,
+       "skill": -1.17834,
+       "mae_model_q": 6.3503,
+       "mae_persistence_q": 1.7855
+      },
+      {
+       "lead_min": 30,
+       "n": 12,
+       "mse_model_q2": 49.2363,
+       "mse_persistence_q2": 41.501,
+       "delta_mse_q2": -7.7354,
+       "skill": -0.18639,
+       "mae_model_q": 2.2409,
+       "mae_persistence_q": 1.5186
+      },
+      {
+       "lead_min": 35,
+       "n": 12,
+       "mse_model_q2": 29.1667,
+       "mse_persistence_q2": 41.0882,
+       "delta_mse_q2": 11.9215,
+       "skill": 0.290145,
+       "mae_model_q": 1.3737,
+       "mae_persistence_q": 1.5335
+      },
+      {
+       "lead_min": 40,
+       "n": 12,
+       "mse_model_q2": 193.3568,
+       "mse_persistence_q2": 49.7288,
+       "delta_mse_q2": -143.6279,
+       "skill": -2.888222,
+       "mae_model_q": 8.6842,
+       "mae_persistence_q": 1.8037
+      },
+      {
+       "lead_min": 45,
+       "n": 12,
+       "mse_model_q2": 80.7529,
+       "mse_persistence_q2": 90.5075,
+       "delta_mse_q2": 9.7546,
+       "skill": 0.107776,
+       "mae_model_q": 2.6924,
+       "mae_persistence_q": 2.3734
+      },
+      {
+       "lead_min": 60,
+       "n": 12,
+       "mse_model_q2": 188.0765,
+       "mse_persistence_q2": 154.972,
+       "delta_mse_q2": -33.1045,
+       "skill": -0.213616,
+       "mae_model_q": 5.6507,
+       "mae_persistence_q": 3.7838
       }
      ],
      "models": [
       "nowcast_ml_real-20261231T152909Z"
      ],
      "first_issue": "2026-12-31T15:10:00Z",
-     "last_issue": "2026-12-31T15:10:00Z",
+     "last_issue": "2026-12-31T21:10:00Z",
      "note": "campione LIVE_SHADOW verificato molto piccolo: descrittivo, non conclusivo, nessuna promozione."
     }
    },
@@ -36083,20 +36629,20 @@
   "radar_archive": {
    "available": true,
    "counts": {
-    "bytes_ok": 25768690,
-    "days": 2,
+    "bytes_ok": 31711452,
+    "days": 3,
     "error": 0,
     "longest_gap_s": 0,
     "missing": 0,
     "n_gaps": 0,
     "n_missing_slots_between_ok": 0,
-    "ok": 310,
+    "ok": 422,
     "qc_failed": 0,
     "slot_mismatch": 0
    },
    "freshness": {
-    "age_s": 715.9,
-    "as_of_utc": "2026-12-31T17:01:55Z",
+    "age_s": 675.0,
+    "as_of_utc": "2027-01-01T02:21:14Z",
     "state": "LIVE",
     "thresholds_s": {
      "delayed_max_s": 3600,
@@ -36104,15 +36650,15 @@
      "recent_max_s": 1800
     }
    },
-   "last_valid_frame_id": "sri_20261231T165000Z",
-   "last_valid_slot_utc": "2026-12-31T16:50:00Z",
+   "last_valid_frame_id": "sri_20270101T021000Z",
+   "last_valid_slot_utc": "2027-01-01T02:10:00Z",
    "last_attempt": {
-    "at": "2026-12-31T17:01:55Z",
+    "at": "2027-01-01T02:21:14Z",
     "error": null,
-    "slot_utc": "2026-12-31T16:50:00Z",
+    "slot_utc": "2027-01-01T02:10:00Z",
     "status": "ok"
    },
-   "updated_at": "2026-12-31T17:01:55Z",
+   "updated_at": "2027-01-01T02:21:14Z",
    "retention_days": 45
   },
   "limits": [

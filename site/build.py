@@ -2509,7 +2509,7 @@ def render_page(data):
         '<p class="note small" id="a-sample-caption" role="note"><strong>Campioni di esempio (non l\'intero dataset):</strong> '
         '4/giorno del seed (validazione, 16 gg) + 8/giorno live (2 gg) = 80 campioni mostrati. '
         'Il dataset completo del training è <strong>1.944 campioni = 81 giorni × 4 emissioni × 6 patch da 16×16 km</strong>: '
-        'il modello lavora a patch, non sull\'intera Italia (24 patch/giorno su 2.610 tile, ≈ 0,9%). '
+        'il modello lavora a patch, non sull\'intera Italia (24 patch/giorno da 16×16 km ≈ 2% della terra italiana, su 2.610 tile). '
         'I campioni qui mostrati vengono dal <strong>modello seed legacy +5 min</strong> <code>' + esc(_smodel) + '</code> e dai lotti live — '
         '<strong>NON</strong> dal modello multi-lead né dal modello reale 3A <code>nowcast_ml_real-20261231T152909Z</code> '
         '(valutato nella scheda <button type="button" class="linkbtn" data-goto="italia">Italia</button>, selettore «Modelli valutati»).</p>\n')
