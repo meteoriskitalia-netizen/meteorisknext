@@ -1,6 +1,6 @@
 {
  "schema": "structure_ml_recorder_state_v2",
- "last_meso_file": "meso_20270101_1955.xml",
+ "last_meso_file": "meso_20270101_2005.xml",
  "processed_events": [
   "dwd-asb-20261231T212000Z-8a7e28",
   "dwd-boo-20261231T171000Z-c7b519",
@@ -26,6 +26,7 @@
   "dwd-hnr-20261231T174500Z-3ae852",
   "dwd-hnr-20261231T175000Z-1d1b6f",
   "dwd-isn-20261231T124500Z-e48338",
+  "dwd-isn-20270101T200000Z-9b3d64",
   "dwd-mem-20261231T133500Z-07a590",
   "dwd-mem-20261231T134000Z-28010c",
   "dwd-mem-20270101T183500Z-873e16",
@@ -38,26 +39,26 @@
  "event_attempts": {},
  "file_attempts": {},
  "failed_files": [],
- "updated_at": "2027-01-01T20:01:53Z",
+ "updated_at": "2027-01-01T20:11:30Z",
  "last_run": {
   "listing_files": 576,
   "new_files": 2,
   "fetched_ok": 2,
   "fetch_failed": 0,
-  "xml_empty": 2,
-  "xml_with_events": 0,
+  "xml_empty": 1,
+  "xml_with_events": 1,
   "xml_parse_errors": 0,
-  "raw_xml_saved": 0,
-  "events_found": 0,
-  "events_new": 0,
+  "raw_xml_saved": 1,
+  "events_found": 1,
+  "events_new": 1,
   "events_processed": 0,
-  "events_no_cells": 0,
+  "events_no_cells": 1,
   "events_retryable_failed": 0,
   "events_permanently_failed": 0,
   "errors": 0,
-  "finished_at": "2027-01-01T20:01:53Z",
-  "started_at": "2027-01-01T20:01:52Z",
-  "state_last_meso_file": "meso_20270101_1955.xml",
-  "independent_events": 14
+  "finished_at": "2027-01-01T20:11:30Z",
+  "started_at": "2027-01-01T20:11:21Z",
+  "state_last_meso_file": "meso_20270101_2005.xml",
+  "independent_events": 15
  }
 }

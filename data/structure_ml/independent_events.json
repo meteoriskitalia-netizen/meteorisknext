@@ -1,13 +1,13 @@
 {
  "schema": "structure_ml_independent_events_v1",
- "generated_at_utc": "2027-01-01T20:01:53Z",
+ "generated_at_utc": "2027-01-01T20:11:30Z",
  "parameters": {
   "link_km": 20.0,
   "link_min": 30.0,
   "status": "provisional_operational_design_value_to_validate_on_real_tracks"
  },
- "n_observations": 31,
- "n_independent_events": 14,
+ "n_observations": 32,
+ "n_independent_events": 15,
  "events": [
   {
    "event_id": "indep-20261231T124500Z-isn-bd70b66b",
@@ -642,6 +642,38 @@
      "intensity": 1.0
     }
    ]
+  },
+  {
+   "event_id": "indep-20270101T200000Z-isn-fd67785e",
+   "first_seen_utc": "2027-01-01T20:00:00Z",
+   "last_seen_utc": "2027-01-01T20:00:00Z",
+   "n_observations": 1,
+   "sites": [
+    "isn"
+   ],
+   "dwd_event_ids": [
+    "34"
+   ],
+   "dwd_id_changes_within_event": 0,
+   "lat_min": 48.28711,
+   "lat_max": 48.28711,
+   "lon_min": 11.85983,
+   "lon_max": 11.85983,
+   "intensities": [
+    2.0
+   ],
+   "members": [
+    {
+     "key": "dwd-isn-20270101T200000Z-9b3d64",
+     "time_utc": "2027-01-01T20:00:00Z",
+     "site": "isn",
+     "lat": 48.28711,
+     "lon": 11.85983,
+     "dwd_event_id": "34",
+     "file": "meso_20270101_2000.xml",
+     "intensity": 2.0
+    }
+   ]
   }
  ],
  "merge_relations": [],
@@ -700,6 +732,7 @@
   "dwd-hnr-20261231T174500Z-3ae852": "indep-20261231T170500Z-hnr-c641f4f2",
   "dwd-hnr-20261231T175000Z-1d1b6f": "indep-20261231T170500Z-hnr-c641f4f2",
   "dwd-isn-20261231T124500Z-e48338": "indep-20261231T124500Z-isn-bd70b66b",
+  "dwd-isn-20270101T200000Z-9b3d64": "indep-20270101T200000Z-isn-fd67785e",
   "dwd-mem-20261231T133500Z-07a590": "indep-20261231T133500Z-mem-5dd532d6",
   "dwd-mem-20261231T134000Z-28010c": "indep-20261231T133500Z-mem-5dd532d6",
   "dwd-mem-20270101T183500Z-873e16": "indep-20270101T183500Z-mem-e2885b76",
