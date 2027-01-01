@@ -1,6 +1,6 @@
 # MeteoRisk Next — Continuous Learning — Report ciclo
 
-**Run:** `cont-20270101T105149Z` · **Generato:** 2027-01-01T10:51:49Z · **Stato:** `completed` · **Durata:** 25.3s
+**Run:** `cont-20270101T111727Z` · **Generato:** 2027-01-01T11:17:27Z · **Stato:** `completed` · **Durata:** 0.3s
 
 > Tutti i modelli prodotti restano **EXPERIMENTAL (livello 1)**: `active=false`, `promoted=false`. Nessuna promozione automatica; il test congelato non e' usato per la decisione.
 
@@ -9,31 +9,21 @@
 | Attivita' | Due | Eseguita | Stato | Motivo |
 |---|---|---|---|---|
 | `data_qc` | True | True | ok | interval_zero_always_when_cycle_runs |
-| `train_nowcast` | True | True | executed | interval_elapsed (22189s >= 21600s) |
-| `train_structure` | False | False | skipped_not_due | cooldown (27022s < 86400s) |
-| `shadow_eval` | False | False | skipped_not_due | cooldown (5997s < 7200s) |
-| `report` | False | True | executed | cooldown (5997s < 21600s) |
-| `cleanup_retention` | False | False | skipped_not_due | cooldown (67305s < 86400s) |
+| `train_nowcast` | False | False | skipped_not_due | cooldown (1538s < 21600s) |
+| `train_structure` | False | False | skipped_not_due | cooldown (28560s < 86400s) |
+| `shadow_eval` | True | True | executed | interval_elapsed (7535s >= 7200s) |
+| `report` | False | True | executed | cooldown (1538s < 21600s) |
+| `cleanup_retention` | False | False | skipped_not_due | cooldown (68843s < 86400s) |
 
 ## Rilevamento dati
 
-- Archivio radar: ultimo slot valido `2027-01-01T10:40:00Z`, frame ok 524, nuovo rispetto all'ultimo processato: **True** (new_slots_since_last_processed)
+- Archivio radar: ultimo slot valido `2027-01-01T11:05:00Z`, frame ok 529, nuovo rispetto all'ultimo processato: **True** (new_slots_since_last_processed)
 - Motore B struttura: nuovo: **False** (no_new_structure_data_since_last_cycle), celle reali 197, eventi 29
 
 ## QC
 
 - QC rapido: **True** (checks: {'frozen_datasets_sha256': True, 'archive_index_exists': True, 'archive_qc_failed_ok': True, 'archive_slot_mismatch_ok': True, 'archive_errors_ok': True, 'archive_has_frames': True, 'structure_events_parse_ok': True, 'live_shadow_manifest_readable': True})
-- QC dataset recente: {'passed': True, 'checks': {'n_recent_ge_min': True, 'observed_targets_ge_min': True, 'input_valid_fraction_ge_min': True, 'recent_days_disjoint_from_frozen_eval': True}, 'reasons': [], 'n_recent_samples': 96, 'n_observed_lead_targets': 1126, 'input_valid_fraction': 0.996745, 'recent_days': ['2026-12-31', '2027-01-01'], 'overlap_days_with_frozen_eval': []}
-
-## Motore A — candidato `nowcast_cont-20270101T105149Z`
-
-- Checkpoint: `models/continuous/nowcast/nowcast_cont-20270101T105149Z/model.npz` (sha256 `41c5075f929ac7f5a8b3360b75551410a1e7d4c980fc3d771f74df3a6ecfbb02`, 306029 B), parent `nowcast_ml_real-20261231T152909Z`
-- Dataset: recenti 96 campioni (2) + replay 312 campioni (13 giorni); combinato 408 (15 giorni)
-- Lead utilizzabili: [5, 10, 15, 20, 25, 30, 35, 40, 45, 60]
-- VALIDATION (congelata): candidato MSE 289.1361 vs corrente 274.9771 (q², media lead); skill candidato -0.06254
-- Decisione: **keep_current_experimental** — candidate_does_not_beat_current_with_margin (guard=True, margine=0.01, CI95 delta corrente−candidato=[-48.6463, 28.6669])
-- `promoted=false`, `active=false`, `status=EXPERIMENTAL`; `test_used_for_decision=false`
-- TEST (diagnostico, mai usato per la decisione): MSE candidato 10.4718 vs corrente 12.4809 (Δ -2.0091 q²)
+- QC dataset recente: non eseguito
 
 ## Motore B — struttura
 
@@ -41,25 +31,20 @@
 
 ## LIVE_SHADOW (sola lettura)
 
-- Previsioni 200 · verificate 158 · pending 42
-- Verificati: MSE modello 91.6335 vs persistenza 70.1706 (Δ 21.4628 q²), skill -0.305867; issue distinte 4
+- Previsioni 240 · verificate 198 · pending 42
+- Verificati: MSE modello 73.455 vs persistenza 55.9947 (Δ 17.4603 q²), skill -0.31182; issue distinte 5
 - I record verificati non entrano nel training automatico.
-
-## Drift / limiti
-
-- Stato drift: **ok**, warning: []
-- Statistiche recenti: {'n_samples': 96, 'n_days': 2, 'input_valid_fraction': 0.996745, 'observed_target_pixels_valid': 287040, 'wet_fraction_observed_targets': 0.032915, 'mean_q_valid_input': 3.9348, 'mean_q_valid_input_std': 18.1601}
 
 ## 8 protezioni da regressione
 
-- `1_validation_test_congelati`: {'status': 'ok', 'detail': 'sha256 REAL_RADAR_TRAIN/VALIDATION/TEST verificati; validation/test mai usati in training; giorni recenti disgiunti da val/test', 'checks': {'frozen_datasets_sha256': True, 'archive_index_exists': True, 'archive_qc_failed_ok': True, 'archive_slot_mismatch_ok': True, 'archive_errors_ok': True, 'archive_has_frames': True, 'structure_events_parse_ok': True, 'live_shadow_manifest_readable': True, 'recent_dataset_qc': True}}
-- `2_replay_storico`: {'status': 'ok', 'detail': 'replay interi giorni dal solo REAL_RADAR_TRAIN congelato, quota 0.25, max 320 campioni'}
-- `3_guardia_non_regressione`: {'status': 'ok', 'detail': "guard rappresentativita' validation + margine 1.00% + CI95 bootstrap appaiato > 0; altrimenti tiene il corrente", 'decision': {'rule': 'diagnostic_non_regression_guard', 'diagnostic_only': True, 'gate_evaluated': False, 'multi_lead_pre_registered_gate_exists': False, 'pre_registered_rule_in_config': True, 'checks': {'n_val_samples_ge_min': True, 'n_val_days_ge_min': True, 'n_val_leads_ge_min': True, 'comparable_samples': True, 'paired_ci95_available': True}, 'validation_guard_passed': True, 'margin_rel': 0.01, 'candidate_val_mse_mean_leads': 289.1361, 'current_val_mse_mean_leads': 274.9771, 'delta_mse_candidate_minus_current': 14.159, 'relative_delta': 0.051492, 'beats_current_with_margin': False, 'paired_day_bootstrap_current_minus_candidate': {'n_days': 12, 'delta_mse_q': -9.124, 'ci90': [-43.0127, 24.4802], 'ci95': [-48.6463, 28.6669], 'std_q': 74.1674, 'unit': 'q^2', 'method': 'paired_day_bootstrap', 'delta_definition': 'MSE_current - MSE_candidate (day-equal-weight, mean over usable leads); >0 = candidate better', 'n_samples_used': 265}, 'ci95_current_minus_candidate_positive': False, 'require_ci95_upper_lt_zero': True, 'decision': 'keep_current_experimental', 'select_candidate_as_experimental_champion': False, 'reason': 'candidate_does_not_beat_current_with_margin', 'reasons': ['margin_not_met'], 'automatic_promotion': False, 'promoted': False, 'status_after': 'EXPERIMENTAL', 'test_used_for_decision': False, 'test_diagnostic_available': True, 'note': 'Confronto DIAGNOSTICO: nessuna soglia gate multi-lead pre-registrata esiste; la decisione elegge solo il champion sperimentale interno per il warm start. Nessuna promozione a SHADOW VALIDATED/OPERATIONAL CANDIDATE.'}}
+- `1_validation_test_congelati`: {'status': 'ok', 'detail': 'sha256 REAL_RADAR_TRAIN/VALIDATION/TEST verificati; validation/test mai usati in training; giorni recenti disgiunti da val/test', 'checks': {'frozen_datasets_sha256': True, 'archive_index_exists': True, 'archive_qc_failed_ok': True, 'archive_slot_mismatch_ok': True, 'archive_errors_ok': True, 'archive_has_frames': True, 'structure_events_parse_ok': True, 'live_shadow_manifest_readable': True}}
+- `2_replay_storico`: {'status': 'idle', 'detail': 'replay interi giorni dal solo REAL_RADAR_TRAIN congelato, quota 0.25, max 320 campioni'}
+- `3_guardia_non_regressione`: {'status': 'ok', 'detail': "guard rappresentativita' validation + margine 1.00% + CI95 bootstrap appaiato > 0; altrimenti tiene il corrente", 'decision': None}
 - `4_checkpoint_immutabili`: {'status': 'ok', 'detail': 'versioni nuove in models/continuous/<engine>/<version>/; se la versione esiste il salvataggio solleva errore; registry append-only con sha256', 'registry_entries': 4}
 - `5_test_indipendente_intatto`: {'status': 'ok', 'detail': 'TEST congelato non usato per training/selezione (test_used_for_selection=false); valutato solo se il guard di validation passa, come diagnostica', 'test_used_for_decision': False}
 - `6_nessuna_promozione_automatica`: {'status': 'ok', 'detail': 'status=EXPERIMENTAL, level=1, active=false, promoted=false, production_ready=false; file seed/legacy/produzione non modificati', 'automatic_promotion': False}
 - `7_rollback`: {'status': 'ok', 'detail': 'python -m src.continuous_cycle --root . --rollback <version> [--set-champion]; ripristino via checkpoint_guard.rollback_checkpoint con verifica sha256 e log'}
-- `8_monitoraggio_drift_limiti`: {'status': 'ok', 'detail': "statistiche recenti vs congelate (validita' input, frazione bagnata, q media) + limiti campioni/epoch; solo segnalazione", 'drift': {'recent': {'n_samples': 96, 'n_days': 2, 'input_valid_fraction': 0.996745, 'observed_target_pixels_valid': 287040, 'wet_fraction_observed_targets': 0.032915, 'mean_q_valid_input': 3.9348, 'mean_q_valid_input_std': 18.1601}, 'frozen_train': {'n_samples': 1272, 'n_days': 53, 'input_valid_fraction': 0.910775, 'observed_target_pixels_valid': 1107517, 'wet_fraction_observed_targets': 0.017424, 'mean_q_valid_input': 1.0734, 'mean_q_valid_input_std': 8.4201}, 'frozen_validation': {'n_samples': 288, 'n_days': 12, 'input_valid_fraction': 0.917055, 'observed_target_pixels_valid': 254064, 'wet_fraction_observed_targets': 0.087982, 'mean_q_valid_input': 6.0542, 'mean_q_valid_input_std': 20.7012}, 'ratios': {'frozen_train': {'wet_fraction_ratio': 1.8891, 'mean_q_ratio': 3.6657, 'input_valid_fraction_ratio': 1.0944}, 'frozen_validation': {'wet_fraction_ratio': 0.3741, 'mean_q_ratio': 0.6499, 'input_valid_fraction_ratio': 1.0869}}, 'warnings': [], 'status': 'ok', 'note': 'monitoraggio descrittivo; non modifica la decisione'}}
+- `8_monitoraggio_drift_limiti`: {'status': 'idle', 'detail': "statistiche recenti vs congelate (validita' input, frazione bagnata, q media) + limiti campioni/epoch; solo segnalazione", 'drift': None}
 
 ## Limiti dichiarati
 
