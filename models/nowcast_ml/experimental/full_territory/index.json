@@ -10,6 +10,16 @@
    "status": "EXPERIMENTAL",
    "active": false,
    "promoted": false
+  },
+  {
+   "model_version": "nowcast_ml_full-20270101T112429Z",
+   "created_at": "2027-01-01T11:24:29Z",
+   "checkpoint": "models/nowcast_ml/experimental/full_territory/nowcast_ml_full-20270101T112429Z/model.npz",
+   "checkpoint_sha256": "4a0432e82c32ad0bb0b301e8ee16cee585545ac15451de509082fb15fcdf033b",
+   "checkpoint_bytes": 291162,
+   "status": "EXPERIMENTAL",
+   "active": false,
+   "promoted": false
   }
  ]
 }

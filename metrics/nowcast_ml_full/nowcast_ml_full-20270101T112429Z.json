@@ -1,0 +1,1311 @@
+{
+ "schema": "meteorisk-nowcast-ml-full-training-v1",
+ "generated_at": "2027-01-01T11:24:29Z",
+ "model_version": "nowcast_ml_full-20270101T112429Z",
+ "checkpoint_sha256": "4a0432e82c32ad0bb0b301e8ee16cee585545ac15451de509082fb15fcdf033b",
+ "status": "EXPERIMENTAL",
+ "training": {
+  "epochs": [
+   {
+    "epoch": 1,
+    "issues": 15675,
+    "samples": 2006400,
+    "tiles_covered": 6600,
+    "tiles_per_tile_min": 239,
+    "tiles_per_tile_max": 374,
+    "tiles_per_tile_mean": 304.0,
+    "mean_loss": 0.000769,
+    "frames_total": 15840,
+    "frames_as_input": 15785,
+    "frames_as_target": 15675,
+    "frames_used_any": 15840,
+    "days": 55,
+    "elapsed_s": 177.4,
+    "rss_mb": 81.3,
+    "cumulative_s": 177.4,
+    "snapshot_file": "epoch_01.npz",
+    "snapshot_sha256": "633232ce191940050866fe68b6c81d1ac820ca3ca89058f5bb42d2b82175b053",
+    "snapshot_bytes": 289735,
+    "validation": {
+     "n_days": 12,
+     "n_issues": 36,
+     "elapsed_s": 30.8,
+     "scopes": {
+      "all": {
+       "skill_mean_leads": 0.048645,
+       "mse_model_q_mean_leads": 139.7166,
+       "mse_persistence_q_mean_leads": 146.8606,
+       "mae_model_q_mean_leads": 2.6155,
+       "mae_persistence_q_mean_leads": 2.7256,
+       "csi_mean_leads": {
+        "0.5": {
+         "ml_mean_leads": 0.4217,
+         "persistence_mean_leads": 0.5198,
+         "n_leads_ml_evaluable": 12
+        },
+        "2.0": {
+         "ml_mean_leads": 0.306,
+         "persistence_mean_leads": 0.401,
+         "n_leads_ml_evaluable": 12
+        },
+        "5.0": {
+         "ml_mean_leads": 0.1807,
+         "persistence_mean_leads": 0.2578,
+         "n_leads_ml_evaluable": 12
+        }
+       }
+      },
+      "land": {
+       "skill_mean_leads": 0.042852,
+       "mse_model_q_mean_leads": 196.4693,
+       "mse_persistence_q_mean_leads": 205.2653,
+       "mae_model_q_mean_leads": 3.4901,
+       "mae_persistence_q_mean_leads": 3.6088,
+       "csi_mean_leads": {
+        "0.5": {
+         "ml_mean_leads": 0.4314,
+         "persistence_mean_leads": 0.5343,
+         "n_leads_ml_evaluable": 12
+        },
+        "2.0": {
+         "ml_mean_leads": 0.314,
+         "persistence_mean_leads": 0.3993,
+         "n_leads_ml_evaluable": 12
+        },
+        "5.0": {
+         "ml_mean_leads": 0.2012,
+         "persistence_mean_leads": 0.2737,
+         "n_leads_ml_evaluable": 12
+        }
+       }
+      },
+      "sea": {
+       "skill_mean_leads": 0.053736,
+       "mse_model_q_mean_leads": 111.2317,
+       "mse_persistence_q_mean_leads": 117.5482,
+       "mae_model_q_mean_leads": 2.1767,
+       "mae_persistence_q_mean_leads": 2.2825,
+       "csi_mean_leads": {
+        "0.5": {
+         "ml_mean_leads": 0.4142,
+         "persistence_mean_leads": 0.5087,
+         "n_leads_ml_evaluable": 12
+        },
+        "2.0": {
+         "ml_mean_leads": 0.2993,
+         "persistence_mean_leads": 0.4024,
+         "n_leads_ml_evaluable": 12
+        },
+        "5.0": {
+         "ml_mean_leads": 0.1596,
+         "persistence_mean_leads": 0.2422,
+         "n_leads_ml_evaluable": 12
+        }
+       }
+      }
+     },
+     "skill_mean_leads_all": 0.048645,
+     "skill_mean_leads_land": 0.042852,
+     "skill_mean_leads_sea": 0.053736,
+     "leads_skill_all": [
+      [
+       5,
+       0.00791
+      ],
+      [
+       10,
+       0.030628
+      ],
+      [
+       15,
+       0.041059
+      ],
+      [
+       20,
+       0.055634
+      ],
+      [
+       25,
+       0.055563
+      ],
+      [
+       30,
+       0.052789
+      ],
+      [
+       35,
+       0.065175
+      ],
+      [
+       40,
+       0.052704
+      ],
+      [
+       45,
+       0.050246
+      ],
+      [
+       50,
+       0.050238
+      ],
+      [
+       55,
+       0.042707
+      ],
+      [
+       60,
+       0.04059
+      ]
+     ],
+     "leads_skill_land": [
+      [
+       5,
+       0.001703
+      ],
+      [
+       10,
+       0.025923
+      ],
+      [
+       15,
+       0.033828
+      ],
+      [
+       20,
+       0.046606
+      ],
+      [
+       25,
+       0.048131
+      ],
+      [
+       30,
+       0.049697
+      ],
+      [
+       35,
+       0.054843
+      ],
+      [
+       40,
+       0.051411
+      ],
+      [
+       45,
+       0.05183
+      ],
+      [
+       50,
+       0.049274
+      ],
+      [
+       55,
+       0.032339
+      ],
+      [
+       60,
+       0.028669
+      ]
+     ],
+     "leads_skill_sea": [
+      [
+       5,
+       0.013048
+      ],
+      [
+       10,
+       0.034734
+      ],
+      [
+       15,
+       0.047664
+      ],
+      [
+       20,
+       0.063768
+      ],
+      [
+       25,
+       0.062404
+      ],
+      [
+       30,
+       0.055604
+      ],
+      [
+       35,
+       0.0744
+      ],
+      [
+       40,
+       0.053834
+      ],
+      [
+       45,
+       0.048866
+      ],
+      [
+       50,
+       0.051057
+      ],
+      [
+       55,
+       0.051612
+      ],
+      [
+       60,
+       0.050639
+      ]
+     ],
+     "eval_elapsed_s": 30.8,
+     "stride": 96,
+     "offset": 0,
+     "n_days_expected": 12
+    }
+   },
+   {
+    "epoch": 2,
+    "issues": 15675,
+    "samples": 2006400,
+    "tiles_covered": 6600,
+    "tiles_per_tile_min": 235,
+    "tiles_per_tile_max": 370,
+    "tiles_per_tile_mean": 304.0,
+    "mean_loss": 0.00078,
+    "frames_total": 15840,
+    "frames_as_input": 15785,
+    "frames_as_target": 15675,
+    "frames_used_any": 15840,
+    "days": 55,
+    "elapsed_s": 168.8,
+    "rss_mb": 140.5,
+    "cumulative_s": 377.0,
+    "snapshot_file": "epoch_02.npz",
+    "snapshot_sha256": "fcfdbbe9d341982fc306a095c2f686f4e4b5550dd1ace50fb4bf635e637944da",
+    "snapshot_bytes": 288974,
+    "validation": {
+     "n_days": 12,
+     "n_issues": 36,
+     "elapsed_s": 29.6,
+     "scopes": {
+      "all": {
+       "skill_mean_leads": -0.010645,
+       "mse_model_q_mean_leads": 148.424,
+       "mse_persistence_q_mean_leads": 146.8606,
+       "mae_model_q_mean_leads": 2.7268,
+       "mae_persistence_q_mean_leads": 2.7256,
+       "csi_mean_leads": {
+        "0.5": {
+         "ml_mean_leads": 0.3898,
+         "persistence_mean_leads": 0.5198,
+         "n_leads_ml_evaluable": 12
+        },
+        "2.0": {
+         "ml_mean_leads": 0.2845,
+         "persistence_mean_leads": 0.401,
+         "n_leads_ml_evaluable": 12
+        },
+        "5.0": {
+         "ml_mean_leads": 0.1746,
+         "persistence_mean_leads": 0.2578,
+         "n_leads_ml_evaluable": 12
+        }
+       }
+      },
+      "land": {
+       "skill_mean_leads": -0.011063,
+       "mse_model_q_mean_leads": 207.5362,
+       "mse_persistence_q_mean_leads": 205.2653,
+       "mae_model_q_mean_leads": 3.6121,
+       "mae_persistence_q_mean_leads": 3.6088,
+       "csi_mean_leads": {
+        "0.5": {
+         "ml_mean_leads": 0.4003,
+         "persistence_mean_leads": 0.5343,
+         "n_leads_ml_evaluable": 12
+        },
+        "2.0": {
+         "ml_mean_leads": 0.2929,
+         "persistence_mean_leads": 0.3993,
+         "n_leads_ml_evaluable": 12
+        },
+        "5.0": {
+         "ml_mean_leads": 0.1929,
+         "persistence_mean_leads": 0.2737,
+         "n_leads_ml_evaluable": 12
+        }
+       }
+      },
+      "sea": {
+       "skill_mean_leads": -0.010236,
+       "mse_model_q_mean_leads": 118.7514,
+       "mse_persistence_q_mean_leads": 117.5482,
+       "mae_model_q_mean_leads": 2.2826,
+       "mae_persistence_q_mean_leads": 2.2825,
+       "csi_mean_leads": {
+        "0.5": {
+         "ml_mean_leads": 0.3816,
+         "persistence_mean_leads": 0.5087,
+         "n_leads_ml_evaluable": 12
+        },
+        "2.0": {
+         "ml_mean_leads": 0.2777,
+         "persistence_mean_leads": 0.4024,
+         "n_leads_ml_evaluable": 12
+        },
+        "5.0": {
+         "ml_mean_leads": 0.1559,
+         "persistence_mean_leads": 0.2422,
+         "n_leads_ml_evaluable": 12
+        }
+       }
+      }
+     },
+     "skill_mean_leads_all": -0.010645,
+     "skill_mean_leads_land": -0.011063,
+     "skill_mean_leads_sea": -0.010236,
+     "leads_skill_all": [
+      [
+       5,
+       -0.00936
+      ],
+      [
+       10,
+       -0.001694
+      ],
+      [
+       15,
+       0.029853
+      ],
+      [
+       20,
+       0.045836
+      ],
+      [
+       25,
+       0.053938
+      ],
+      [
+       30,
+       0.040964
+      ],
+      [
+       35,
+       0.025669
+      ],
+      [
+       40,
+       -0.008034
+      ],
+      [
+       45,
+       -0.004229
+      ],
+      [
+       50,
+       -0.041903
+      ],
+      [
+       55,
+       -0.082623
+      ],
+      [
+       60,
+       -0.0792
+      ]
+     ],
+     "leads_skill_land": [
+      [
+       5,
+       -0.010391
+      ],
+      [
+       10,
+       0.001277
+      ],
+      [
+       15,
+       0.024269
+      ],
+      [
+       20,
+       0.038751
+      ],
+      [
+       25,
+       0.046376
+      ],
+      [
+       30,
+       0.038496
+      ],
+      [
+       35,
+       0.016989
+      ],
+      [
+       40,
+       -0.00459
+      ],
+      [
+       45,
+       0.002435
+      ],
+      [
+       50,
+       -0.035768
+      ],
+      [
+       55,
+       -0.085072
+      ],
+      [
+       60,
+       -0.081703
+      ]
+     ],
+     "leads_skill_sea": [
+      [
+       5,
+       -0.008507
+      ],
+      [
+       10,
+       -0.004286
+      ],
+      [
+       15,
+       0.034954
+      ],
+      [
+       20,
+       0.052219
+      ],
+      [
+       25,
+       0.060898
+      ],
+      [
+       30,
+       0.043212
+      ],
+      [
+       35,
+       0.03342
+      ],
+      [
+       40,
+       -0.011044
+      ],
+      [
+       45,
+       -0.01003
+      ],
+      [
+       50,
+       -0.047118
+      ],
+      [
+       55,
+       -0.080521
+      ],
+      [
+       60,
+       -0.077091
+      ]
+     ],
+     "eval_elapsed_s": 29.6,
+     "stride": 96,
+     "offset": 0,
+     "n_days_expected": 12
+    }
+   },
+   {
+    "epoch": 3,
+    "issues": 15675,
+    "samples": 2006400,
+    "tiles_covered": 6600,
+    "tiles_per_tile_min": 235,
+    "tiles_per_tile_max": 371,
+    "tiles_per_tile_mean": 304.0,
+    "mean_loss": 0.000793,
+    "frames_total": 15840,
+    "frames_as_input": 15785,
+    "frames_as_target": 15675,
+    "frames_used_any": 15840,
+    "days": 55,
+    "elapsed_s": 170.1,
+    "rss_mb": 145.7,
+    "cumulative_s": 576.7,
+    "snapshot_file": "epoch_03.npz",
+    "snapshot_sha256": "a38fa4c720e3ce9734506c6dffc3c9df7c0963a57629a0ea01d387477f58f253",
+    "snapshot_bytes": 288053,
+    "validation": {
+     "n_days": 12,
+     "n_issues": 36,
+     "elapsed_s": 30.2,
+     "scopes": {
+      "all": {
+       "skill_mean_leads": -0.064063,
+       "mse_model_q_mean_leads": 156.269,
+       "mse_persistence_q_mean_leads": 146.8606,
+       "mae_model_q_mean_leads": 2.7571,
+       "mae_persistence_q_mean_leads": 2.7256,
+       "csi_mean_leads": {
+        "0.5": {
+         "ml_mean_leads": 0.3485,
+         "persistence_mean_leads": 0.5198,
+         "n_leads_ml_evaluable": 12
+        },
+        "2.0": {
+         "ml_mean_leads": 0.2489,
+         "persistence_mean_leads": 0.401,
+         "n_leads_ml_evaluable": 12
+        },
+        "5.0": {
+         "ml_mean_leads": 0.1511,
+         "persistence_mean_leads": 0.2578,
+         "n_leads_ml_evaluable": 12
+        }
+       }
+      },
+      "land": {
+       "skill_mean_leads": -0.060167,
+       "mse_model_q_mean_leads": 217.6155,
+       "mse_persistence_q_mean_leads": 205.2653,
+       "mae_model_q_mean_leads": 3.6603,
+       "mae_persistence_q_mean_leads": 3.6088,
+       "csi_mean_leads": {
+        "0.5": {
+         "ml_mean_leads": 0.3596,
+         "persistence_mean_leads": 0.5343,
+         "n_leads_ml_evaluable": 12
+        },
+        "2.0": {
+         "ml_mean_leads": 0.2586,
+         "persistence_mean_leads": 0.3993,
+         "n_leads_ml_evaluable": 12
+        },
+        "5.0": {
+         "ml_mean_leads": 0.169,
+         "persistence_mean_leads": 0.2737,
+         "n_leads_ml_evaluable": 12
+        }
+       }
+      },
+      "sea": {
+       "skill_mean_leads": -0.067433,
+       "mse_model_q_mean_leads": 125.4749,
+       "mse_persistence_q_mean_leads": 117.5482,
+       "mae_model_q_mean_leads": 2.3038,
+       "mae_persistence_q_mean_leads": 2.2825,
+       "csi_mean_leads": {
+        "0.5": {
+         "ml_mean_leads": 0.3399,
+         "persistence_mean_leads": 0.5087,
+         "n_leads_ml_evaluable": 12
+        },
+        "2.0": {
+         "ml_mean_leads": 0.2408,
+         "persistence_mean_leads": 0.4024,
+         "n_leads_ml_evaluable": 12
+        },
+        "5.0": {
+         "ml_mean_leads": 0.1327,
+         "persistence_mean_leads": 0.2422,
+         "n_leads_ml_evaluable": 12
+        }
+       }
+      }
+     },
+     "skill_mean_leads_all": -0.064063,
+     "skill_mean_leads_land": -0.060167,
+     "skill_mean_leads_sea": -0.067433,
+     "leads_skill_all": [
+      [
+       5,
+       0.011611
+      ],
+      [
+       10,
+       0.021352
+      ],
+      [
+       15,
+       0.038897
+      ],
+      [
+       20,
+       0.046047
+      ],
+      [
+       25,
+       0.019311
+      ],
+      [
+       30,
+       -0.022552
+      ],
+      [
+       35,
+       -0.055246
+      ],
+      [
+       40,
+       -0.093184
+      ],
+      [
+       45,
+       -0.122603
+      ],
+      [
+       50,
+       -0.124119
+      ],
+      [
+       55,
+       -0.123306
+      ],
+      [
+       60,
+       -0.116616
+      ]
+     ],
+     "leads_skill_land": [
+      [
+       5,
+       0.00958
+      ],
+      [
+       10,
+       0.020199
+      ],
+      [
+       15,
+       0.033708
+      ],
+      [
+       20,
+       0.038457
+      ],
+      [
+       25,
+       0.015861
+      ],
+      [
+       30,
+       -0.017046
+      ],
+      [
+       35,
+       -0.058237
+      ],
+      [
+       40,
+       -0.083167
+      ],
+      [
+       45,
+       -0.105753
+      ],
+      [
+       50,
+       -0.1118
+      ],
+      [
+       55,
+       -0.123718
+      ],
+      [
+       60,
+       -0.117398
+      ]
+     ],
+     "leads_skill_sea": [
+      [
+       5,
+       0.013292
+      ],
+      [
+       10,
+       0.022358
+      ],
+      [
+       15,
+       0.043637
+      ],
+      [
+       20,
+       0.052885
+      ],
+      [
+       25,
+       0.022487
+      ],
+      [
+       30,
+       -0.027565
+      ],
+      [
+       35,
+       -0.052576
+      ],
+      [
+       40,
+       -0.101939
+      ],
+      [
+       45,
+       -0.13727
+      ],
+      [
+       50,
+       -0.134588
+      ],
+      [
+       55,
+       -0.122952
+      ],
+      [
+       60,
+       -0.115957
+      ]
+     ],
+     "eval_elapsed_s": 30.2,
+     "stride": 96,
+     "offset": 0,
+     "n_days_expected": 12
+    }
+   },
+   {
+    "epoch": 4,
+    "issues": 15675,
+    "samples": 2006400,
+    "tiles_covered": 6600,
+    "tiles_per_tile_min": 239,
+    "tiles_per_tile_max": 373,
+    "tiles_per_tile_mean": 304.0,
+    "mean_loss": 0.000777,
+    "frames_total": 15840,
+    "frames_as_input": 15785,
+    "frames_as_target": 15675,
+    "frames_used_any": 15840,
+    "days": 55,
+    "elapsed_s": 170.8,
+    "rss_mb": 144.3,
+    "cumulative_s": 777.7,
+    "snapshot_file": "epoch_04.npz",
+    "snapshot_sha256": "2505e038d70b0fe280150bb515553fdad76df685e9aec0f4adef3ffb1fd62dbc",
+    "snapshot_bytes": 289320,
+    "validation": {
+     "n_days": 12,
+     "n_issues": 36,
+     "elapsed_s": 29.3,
+     "scopes": {
+      "all": {
+       "skill_mean_leads": -0.074769,
+       "mse_model_q_mean_leads": 157.8413,
+       "mse_persistence_q_mean_leads": 146.8606,
+       "mae_model_q_mean_leads": 2.7811,
+       "mae_persistence_q_mean_leads": 2.7256,
+       "csi_mean_leads": {
+        "0.5": {
+         "ml_mean_leads": 0.3268,
+         "persistence_mean_leads": 0.5198,
+         "n_leads_ml_evaluable": 12
+        },
+        "2.0": {
+         "ml_mean_leads": 0.2275,
+         "persistence_mean_leads": 0.401,
+         "n_leads_ml_evaluable": 12
+        },
+        "5.0": {
+         "ml_mean_leads": 0.134,
+         "persistence_mean_leads": 0.2578,
+         "n_leads_ml_evaluable": 12
+        }
+       }
+      },
+      "land": {
+       "skill_mean_leads": -0.071239,
+       "mse_model_q_mean_leads": 219.8882,
+       "mse_persistence_q_mean_leads": 205.2653,
+       "mae_model_q_mean_leads": 3.7,
+       "mae_persistence_q_mean_leads": 3.6088,
+       "csi_mean_leads": {
+        "0.5": {
+         "ml_mean_leads": 0.3379,
+         "persistence_mean_leads": 0.5343,
+         "n_leads_ml_evaluable": 12
+        },
+        "2.0": {
+         "ml_mean_leads": 0.2405,
+         "persistence_mean_leads": 0.3993,
+         "n_leads_ml_evaluable": 12
+        },
+        "5.0": {
+         "ml_mean_leads": 0.1528,
+         "persistence_mean_leads": 0.2737,
+         "n_leads_ml_evaluable": 12
+        }
+       }
+      },
+      "sea": {
+       "skill_mean_leads": -0.077846,
+       "mse_model_q_mean_leads": 126.6988,
+       "mse_persistence_q_mean_leads": 117.5482,
+       "mae_model_q_mean_leads": 2.32,
+       "mae_persistence_q_mean_leads": 2.2825,
+       "csi_mean_leads": {
+        "0.5": {
+         "ml_mean_leads": 0.3183,
+         "persistence_mean_leads": 0.5087,
+         "n_leads_ml_evaluable": 12
+        },
+        "2.0": {
+         "ml_mean_leads": 0.2168,
+         "persistence_mean_leads": 0.4024,
+         "n_leads_ml_evaluable": 12
+        },
+        "5.0": {
+         "ml_mean_leads": 0.1146,
+         "persistence_mean_leads": 0.2422,
+         "n_leads_ml_evaluable": 12
+        }
+       }
+      }
+     },
+     "skill_mean_leads_all": -0.074769,
+     "skill_mean_leads_land": -0.071239,
+     "skill_mean_leads_sea": -0.077846,
+     "leads_skill_all": [
+      [
+       5,
+       -0.004537
+      ],
+      [
+       10,
+       -0.006323
+      ],
+      [
+       15,
+       -0.020423
+      ],
+      [
+       20,
+       -0.026966
+      ],
+      [
+       25,
+       -0.05509
+      ],
+      [
+       30,
+       -0.085072
+      ],
+      [
+       35,
+       -0.082651
+      ],
+      [
+       40,
+       -0.101459
+      ],
+      [
+       45,
+       -0.101243
+      ],
+      [
+       50,
+       -0.092963
+      ],
+      [
+       55,
+       -0.08887
+      ],
+      [
+       60,
+       -0.085168
+      ]
+     ],
+     "leads_skill_land": [
+      [
+       5,
+       -0.011051
+      ],
+      [
+       10,
+       -0.009602
+      ],
+      [
+       15,
+       -0.024712
+      ],
+      [
+       20,
+       -0.033242
+      ],
+      [
+       25,
+       -0.053688
+      ],
+      [
+       30,
+       -0.074817
+      ],
+      [
+       35,
+       -0.084552
+      ],
+      [
+       40,
+       -0.090907
+      ],
+      [
+       45,
+       -0.085923
+      ],
+      [
+       50,
+       -0.082552
+      ],
+      [
+       55,
+       -0.090639
+      ],
+      [
+       60,
+       -0.086622
+      ]
+     ],
+     "leads_skill_sea": [
+      [
+       5,
+       0.000856
+      ],
+      [
+       10,
+       -0.003461
+      ],
+      [
+       15,
+       -0.016504
+      ],
+      [
+       20,
+       -0.021311
+      ],
+      [
+       25,
+       -0.056382
+      ],
+      [
+       30,
+       -0.094409
+      ],
+      [
+       35,
+       -0.080954
+      ],
+      [
+       40,
+       -0.110681
+      ],
+      [
+       45,
+       -0.11458
+      ],
+      [
+       50,
+       -0.101811
+      ],
+      [
+       55,
+       -0.087352
+      ],
+      [
+       60,
+       -0.083941
+      ]
+     ],
+     "eval_elapsed_s": 29.3,
+     "stride": 96,
+     "offset": 0,
+     "n_days_expected": 12
+    }
+   }
+  ],
+  "total_issues": 62700,
+  "total_samples": 8025600,
+  "elapsed_s": 807.1,
+  "warm_start": "checkpoint:arch_small_32_16.npz",
+  "init_metadata": {
+   "model_version": "nowcast_ml_real-20261231T152909Z",
+   "status": "EXPERIMENTAL"
+  },
+  "batch_tiles": 128,
+  "lr": 0.001,
+  "seed": 20261230,
+  "pixel_alpha": 0.0,
+  "lead_weights": [
+   1.0,
+   1.0,
+   1.0,
+   1.0499999523162842,
+   1.0499999523162842,
+   1.100000023841858,
+   1.100000023841858,
+   1.149999976158142,
+   1.149999976158142,
+   1.2000000476837158,
+   1.2000000476837158,
+   1.25
+  ],
+  "tile_selection": "deterministic uniform random subset from ALL 6600 tiles per issue (no exclusion)",
+  "issue_policy": "all 5-min slots T with T-10,T-5,T present and >=1 target T+5..T+60 (day-local)",
+  "grid_tiles": 6600,
+  "val_selection_metric": "val_skill_mean_leads_all",
+  "val_selection_criterion": "validation skill_mean_leads_all = 1 - mean_leads(MSE_model_q)/mean_leads(MSE_persistence_q) over all 6600 tiles; ties -> earliest epoch",
+  "best_validation_epoch": 1,
+  "selection": {
+   "criterion": "max validation skill_mean_leads_all = 1 - mean_leads(MSE_model_q)/mean_leads(MSE_persistence_q) over all 6600 tiles (all valid pixels); pre-declared before any test evaluation",
+   "selection_split": "val",
+   "test_used_for_selection": false,
+   "test_never_evaluated_during_training": true,
+   "val_days": [
+    "2026-10-30",
+    "2026-11-03",
+    "2026-11-07",
+    "2026-11-11",
+    "2026-11-13",
+    "2026-11-17",
+    "2026-11-19",
+    "2026-11-21",
+    "2026-11-23",
+    "2026-11-25",
+    "2026-11-27",
+    "2026-11-29"
+   ],
+   "val_schedule": {
+    "stride": 96,
+    "offset": 0,
+    "issues_per_day": null,
+    "n_issues": 36
+   },
+   "selected_epoch": 1,
+   "selected_validation_skill_all": 0.048645,
+   "selected_validation_skill_land": 0.042852,
+   "selected_validation_skill_sea": 0.053736,
+   "selected_snapshot_file": "epoch_01.npz",
+   "selected_snapshot_sha256": "633232ce191940050866fe68b6c81d1ac820ca3ca89058f5bb42d2b82175b053",
+   "tie_break": "earliest epoch on exact tie",
+   "curve": [
+    {
+     "epoch": 1,
+     "val_skill_mean_leads_all": 0.048645,
+     "val_skill_mean_leads_land": 0.042852,
+     "val_skill_mean_leads_sea": 0.053736,
+     "val_mse_model_q_mean_leads": 139.7166,
+     "val_mse_persistence_q_mean_leads": 146.8606,
+     "train_mean_loss": 0.000769,
+     "epoch_elapsed_s": 177.4,
+     "cumulative_s": 177.4,
+     "val_elapsed_s": 30.8,
+     "snapshot_sha256": "633232ce191940050866fe68b6c81d1ac820ca3ca89058f5bb42d2b82175b053"
+    },
+    {
+     "epoch": 2,
+     "val_skill_mean_leads_all": -0.010645,
+     "val_skill_mean_leads_land": -0.011063,
+     "val_skill_mean_leads_sea": -0.010236,
+     "val_mse_model_q_mean_leads": 148.424,
+     "val_mse_persistence_q_mean_leads": 146.8606,
+     "train_mean_loss": 0.00078,
+     "epoch_elapsed_s": 168.8,
+     "cumulative_s": 377.0,
+     "val_elapsed_s": 29.6,
+     "snapshot_sha256": "fcfdbbe9d341982fc306a095c2f686f4e4b5550dd1ace50fb4bf635e637944da"
+    },
+    {
+     "epoch": 3,
+     "val_skill_mean_leads_all": -0.064063,
+     "val_skill_mean_leads_land": -0.060167,
+     "val_skill_mean_leads_sea": -0.067433,
+     "val_mse_model_q_mean_leads": 156.269,
+     "val_mse_persistence_q_mean_leads": 146.8606,
+     "train_mean_loss": 0.000793,
+     "epoch_elapsed_s": 170.1,
+     "cumulative_s": 576.7,
+     "val_elapsed_s": 30.2,
+     "snapshot_sha256": "a38fa4c720e3ce9734506c6dffc3c9df7c0963a57629a0ea01d387477f58f253"
+    },
+    {
+     "epoch": 4,
+     "val_skill_mean_leads_all": -0.074769,
+     "val_skill_mean_leads_land": -0.071239,
+     "val_skill_mean_leads_sea": -0.077846,
+     "val_mse_model_q_mean_leads": 157.8413,
+     "val_mse_persistence_q_mean_leads": 146.8606,
+     "train_mean_loss": 0.000777,
+     "epoch_elapsed_s": 170.8,
+     "cumulative_s": 777.7,
+     "val_elapsed_s": 29.3,
+     "snapshot_sha256": "2505e038d70b0fe280150bb515553fdad76df685e9aec0f4adef3ffb1fd62dbc"
+    }
+   ],
+   "snapshots_local_name": "epoch_snapshots",
+   "snapshot_files_committed": false,
+   "no_lr_schedule": true,
+   "no_early_stopping": true
+  },
+  "selected_epoch": 1
+ },
+ "selection": {
+  "criterion": "max validation skill_mean_leads_all = 1 - mean_leads(MSE_model_q)/mean_leads(MSE_persistence_q) over all 6600 tiles (all valid pixels); pre-declared before any test evaluation",
+  "selection_split": "val",
+  "test_used_for_selection": false,
+  "test_never_evaluated_during_training": true,
+  "val_days": [
+   "2026-10-30",
+   "2026-11-03",
+   "2026-11-07",
+   "2026-11-11",
+   "2026-11-13",
+   "2026-11-17",
+   "2026-11-19",
+   "2026-11-21",
+   "2026-11-23",
+   "2026-11-25",
+   "2026-11-27",
+   "2026-11-29"
+  ],
+  "val_schedule": {
+   "stride": 96,
+   "offset": 0,
+   "issues_per_day": null,
+   "n_issues": 36
+  },
+  "selected_epoch": 1,
+  "selected_validation_skill_all": 0.048645,
+  "selected_validation_skill_land": 0.042852,
+  "selected_validation_skill_sea": 0.053736,
+  "selected_snapshot_file": "epoch_01.npz",
+  "selected_snapshot_sha256": "633232ce191940050866fe68b6c81d1ac820ca3ca89058f5bb42d2b82175b053",
+  "tie_break": "earliest epoch on exact tie",
+  "curve": [
+   {
+    "epoch": 1,
+    "val_skill_mean_leads_all": 0.048645,
+    "val_skill_mean_leads_land": 0.042852,
+    "val_skill_mean_leads_sea": 0.053736,
+    "val_mse_model_q_mean_leads": 139.7166,
+    "val_mse_persistence_q_mean_leads": 146.8606,
+    "train_mean_loss": 0.000769,
+    "epoch_elapsed_s": 177.4,
+    "cumulative_s": 177.4,
+    "val_elapsed_s": 30.8,
+    "snapshot_sha256": "633232ce191940050866fe68b6c81d1ac820ca3ca89058f5bb42d2b82175b053"
+   },
+   {
+    "epoch": 2,
+    "val_skill_mean_leads_all": -0.010645,
+    "val_skill_mean_leads_land": -0.011063,
+    "val_skill_mean_leads_sea": -0.010236,
+    "val_mse_model_q_mean_leads": 148.424,
+    "val_mse_persistence_q_mean_leads": 146.8606,
+    "train_mean_loss": 0.00078,
+    "epoch_elapsed_s": 168.8,
+    "cumulative_s": 377.0,
+    "val_elapsed_s": 29.6,
+    "snapshot_sha256": "fcfdbbe9d341982fc306a095c2f686f4e4b5550dd1ace50fb4bf635e637944da"
+   },
+   {
+    "epoch": 3,
+    "val_skill_mean_leads_all": -0.064063,
+    "val_skill_mean_leads_land": -0.060167,
+    "val_skill_mean_leads_sea": -0.067433,
+    "val_mse_model_q_mean_leads": 156.269,
+    "val_mse_persistence_q_mean_leads": 146.8606,
+    "train_mean_loss": 0.000793,
+    "epoch_elapsed_s": 170.1,
+    "cumulative_s": 576.7,
+    "val_elapsed_s": 30.2,
+    "snapshot_sha256": "a38fa4c720e3ce9734506c6dffc3c9df7c0963a57629a0ea01d387477f58f253"
+   },
+   {
+    "epoch": 4,
+    "val_skill_mean_leads_all": -0.074769,
+    "val_skill_mean_leads_land": -0.071239,
+    "val_skill_mean_leads_sea": -0.077846,
+    "val_mse_model_q_mean_leads": 157.8413,
+    "val_mse_persistence_q_mean_leads": 146.8606,
+    "train_mean_loss": 0.000777,
+    "epoch_elapsed_s": 170.8,
+    "cumulative_s": 777.7,
+    "val_elapsed_s": 29.3,
+    "snapshot_sha256": "2505e038d70b0fe280150bb515553fdad76df685e9aec0f4adef3ffb1fd62dbc"
+   }
+  ],
+  "snapshots_local_name": "epoch_snapshots",
+  "snapshot_files_committed": false,
+  "no_lr_schedule": true,
+  "no_early_stopping": true
+ },
+ "days_used": [
+  "2026-05-21",
+  "2026-05-23",
+  "2026-05-25",
+  "2026-05-27",
+  "2026-05-31",
+  "2026-06-02",
+  "2026-06-04",
+  "2026-06-06",
+  "2026-06-08",
+  "2026-06-18",
+  "2026-06-20",
+  "2026-06-22",
+  "2026-06-24",
+  "2026-06-26",
+  "2026-06-28",
+  "2026-06-30",
+  "2026-07-02",
+  "2026-07-04",
+  "2026-07-06",
+  "2026-07-10",
+  "2026-07-14",
+  "2026-07-18",
+  "2026-07-24",
+  "2026-07-26",
+  "2026-07-28",
+  "2026-07-30",
+  "2026-08-03",
+  "2026-08-05",
+  "2026-08-07",
+  "2026-08-15",
+  "2026-08-19",
+  "2026-08-23",
+  "2026-08-25",
+  "2026-08-27",
+  "2026-08-31",
+  "2026-09-04",
+  "2026-09-06",
+  "2026-09-08",
+  "2026-09-12",
+  "2026-09-16",
+  "2026-09-20",
+  "2026-09-22",
+  "2026-09-24",
+  "2026-09-26",
+  "2026-09-28",
+  "2026-10-02",
+  "2026-10-04",
+  "2026-10-10",
+  "2026-10-12",
+  "2026-10-14",
+  "2026-10-18",
+  "2026-10-24",
+  "2026-10-26",
+  "2026-12-30",
+  "2026-12-31"
+ ]
+}
