@@ -1,6 +1,6 @@
 # MeteoRisk Next — Continuous Learning — Report ciclo
 
-**Run:** `cont-20270101T153221Z` · **Generato:** 2027-01-01T15:32:21Z · **Stato:** `completed` · **Durata:** 0.5s
+**Run:** `cont-20270101T161153Z` · **Generato:** 2027-01-01T16:11:53Z · **Stato:** `completed` · **Durata:** 0.5s
 
 > Tutti i modelli prodotti restano **EXPERIMENTAL (livello 1)**: `active=false`, `promoted=false`. Nessuna promozione automatica; il test congelato non e' usato per la decisione.
 
@@ -9,15 +9,15 @@
 | Attivita' | Due | Eseguita | Stato | Motivo |
 |---|---|---|---|---|
 | `data_qc` | True | True | ok | interval_zero_always_when_cycle_runs |
-| `train_nowcast` | False | False | skipped_not_due | cooldown (16832s < 21600s) |
-| `train_structure` | False | False | skipped_not_due | cooldown (43854s < 86400s) |
-| `shadow_eval` | True | True | executed | interval_elapsed (7820s >= 7200s) |
-| `report` | False | True | executed | cooldown (7820s < 21600s) |
-| `cleanup_retention` | False | False | skipped_not_due | cooldown (84137s < 86400s) |
+| `train_nowcast` | False | False | skipped_not_due | cooldown (19204s < 21600s) |
+| `train_structure` | False | False | skipped_not_due | cooldown (46226s < 86400s) |
+| `shadow_eval` | False | False | skipped_not_due | cooldown (2372s < 7200s) |
+| `report` | False | True | executed | cooldown (2372s < 21600s) |
+| `cleanup_retention` | True | True | executed | interval_elapsed (86509s >= 86400s) |
 
 ## Rilevamento dati
 
-- Archivio radar: ultimo slot valido `2027-01-01T15:20:00Z`, frame ok 580, nuovo rispetto all'ultimo processato: **True** (new_slots_since_last_processed)
+- Archivio radar: ultimo slot valido `2027-01-01T16:00:00Z`, frame ok 588, nuovo rispetto all'ultimo processato: **True** (new_slots_since_last_processed)
 - Motore B struttura: nuovo: **False** (no_new_structure_data_since_last_cycle), celle reali 197, eventi 29
 
 ## QC
@@ -34,6 +34,10 @@
 - Previsioni 320 · verificate 274 · pending 46
 - Verificati: MSE modello 55.348 vs persistenza 43.3607 (Δ 11.9873 q²), skill -0.276455; issue distinte 7
 - I record verificati non entrano nel training automatico.
+
+## Pulizia / retention
+
+- Cancellati: []; storico tenuto: 15; checkpoint cancellati: 0
 
 ## 8 protezioni da regressione
 
