@@ -327,11 +327,14 @@ def _region_labels(mask):
 
         for a, b in pairs:
             union(a, b)
-        flat = labels.ravel()
-        for i, val in enumerate(flat):
+        # vectorised root remap (same result as remapping each pixel one by one,
+        # much faster than a Python loop over ~260k gates)
+        uniq = np.unique(labels)
+        lut = np.zeros(int(uniq.max()) + 1, dtype="int32") if uniq.size else np.zeros(1, dtype="int32")
+        for val in uniq:
             if val:
-                flat[i] = find(int(val))
-        labels = flat.reshape(labels.shape)
+                lut[int(val)] = find(int(val))
+        labels = lut[labels]
     return labels
 
 
@@ -372,32 +375,56 @@ def dealias_region_based(vrad, nyquist, *, fold_fraction, jump_factor, k_range,
             break
         ids.sort(key=lambda i: -int((labels == i).sum()))
         changed = 0
+        from scipy import ndimage as _ndi
+        nbr8 = np.ones((3, 3), dtype=bool)
+        # azimuth-wrapped padded view (row wrap, range edges invalid) built once
+        # per iteration; each region is processed on its bounding-box slice so
+        # the cost is proportional to the folded area, not to regions * grid.
+        H, W = v.shape
+        padded_lab = np.zeros((H + 2, W + 2), dtype=labels.dtype)
+        padded_lab[1:-1, 1:-1] = labels
+        padded_lab[0, 1:-1] = labels[-1]
+        padded_lab[-1, 1:-1] = labels[0]
+        padded_v = np.full((H + 2, W + 2), np.nan, dtype="float64")
+        padded_v[1:-1, 1:-1] = v
+        padded_v[0, 1:-1] = v[-1]
+        padded_v[-1, 1:-1] = v[0]
+        objects = _ndi.find_objects(labels)
         for rid in ids:
-            region = labels == rid
-            grown = np.zeros_like(region)
-            for dy in (-1, 0, 1):
-                for dx in (-1, 0, 1):
-                    if dx == 0 and dy == 0:
-                        continue
-                    shifted = np.roll(region, dy, axis=0)
-                    if dx > 0:
-                        shifted = np.concatenate(
-                            [np.zeros((shifted.shape[0], dx), dtype=bool),
-                             shifted[:, :-dx]], axis=1)
-                    elif dx < 0:
-                        shifted = np.concatenate(
-                            [shifted[:, -dx:],
-                             np.zeros((shifted.shape[0], -dx), dtype=bool)], axis=1)
-                    grown |= shifted
-            neigh = grown & ~region & finite
-            ref_vals = v[neigh]
+            sl = objects[rid - 1] if rid - 1 < len(objects) else None
+            if sl is None:
+                region = labels == rid
+                r0, r1, c0, c1 = 0, H, 0, W
+                sub_lab, sub_v = labels, v
+            else:
+                r0, r1 = sl[0].start, sl[0].stop
+                c0, c1 = sl[1].start, sl[1].stop
+                sub_lab = padded_lab[r0:r1 + 2, c0:c1 + 2]
+                sub_v = padded_v[r0:r1 + 2, c0:c1 + 2]
+            region = (sub_lab == rid)
+            grown = _ndi.binary_dilation(region, structure=nbr8)
+            neigh = grown & ~region & np.isfinite(sub_v)
+            ref_vals = sub_v[neigh]
             ref_vals = ref_vals[np.isfinite(ref_vals)]
             if ref_vals.size < int(min_reference_gates):
-                unresolved |= region
+                if sl is None:
+                    unresolved |= region
+                else:
+                    unresolved[r0:r1, c0:c1] |= region[1:-1, 1:-1]
                 out["notes"].append("region_%d_no_reference" % int(rid))
                 continue
             ref = float(np.median(ref_vals))
-            cur = v[region]
+            if sl is None:
+                cur = v[region]
+            else:
+                # original coordinates inside the bbox: sub index (i,j) maps to
+                # original (r0 + i - 1, c0 + j - 1)
+                ri, ci = np.where(region)
+                orow = r0 + ri - 1
+                ocol = c0 + ci - 1
+                ok = (orow >= 0) & (orow < H) & (ocol >= 0) & (ocol < W)
+                ri, ci, orow, ocol = ri[ok], ci[ok], orow[ok], ocol[ok]
+                cur = v[orow, ocol]
             cur = cur[np.isfinite(cur)]
             if cur.size == 0:
                 continue
@@ -406,8 +433,17 @@ def dealias_region_based(vrad, nyquist, *, fold_fraction, jump_factor, k_range,
                 d = abs(float(np.median(cur + k * interval)) - ref)
                 if best_d is None or d < best_d:
                     best_k, best_d = k, d
-            if best_k:
-                v[region] = v[region] + best_k * interval
+            if best_k and cur.size:
+                if sl is None:
+                    v[region] = v[region] + best_k * interval
+                else:
+                    v[orow, ocol] = v[orow, ocol] + best_k * interval
+                    padded_v[orow + 1, ocol + 1] = v[orow, ocol]
+                    # keep wrapped duplicate rows in sync
+                    at_bottom = orow == H - 1
+                    at_top = orow == 0
+                    padded_v[0, ocol[at_bottom] + 1] = v[H - 1, ocol[at_bottom]]
+                    padded_v[H + 1, ocol[at_top] + 1] = v[0, ocol[at_top]]
                 changed += 1
         new_folded = finite & (np.abs(v) > float(fold_fraction) * ni) & ~unresolved
         if not changed and np.array_equal(new_folded, folded):

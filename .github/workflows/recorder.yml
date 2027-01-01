@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "*/10 * * * *"
   workflow_dispatch:
+    inputs:
+      structure_max_events:
+        description: "Engine B: max new DWD mesocyclone events processed in this run (default 4)"
+        required: false
+        default: "4"
 
 permissions:
   contents: write
@@ -116,6 +121,34 @@ jobs:
             --max-backfill-slots 2016 --push-branch radar-archive \
             --retention-days 45 --soft-fail
 
+      - name: Record DWD mesocyclone events + Doppler weak L0 labels (Engine B)
+        # Engine B revival: every recorder.yml invocation (cron-job.org every
+        # 10 min + native cron) checks DWD mesocyclones (48 h listing), processes
+        # at most STRUCTURE_MAX_EVENTS new events (default 4) and writes compact
+        # cells/labels/features/manifests on main. Raw ODIM volumes go ONLY to
+        # the out-of-git stage _structure_stage (orphan branch below). Guarded
+        # by the repository variable MNEXT_STRUCTURE_RECORDER (set 'false' to
+        # disable without touching the workflow); soft-fail so RainViewer/SRI
+        # are never broken by DWD anomalies.
+        if: ${{ success() && vars.MNEXT_STRUCTURE_RECORDER != 'false' }}
+        continue-on-error: true
+        env:
+          STRUCTURE_MAX_EVENTS: ${{ github.event.inputs.structure_max_events || '4' }}
+          STRUCTURE_ARCHIVE_STAGE: _structure_stage
+        run: |
+          python -m engines.structure_ml.recorder --root . --max-events "${STRUCTURE_MAX_EVENTS}" \
+            --archive-stage _structure_stage --soft-fail
+
+      - name: Push Engine B raw volumes to orphan branch structure-archive
+        # Raw VRADH/DBZH volumes + full archive manifests: orphan branch only
+        # (no parent, --force-with-lease, retention 7 days computed on the path
+        # date). Never on main; soft-fail if the branch push fails.
+        if: ${{ success() && vars.MNEXT_STRUCTURE_RECORDER != 'false' }}
+        continue-on-error: true
+        run: |
+          python -m engines.structure_ml.archive_branch --repo-dir . --stage-dir _structure_stage \
+            --branch structure-archive --retention-days 7 --soft-fail
+
       - name: Commit archive if changed
         run: |
           set -euo pipefail
@@ -124,6 +157,9 @@ jobs:
           git add data/rainviewer
           if [ -d data/radar_archive ]; then
             git add data/radar_archive
+          fi
+          if [ -d data/structure_ml ]; then
+            git add data/structure_ml
           fi
           if git diff --cached --quiet; then
             echo "no new RainViewer frames or radar manifest changes"

@@ -28,8 +28,13 @@ def test_split_seed_and_real_never_mixed():
     assert all(r["origin"] == "recorded_dwd_event" for r in real)
     assert all(r["label_level"] == "L0" for r in real)
     assert all("label_semantics" in r for r in real)
-    # a positive per recorded event (proxy rule) and never mixed rows
-    assert sum(int(r["label"]) for r in real) == len(set(r["event"] for r in real))
+    # proxy rule: at most 1 positive per recorded event (some events may have
+    # no cell within 5 km after the revival accumulation), never mixed rows
+    by_ev = {}
+    for r in real:
+        by_ev.setdefault(r["event"], []).append(int(r["label"]))
+    assert all(sum(v) <= 1 for v in by_ev.values())
+    assert sum(sum(v) for v in by_ev.values()) == sum(int(r["label"]) for r in real)
     assert not ({r["event"] for r in seed} & {r["event"] for r in real})
 
 
@@ -48,12 +53,18 @@ def test_seed_independent_events_merge_2_and_3():
     assert {m["key"] for m in merged_members[0]["members"]} == {e2, e3}
 
 
-def test_real_recording_are_two_observations_of_one_independent_event():
+def test_real_recording_legacy_two_observations_are_one_independent_event():
+    # B2A historical check preserved after the revival recorder expands the
+    # recorded dataset: the two original B2A events (isn 12:45 + eis 12:50)
+    # must still resolve to the SAME independent event. Totals are no longer
+    # frozen at 2/1 because new events are appended by the recorder.
     sp = E.load_split(REPO)
     mp, rep = E.real_independent_event_map(REPO, sp["real_rows"])
-    assert len(set(mp.values())) == 1
-    assert rep["n_observations"] == 2
-    assert rep["n_independent_events"] == 1
+    legacy = [ev for ev in mp if ("20261231T124500Z" in ev or "20261231T125000Z" in ev)]
+    assert len(legacy) == 2
+    assert mp[legacy[0]] == mp[legacy[1]]
+    assert rep["n_observations"] >= 2
+    assert rep["n_independent_events"] >= 1
 
 
 # ---------------------------------------------------------------------------
@@ -172,11 +183,14 @@ def test_repo_run_seed_and_real_verdicts_non_conclusive(repo_run):
     assert leg["n_groups"] == 6
     assert abs(leg["models"]["logistic"]["roc_auc"] - 0.77451) < 1e-4
     rd = doc["datasets"]["real"]
-    assert rd["n_cells"] >= 19 and rd["n_positives"] == 2
-    assert rd["n_event_observations"] == 2 and rd["n_independent_events"] == 1
+    assert rd["n_cells"] >= 19 and rd["n_positives"] >= 2
+    assert rd["n_event_observations"] >= 2 and rd["n_independent_events"] >= 1
     assert rd["verdict"]["conclusive"] is False
     assert rd["verdict"]["verdict"] == E.VERDICT_INSUFFICIENT
-    assert rd["evaluation_independent_event_loeo"]["evaluable"] is False
+    # LOEO per independent event becomes evaluable once >=2 independent events
+    # exist; with the historical 1 event it was not evaluable.
+    assert rd["evaluation_independent_event_loeo"]["evaluable"] == (
+        rd["n_independent_events"] >= 2)
     # 9 classes never populated, binary L0 only
     cc = doc["class_coverage"]
     assert cc["populated_classes"] == 0 and len(cc["classes"]) == 9
@@ -192,8 +206,12 @@ def test_repo_run_doppler_experiment_and_no_distillation(repo_run):
         assert dd["distillation_authorized"] is False
         return
     assert dd["status"] == "executed"
-    assert dd["n_rows_complete_case"] >= 19
+    # F3B cache aligns only its original 19 cells; newer recorded cells are
+    # outside the F3B Doppler cache and never zero-filled inside it
+    assert dd["n_rows_aligned"] == 19
+    assert dd["n_rows_complete_case"] == 19
     assert dd["n_rows_excluded_missing_doppler"] == 0
+    assert repo_run["datasets"]["real"]["n_cells"] >= 19
     ev = dd["evaluation"]
     for m in ("logistic_dbzh_only", "mlp_dbzh_only",
               "logistic_dbzh_doppler", "mlp_dbzh_doppler"):

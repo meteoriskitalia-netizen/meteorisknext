@@ -7,6 +7,7 @@ venv/
 _radar_stage/
 _radar_archive/
 _continuous_work/
+_structure_stage/
 .DS_Store
 Thumbs.db
 # B2A radar archive: raw ODIM volumes and processed arrays are NEVER committed

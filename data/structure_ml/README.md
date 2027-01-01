@@ -24,3 +24,14 @@
   gli XML vuoti validi (173 B) sono solo contati. Fonte: DWD Open Data, CC BY 4.0.
 - `recorder_errors.jsonl` (se presente): log append-only degli errori di fetch/parse/process.
 - I volumi HDF5 grezzi (DBZH/VRADH) NON vengono committati: vedi `docs/MOTORE_B_RADAR_ARCHIVE.md`.
+
+
+## Revival (2027-01-01)
+
+- \labels/YYYY-MM.jsonl\: weak label L0 per cella (ontologia v1, 9 classi, evidenze) da Doppler reale + DBZH; validate con \labels.validate_label_record\.
+- \eatures/doppler_cells_YYYY-MM.jsonl\: misure Doppler per cella (bassa elevazione + elevazioni per coerenza verticale) e flag a quantile.
+- \calibration/scans_YYYY-MM.jsonl\ + \calibration/doppler_calibration_v1.json\: distribuzioni osservate dei quantili (nessuna soglia universale fissa).
+- \independent_events.json\: eventi indipendenti (regola provvisoria 20 km / 30 min) su tutti gli XML conservati.
+- \	racks/tracks_latest.json\: tracking base delle celle DBZH (parametri operativi dichiarati).
+- \datasets/\: nuovi dataset versionati (non sovrascrivono i precedenti).
+- I volumi HDF5 grezzi non sono qui: branch orphan \structure-archive\ (retention 7 giorni) via \engines/structure_ml/archive_branch.py\.

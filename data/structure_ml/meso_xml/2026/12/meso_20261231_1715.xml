@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<nowcast-data>
+  <radar-stations>ASB,BOO,ROS,HNR,UMD,PRO,ESS,FLD,DRS,NEU,NHB,OFT,EIS,TUR,ISN,FBG,MEM</radar-stations>
+  <event ID="3">
+    <time time-coordinate="UTC">2026-12-31T17:15:00</time>
+    <location>
+      <area>
+        <ellipse>
+          <moving-point>
+            <latitude>52.650185</latitude>
+            <longitude>9.571689</longitude>
+            <polar_motion>
+              <speed units="km/h">0.0</speed>
+            </polar_motion>
+          </moving-point>
+          <major_axis units="km">14.50</major_axis>
+          <minor_axis units="km">14.50</minor_axis>
+          <orientation units="degrees true">0</orientation>
+        </ellipse>
+      </area>
+    </location>
+    <nowcast-parameters>
+      <mesocyclone_shear_mean units="m/s/km">3.494723</mesocyclone_shear_mean>
+      <mesocyclone_shear_max units="m/s/km">7.260832</mesocyclone_shear_max>
+      <mesocyclone_momentum_mean units="m/s/km">89.382449</mesocyclone_momentum_mean>
+      <mesocyclone_momentum_max units="m/s/km">311.953403</mesocyclone_momentum_max>
+      <mesocyclone_diameter units="km">14.500000</mesocyclone_diameter>
+      <mesocyclone_diameter_equivalent units="km">9.528690</mesocyclone_diameter_equivalent>
+      <mesocyclone_top units="km">3.619723</mesocyclone_top>
+      <mesocyclone_base units="km">0.105209</mesocyclone_base>
+      <mesocyclone_echotop units="km">6.512640</mesocyclone_echotop>
+      <mesocyclone_vil units="kg/m*m">20.109484</mesocyclone_vil>
+      <mesocyclone_shear_vectors>59</mesocyclone_shear_vectors>
+      <mesocyclone_shear_features>6</mesocyclone_shear_features>
+      <elevations>
+        <elevation site="hnr" units="&#176;">0.5,2.5,3.5,4.5,5.5,8.0</elevation>
+      </elevations>
+      <mean_dbz units="DBZ">39.21</mean_dbz>
+      <max_dbz units="DBZ">59.88</max_dbz>
+      <mesocyclone_velocity_max units="m/s">14.277779</mesocyclone_velocity_max>
+      <mesocyclone_velocity_rotational_max units="m/s">12.939848</mesocyclone_velocity_rotational_max>
+      <mesocyclone_velocity_rotational_mean units="m/s">8.226938</mesocyclone_velocity_rotational_mean>
+      <mesocyclone_velocity_rotational_max_closest_to_ground units="m/s">11.601917</mesocyclone_velocity_rotational_max_closest_to_ground>
+      <meso_intensity>2</meso_intensity>
+    </nowcast-parameters>
+  </event>
+</nowcast-data>

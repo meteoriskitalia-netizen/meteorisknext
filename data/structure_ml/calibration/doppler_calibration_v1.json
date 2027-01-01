@@ -1,0 +1,179 @@
+{
+ "schema": "motore_b_doppler_calibration_v1",
+ "generated_at_utc": "2027-01-01T02:56:19Z",
+ "n_scans": 54,
+ "n_unique_scans": 52,
+ "n_events": 27,
+ "sites": [
+  "asb",
+  "boo",
+  "eis",
+  "ess",
+  "fld",
+  "hnr",
+  "mem",
+  "pro",
+  "umd"
+ ],
+ "elevations_deg": [
+  0.5,
+  1.5
+ ],
+ "dealias_status_counts": {
+  "unresolved": 54
+ },
+ "quantiles_requested": [
+  0.5,
+  0.9,
+  0.95,
+  0.99,
+  0.995,
+  0.999
+ ],
+ "per_quantile": {
+  "shear_abs_quantiles": {
+   "0.5000": {
+    "n_scans": 54,
+    "median": 0.4942,
+    "p10": 0.3691,
+    "p90": 0.9103,
+    "min": 0.2632,
+    "max": 1.1527
+   },
+   "0.9000": {
+    "n_scans": 54,
+    "median": 5.3651,
+    "p10": 2.7533,
+    "p90": 10.0951,
+    "min": 2.1424,
+    "max": 16.1024
+   },
+   "0.9500": {
+    "n_scans": 54,
+    "median": 10.0123,
+    "p10": 6.5943,
+    "p90": 23.482,
+    "min": 4.6611,
+    "max": 35.5916
+   },
+   "0.9900": {
+    "n_scans": 54,
+    "median": 39.2987,
+    "p10": 21.4414,
+    "p90": 65.5731,
+    "min": 16.7284,
+    "max": 82.6665
+   },
+   "0.9950": {
+    "n_scans": 54,
+    "median": 55.384,
+    "p10": 32.2109,
+    "p90": 86.9318,
+    "min": 24.7645,
+    "max": 104.41
+   },
+   "0.9990": {
+    "n_scans": 54,
+    "median": 100.3848,
+    "p10": 67.9907,
+    "p90": 140.8149,
+    "min": 45.4163,
+    "max": 181.1316
+   }
+  },
+  "dv_adjacent_quantiles": {
+   "0.5000": {
+    "n_scans": 54,
+    "median": 0.7149,
+    "p10": 0.5508,
+    "p90": 0.8399,
+    "min": 0.4297,
+    "max": 0.9805
+   },
+   "0.9000": {
+    "n_scans": 54,
+    "median": 2.5184,
+    "p10": 1.9532,
+    "p90": 17.3482,
+    "min": 1.5497,
+    "max": 18.9107
+   },
+   "0.9500": {
+    "n_scans": 54,
+    "median": 18.6305,
+    "p10": 15.0426,
+    "p90": 20.3131,
+    "min": 2.5698,
+    "max": 22.0866
+   },
+   "0.9900": {
+    "n_scans": 54,
+    "median": 35.9915,
+    "p10": 22.3194,
+    "p90": 45.0365,
+    "min": 20.8678,
+    "max": 45.3108
+   },
+   "0.9950": {
+    "n_scans": 54,
+    "median": 44.5095,
+    "p10": 33.0181,
+    "p90": 45.9619,
+    "min": 21.9535,
+    "max": 46.4821
+   },
+   "0.9990": {
+    "n_scans": 54,
+    "median": 47.5402,
+    "p10": 45.1766,
+    "p90": 49.4213,
+    "min": 43.2011,
+    "max": 61.5955
+   }
+  }
+ },
+ "per_elevation": {
+  "0.5": {
+   "n_scans": 27,
+   "shear_abs_quantiles": {
+    "0.5000": 0.4942,
+    "0.9000": 6.6181,
+    "0.9500": 12.5219,
+    "0.9900": 42.3598,
+    "0.9950": 61.9896,
+    "0.9990": 102.3742
+   },
+   "dv_adjacent_quantiles": {
+    "0.5000": 0.7617,
+    "0.9000": 15.3778,
+    "0.9500": 19.4342,
+    "0.9900": 41.2569,
+    "0.9950": 45.2671,
+    "0.9990": 48.2988
+   }
+  },
+  "1.5": {
+   "n_scans": 27,
+   "shear_abs_quantiles": {
+    "0.5000": 0.5119,
+    "0.9000": 4.0196,
+    "0.9500": 8.7247,
+    "0.9900": 38.7301,
+    "0.9950": 55.384,
+    "0.9990": 97.7617
+   },
+   "dv_adjacent_quantiles": {
+    "0.5000": 0.6211,
+    "0.9000": 2.3282,
+    "0.9500": 18.0201,
+    "0.9900": 33.8231,
+    "0.9950": 44.2521,
+    "0.9990": 46.8933
+   }
+  }
+ },
+ "notes": [
+  "Le soglie di label sono QUANTILI per scansione (non valori fissi): questo file riporta la distribuzione dei quantili osservati sui VRADH reali DWD.",
+  "I valori sono misure descrittive; la scelta del quantile e' una decisione scientifica configurabile in label_config_v1.json."
+ ]
+}

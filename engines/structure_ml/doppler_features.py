@@ -90,8 +90,11 @@ def cell_footprints(zscans, event_lat, event_lon, *, thr=None, min_area=None,
     mask = np.isfinite(grid["Z"]) & (grid["Z"] >= thr)
     lab, n = ndimage.label(mask, structure=np.ones((3, 3)))
     pix = grid["pix_km2"]
+    # odim.object_features rounds area_km2 to 2 decimals before the min_area
+    # filter: apply the same rounding here so cell order/count matches
+    # odim.volume_cells exactly (measured B2A/F3B edge case 2.995 -> 3.0 km2).
     cell_ids = [idx for idx in range(1, n + 1)
-                if float((lab == idx).sum()) * pix >= min_area]
+                if round(float((lab == idx).sum()) * pix, 2) >= min_area]
     return grid, lab, cell_ids
 
 

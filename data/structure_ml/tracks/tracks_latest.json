@@ -1,0 +1,5464 @@
+{
+ "schema": "motore_b_cell_tracks_v1",
+ "parameters": {
+  "max_dt_min": 15.0,
+  "max_dist_km": 15.0,
+  "status": "provisional_operational_design_value_to_validate_on_real_tracks"
+ },
+ "n_cells": 197,
+ "n_tracks": 136,
+ "n_tracks_multi_detection": 36,
+ "tracks": [
+  {
+   "track_id": "trk-isn-0001",
+   "site": "isn",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T12:45:00Z",
+   "last_seen_utc": "2026-12-31T12:45:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 0,
+   "max_dbz_max": 36.9,
+   "detections": [
+    {
+     "event": "dwd-isn-20261231T124500Z-e48338",
+     "event_time_utc": "2026-12-31T12:45:00Z",
+     "lat": 47.8474,
+     "lon": 11.8416,
+     "max_dbz": 36.9,
+     "area_km2": 5.25,
+     "independent_event_id": null,
+     "link_distance_km": null,
+     "row_index": 14
+    }
+   ],
+   "cell_key": "dwd-isn-20261231T124500Z-e48338#14",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-isn-0002",
+   "site": "isn",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T12:45:00Z",
+   "last_seen_utc": "2026-12-31T12:45:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 0,
+   "max_dbz_max": 43.7,
+   "detections": [
+    {
+     "event": "dwd-isn-20261231T124500Z-e48338",
+     "event_time_utc": "2026-12-31T12:45:00Z",
+     "lat": 47.8931,
+     "lon": 12.4578,
+     "max_dbz": 43.7,
+     "area_km2": 578.5,
+     "independent_event_id": null,
+     "link_distance_km": null,
+     "row_index": 10
+    }
+   ],
+   "cell_key": "dwd-isn-20261231T124500Z-e48338#10",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-isn-0003",
+   "site": "isn",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T12:45:00Z",
+   "last_seen_utc": "2026-12-31T12:45:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 0,
+   "max_dbz_max": 37.3,
+   "detections": [
+    {
+     "event": "dwd-isn-20261231T124500Z-e48338",
+     "event_time_utc": "2026-12-31T12:45:00Z",
+     "lat": 47.9185,
+     "lon": 12.1691,
+     "max_dbz": 37.3,
+     "area_km2": 8.5,
+     "independent_event_id": null,
+     "link_distance_km": null,
+     "row_index": 13
+    }
+   ],
+   "cell_key": "dwd-isn-20261231T124500Z-e48338#13",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-isn-0004",
+   "site": "isn",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T12:45:00Z",
+   "last_seen_utc": "2026-12-31T12:45:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 0,
+   "max_dbz_max": 41.4,
+   "detections": [
+    {
+     "event": "dwd-isn-20261231T124500Z-e48338",
+     "event_time_utc": "2026-12-31T12:45:00Z",
+     "lat": 47.9956,
+     "lon": 12.07,
+     "max_dbz": 41.4,
+     "area_km2": 45.25,
+     "independent_event_id": null,
+     "link_distance_km": null,
+     "row_index": 12
+    }
+   ],
+   "cell_key": "dwd-isn-20261231T124500Z-e48338#12",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-isn-0005",
+   "site": "isn",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T12:45:00Z",
+   "last_seen_utc": "2026-12-31T12:45:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 0,
+   "max_dbz_max": 41.7,
+   "detections": [
+    {
+     "event": "dwd-isn-20261231T124500Z-e48338",
+     "event_time_utc": "2026-12-31T12:45:00Z",
+     "lat": 48.022,
+     "lon": 12.3261,
+     "max_dbz": 41.7,
+     "area_km2": 27.0,
+     "independent_event_id": null,
+     "link_distance_km": null,
+     "row_index": 11
+    }
+   ],
+   "cell_key": "dwd-isn-20261231T124500Z-e48338#11",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-isn-0006",
+   "site": "isn",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T12:45:00Z",
+   "last_seen_utc": "2026-12-31T12:45:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 0,
+   "max_dbz_max": 40.8,
+   "detections": [
+    {
+     "event": "dwd-isn-20261231T124500Z-e48338",
+     "event_time_utc": "2026-12-31T12:45:00Z",
+     "lat": 48.1022,
+     "lon": 12.1578,
+     "max_dbz": 40.8,
+     "area_km2": 50.5,
+     "independent_event_id": null,
+     "link_distance_km": null,
+     "row_index": 9
+    }
+   ],
+   "cell_key": "dwd-isn-20261231T124500Z-e48338#9",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-isn-0007",
+   "site": "isn",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T12:45:00Z",
+   "last_seen_utc": "2026-12-31T12:45:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 0,
+   "max_dbz_max": 38.7,
+   "detections": [
+    {
+     "event": "dwd-isn-20261231T124500Z-e48338",
+     "event_time_utc": "2026-12-31T12:45:00Z",
+     "lat": 48.21,
+     "lon": 12.971,
+     "max_dbz": 38.7,
+     "area_km2": 82.5,
+     "independent_event_id": null,
+     "link_distance_km": null,
+     "row_index": 7
+    }
+   ],
+   "cell_key": "dwd-isn-20261231T124500Z-e48338#7",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-isn-0008",
+   "site": "isn",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T12:45:00Z",
+   "last_seen_utc": "2026-12-31T12:45:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 0,
+   "max_dbz_max": 37.1,
+   "detections": [
+    {
+     "event": "dwd-isn-20261231T124500Z-e48338",
+     "event_time_utc": "2026-12-31T12:45:00Z",
+     "lat": 48.2542,
+     "lon": 13.0663,
+     "max_dbz": 37.1,
+     "area_km2": 8.5,
+     "independent_event_id": null,
+     "link_distance_km": null,
+     "row_index": 8
+    }
+   ],
+   "cell_key": "dwd-isn-20261231T124500Z-e48338#8",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-isn-0009",
+   "site": "isn",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T12:45:00Z",
+   "last_seen_utc": "2026-12-31T12:45:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 0,
+   "max_dbz_max": 40.5,
+   "detections": [
+    {
+     "event": "dwd-isn-20261231T124500Z-e48338",
+     "event_time_utc": "2026-12-31T12:45:00Z",
+     "lat": 48.3687,
+     "lon": 11.6974,
+     "max_dbz": 40.5,
+     "area_km2": 35.5,
+     "independent_event_id": null,
+     "link_distance_km": null,
+     "row_index": 6
+    }
+   ],
+   "cell_key": "dwd-isn-20261231T124500Z-e48338#6",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-isn-0010",
+   "site": "isn",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T12:45:00Z",
+   "last_seen_utc": "2026-12-31T12:45:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 0,
+   "max_dbz_max": 42.1,
+   "detections": [
+    {
+     "event": "dwd-isn-20261231T124500Z-e48338",
+     "event_time_utc": "2026-12-31T12:45:00Z",
+     "lat": 48.4608,
+     "lon": 11.6686,
+     "max_dbz": 42.1,
+     "area_km2": 26.25,
+     "independent_event_id": null,
+     "link_distance_km": null,
+     "row_index": 5
+    }
+   ],
+   "cell_key": "dwd-isn-20261231T124500Z-e48338#5",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-isn-0011",
+   "site": "isn",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T12:45:00Z",
+   "last_seen_utc": "2026-12-31T12:45:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 0,
+   "max_dbz_max": 48.9,
+   "detections": [
+    {
+     "event": "dwd-isn-20261231T124500Z-e48338",
+     "event_time_utc": "2026-12-31T12:45:00Z",
+     "lat": 48.5467,
+     "lon": 11.7531,
+     "max_dbz": 48.9,
+     "area_km2": 46.75,
+     "independent_event_id": null,
+     "link_distance_km": null,
+     "row_index": 4
+    }
+   ],
+   "cell_key": "dwd-isn-20261231T124500Z-e48338#4",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-isn-0012",
+   "site": "isn",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T12:45:00Z",
+   "last_seen_utc": "2026-12-31T12:45:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 0,
+   "max_dbz_max": 43.4,
+   "detections": [
+    {
+     "event": "dwd-isn-20261231T124500Z-e48338",
+     "event_time_utc": "2026-12-31T12:45:00Z",
+     "lat": 48.5903,
+     "lon": 12.3444,
+     "max_dbz": 43.4,
+     "area_km2": 46.5,
+     "independent_event_id": null,
+     "link_distance_km": null,
+     "row_index": 2
+    }
+   ],
+   "cell_key": "dwd-isn-20261231T124500Z-e48338#2",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-isn-0013",
+   "site": "isn",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T12:45:00Z",
+   "last_seen_utc": "2026-12-31T12:45:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 0,
+   "max_dbz_max": 39.0,
+   "detections": [
+    {
+     "event": "dwd-isn-20261231T124500Z-e48338",
+     "event_time_utc": "2026-12-31T12:45:00Z",
+     "lat": 48.6219,
+     "lon": 11.9726,
+     "max_dbz": 39.0,
+     "area_km2": 3.25,
+     "independent_event_id": null,
+     "link_distance_km": null,
+     "row_index": 3
+    }
+   ],
+   "cell_key": "dwd-isn-20261231T124500Z-e48338#3",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-isn-0014",
+   "site": "isn",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T12:45:00Z",
+   "last_seen_utc": "2026-12-31T12:45:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 0,
+   "max_dbz_max": 39.7,
+   "detections": [
+    {
+     "event": "dwd-isn-20261231T124500Z-e48338",
+     "event_time_utc": "2026-12-31T12:45:00Z",
+     "lat": 48.6484,
+     "lon": 12.2195,
+     "max_dbz": 39.7,
+     "area_km2": 7.5,
+     "independent_event_id": null,
+     "link_distance_km": null,
+     "row_index": 1
+    }
+   ],
+   "cell_key": "dwd-isn-20261231T124500Z-e48338#1",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-isn-0015",
+   "site": "isn",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T12:45:00Z",
+   "last_seen_utc": "2026-12-31T12:45:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 0,
+   "max_dbz_max": 37.8,
+   "detections": [
+    {
+     "event": "dwd-isn-20261231T124500Z-e48338",
+     "event_time_utc": "2026-12-31T12:45:00Z",
+     "lat": 48.6775,
+     "lon": 11.8657,
+     "max_dbz": 37.8,
+     "area_km2": 11.75,
+     "independent_event_id": null,
+     "link_distance_km": null,
+     "row_index": 0
+    }
+   ],
+   "cell_key": "dwd-isn-20261231T124500Z-e48338#0",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-eis-0001",
+   "site": "eis",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T12:50:00Z",
+   "last_seen_utc": "2026-12-31T12:50:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 0,
+   "max_dbz_max": 41.7,
+   "detections": [
+    {
+     "event": "dwd-eis-20261231T125000Z-d89a54",
+     "event_time_utc": "2026-12-31T12:50:00Z",
+     "lat": 48.5289,
+     "lon": 11.8132,
+     "max_dbz": 41.7,
+     "area_km2": 11.25,
+     "independent_event_id": null,
+     "link_distance_km": null,
+     "row_index": 18
+    }
+   ],
+   "cell_key": "dwd-eis-20261231T125000Z-d89a54#18",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-eis-0002",
+   "site": "eis",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T12:50:00Z",
+   "last_seen_utc": "2026-12-31T12:50:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 0,
+   "max_dbz_max": 41.4,
+   "detections": [
+    {
+     "event": "dwd-eis-20261231T125000Z-d89a54",
+     "event_time_utc": "2026-12-31T12:50:00Z",
+     "lat": 48.5892,
+     "lon": 11.8645,
+     "max_dbz": 41.4,
+     "area_km2": 11.5,
+     "independent_event_id": null,
+     "link_distance_km": null,
+     "row_index": 17
+    }
+   ],
+   "cell_key": "dwd-eis-20261231T125000Z-d89a54#17",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-eis-0003",
+   "site": "eis",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T12:50:00Z",
+   "last_seen_utc": "2026-12-31T12:50:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 0,
+   "max_dbz_max": 39.1,
+   "detections": [
+    {
+     "event": "dwd-eis-20261231T125000Z-d89a54",
+     "event_time_utc": "2026-12-31T12:50:00Z",
+     "lat": 49.4722,
+     "lon": 11.1472,
+     "max_dbz": 39.1,
+     "area_km2": 4.5,
+     "independent_event_id": null,
+     "link_distance_km": null,
+     "row_index": 16
+    }
+   ],
+   "cell_key": "dwd-eis-20261231T125000Z-d89a54#16",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-eis-0004",
+   "site": "eis",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T12:50:00Z",
+   "last_seen_utc": "2026-12-31T12:50:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 0,
+   "max_dbz_max": 37.7,
+   "detections": [
+    {
+     "event": "dwd-eis-20261231T125000Z-d89a54",
+     "event_time_utc": "2026-12-31T12:50:00Z",
+     "lat": 49.5144,
+     "lon": 11.1848,
+     "max_dbz": 37.7,
+     "area_km2": 10.0,
+     "independent_event_id": null,
+     "link_distance_km": null,
+     "row_index": 15
+    }
+   ],
+   "cell_key": "dwd-eis-20261231T125000Z-d89a54#15",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-mem-0001",
+   "site": "mem",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T13:35:00Z",
+   "last_seen_utc": "2026-12-31T13:35:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 37.2,
+   "detections": [
+    {
+     "event": "dwd-mem-20261231T133500Z-07a590",
+     "event_time_utc": "2026-12-31T13:35:00Z",
+     "lat": 46.7058,
+     "lon": 9.4978,
+     "max_dbz": 37.2,
+     "area_km2": 3.25,
+     "independent_event_id": "indep-20261231T133500Z-mem-5dd532d6",
+     "link_distance_km": null,
+     "row_index": 22
+    }
+   ],
+   "cell_key": "dwd-mem-20261231T133500Z-07a590#22",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-mem-0002",
+   "site": "mem",
+   "n_detections": 2,
+   "first_seen_utc": "2026-12-31T13:35:00Z",
+   "last_seen_utc": "2026-12-31T13:40:00Z",
+   "duration_min": 5.0,
+   "n_observations_events": 2,
+   "n_independent_events": 1,
+   "max_dbz_max": 43.7,
+   "detections": [
+    {
+     "event": "dwd-mem-20261231T133500Z-07a590",
+     "event_time_utc": "2026-12-31T13:35:00Z",
+     "lat": 48.2232,
+     "lon": 10.2451,
+     "max_dbz": 43.7,
+     "area_km2": 12.75,
+     "independent_event_id": "indep-20261231T133500Z-mem-5dd532d6",
+     "link_distance_km": null,
+     "row_index": 21
+    },
+    {
+     "event": "dwd-mem-20261231T134000Z-28010c",
+     "event_time_utc": "2026-12-31T13:40:00Z",
+     "lat": 48.2226,
+     "lon": 10.293,
+     "max_dbz": 43.7,
+     "area_km2": 12.0,
+     "independent_event_id": "indep-20261231T133500Z-mem-5dd532d6",
+     "link_distance_km": 3.549,
+     "row_index": 26
+    }
+   ],
+   "cell_key": "dwd-mem-20261231T133500Z-07a590#21",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-mem-0003",
+   "site": "mem",
+   "n_detections": 2,
+   "first_seen_utc": "2026-12-31T13:35:00Z",
+   "last_seen_utc": "2026-12-31T13:40:00Z",
+   "duration_min": 5.0,
+   "n_observations_events": 2,
+   "n_independent_events": 1,
+   "max_dbz_max": 43.6,
+   "detections": [
+    {
+     "event": "dwd-mem-20261231T133500Z-07a590",
+     "event_time_utc": "2026-12-31T13:35:00Z",
+     "lat": 48.334,
+     "lon": 10.6191,
+     "max_dbz": 42.9,
+     "area_km2": 59.75,
+     "independent_event_id": "indep-20261231T133500Z-mem-5dd532d6",
+     "link_distance_km": null,
+     "row_index": 20
+    },
+    {
+     "event": "dwd-mem-20261231T134000Z-28010c",
+     "event_time_utc": "2026-12-31T13:40:00Z",
+     "lat": 48.3184,
+     "lon": 10.6614,
+     "max_dbz": 43.6,
+     "area_km2": 37.5,
+     "independent_event_id": "indep-20261231T133500Z-mem-5dd532d6",
+     "link_distance_km": 3.576,
+     "row_index": 25
+    }
+   ],
+   "cell_key": "dwd-mem-20261231T133500Z-07a590#20",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-mem-0004",
+   "site": "mem",
+   "n_detections": 2,
+   "first_seen_utc": "2026-12-31T13:35:00Z",
+   "last_seen_utc": "2026-12-31T13:40:00Z",
+   "duration_min": 5.0,
+   "n_observations_events": 2,
+   "n_independent_events": 1,
+   "max_dbz_max": 44.9,
+   "detections": [
+    {
+     "event": "dwd-mem-20261231T133500Z-07a590",
+     "event_time_utc": "2026-12-31T13:35:00Z",
+     "lat": 48.5231,
+     "lon": 11.0107,
+     "max_dbz": 44.9,
+     "area_km2": 30.0,
+     "independent_event_id": "indep-20261231T133500Z-mem-5dd532d6",
+     "link_distance_km": null,
+     "row_index": 19
+    },
+    {
+     "event": "dwd-mem-20261231T134000Z-28010c",
+     "event_time_utc": "2026-12-31T13:40:00Z",
+     "lat": 48.4993,
+     "lon": 11.0394,
+     "max_dbz": 44.3,
+     "area_km2": 35.0,
+     "independent_event_id": "indep-20261231T133500Z-mem-5dd532d6",
+     "link_distance_km": 3.387,
+     "row_index": 23
+    }
+   ],
+   "cell_key": "dwd-mem-20261231T133500Z-07a590#19",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-mem-0005",
+   "site": "mem",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T13:40:00Z",
+   "last_seen_utc": "2026-12-31T13:40:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 41.0,
+   "detections": [
+    {
+     "event": "dwd-mem-20261231T134000Z-28010c",
+     "event_time_utc": "2026-12-31T13:40:00Z",
+     "lat": 48.3812,
+     "lon": 10.8168,
+     "max_dbz": 41.0,
+     "area_km2": 12.75,
+     "independent_event_id": "indep-20261231T133500Z-mem-5dd532d6",
+     "link_distance_km": null,
+     "row_index": 24
+    }
+   ],
+   "cell_key": "dwd-mem-20261231T134000Z-28010c#24",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-eis-0005",
+   "site": "eis",
+   "n_detections": 3,
+   "first_seen_utc": "2026-12-31T13:50:00Z",
+   "last_seen_utc": "2026-12-31T14:00:00Z",
+   "duration_min": 10.0,
+   "n_observations_events": 3,
+   "n_independent_events": 2,
+   "max_dbz_max": 41.0,
+   "detections": [
+    {
+     "event": "dwd-eis-20261231T135000Z-620310",
+     "event_time_utc": "2026-12-31T13:50:00Z",
+     "lat": 48.6416,
+     "lon": 12.8017,
+     "max_dbz": 41.0,
+     "area_km2": 5.0,
+     "independent_event_id": "indep-20261231T135000Z-eis-abdfa71d",
+     "link_distance_km": null,
+     "row_index": 33
+    },
+    {
+     "event": "dwd-eis-20261231T135500Z-9baf85",
+     "event_time_utc": "2026-12-31T13:55:00Z",
+     "lat": 48.6348,
+     "lon": 12.8672,
+     "max_dbz": 38.3,
+     "area_km2": 8.25,
+     "independent_event_id": "indep-20261231T135500Z-eis-786933c9",
+     "link_distance_km": 4.872,
+     "row_index": 40
+    },
+    {
+     "event": "dwd-eis-20261231T140000Z-69ce99",
+     "event_time_utc": "2026-12-31T14:00:00Z",
+     "lat": 48.6314,
+     "lon": 12.9328,
+     "max_dbz": 40.2,
+     "area_km2": 5.75,
+     "independent_event_id": "indep-20261231T135000Z-eis-abdfa71d",
+     "link_distance_km": 4.836,
+     "row_index": 44
+    }
+   ],
+   "cell_key": "dwd-eis-20261231T135000Z-620310#33",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-eis-0006",
+   "site": "eis",
+   "n_detections": 2,
+   "first_seen_utc": "2026-12-31T13:50:00Z",
+   "last_seen_utc": "2026-12-31T13:55:00Z",
+   "duration_min": 5.0,
+   "n_observations_events": 2,
+   "n_independent_events": 2,
+   "max_dbz_max": 41.0,
+   "detections": [
+    {
+     "event": "dwd-eis-20261231T135000Z-620310",
+     "event_time_utc": "2026-12-31T13:50:00Z",
+     "lat": 49.0376,
+     "lon": 11.7296,
+     "max_dbz": 41.0,
+     "area_km2": 19.25,
+     "independent_event_id": "indep-20261231T135000Z-eis-abdfa71d",
+     "link_distance_km": null,
+     "row_index": 32
+    },
+    {
+     "event": "dwd-eis-20261231T135500Z-9baf85",
+     "event_time_utc": "2026-12-31T13:55:00Z",
+     "lat": 48.9875,
+     "lon": 11.7648,
+     "max_dbz": 38.3,
+     "area_km2": 3.0,
+     "independent_event_id": "indep-20261231T135500Z-eis-786933c9",
+     "link_distance_km": 6.134,
+     "row_index": 39
+    }
+   ],
+   "cell_key": "dwd-eis-20261231T135000Z-620310#32",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-eis-0007",
+   "site": "eis",
+   "n_detections": 3,
+   "first_seen_utc": "2026-12-31T13:50:00Z",
+   "last_seen_utc": "2026-12-31T14:00:00Z",
+   "duration_min": 10.0,
+   "n_observations_events": 3,
+   "n_independent_events": 2,
+   "max_dbz_max": 40.2,
+   "detections": [
+    {
+     "event": "dwd-eis-20261231T135000Z-620310",
+     "event_time_utc": "2026-12-31T13:50:00Z",
+     "lat": 49.0737,
+     "lon": 11.8464,
+     "max_dbz": 40.2,
+     "area_km2": 5.75,
+     "independent_event_id": "indep-20261231T135000Z-eis-abdfa71d",
+     "link_distance_km": null,
+     "row_index": 31
+    },
+    {
+     "event": "dwd-eis-20261231T135500Z-9baf85",
+     "event_time_utc": "2026-12-31T13:55:00Z",
+     "lat": 49.0418,
+     "lon": 11.7892,
+     "max_dbz": 38.8,
+     "area_km2": 16.0,
+     "independent_event_id": "indep-20261231T135500Z-eis-786933c9",
+     "link_distance_km": 5.473,
+     "row_index": 38
+    },
+    {
+     "event": "dwd-eis-20261231T140000Z-69ce99",
+     "event_time_utc": "2026-12-31T14:00:00Z",
+     "lat": 49.0414,
+     "lon": 11.8577,
+     "max_dbz": 37.8,
+     "area_km2": 8.0,
+     "independent_event_id": "indep-20261231T135000Z-eis-abdfa71d",
+     "link_distance_km": 4.993,
+     "row_index": 43
+    }
+   ],
+   "cell_key": "dwd-eis-20261231T135000Z-620310#31",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-eis-0008",
+   "site": "eis",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T13:50:00Z",
+   "last_seen_utc": "2026-12-31T13:50:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 44.2,
+   "detections": [
+    {
+     "event": "dwd-eis-20261231T135000Z-620310",
+     "event_time_utc": "2026-12-31T13:50:00Z",
+     "lat": 49.4212,
+     "lon": 11.8624,
+     "max_dbz": 44.2,
+     "area_km2": 19.5,
+     "independent_event_id": "indep-20261231T135000Z-eis-abdfa71d",
+     "link_distance_km": null,
+     "row_index": 30
+    }
+   ],
+   "cell_key": "dwd-eis-20261231T135000Z-620310#30",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-eis-0009",
+   "site": "eis",
+   "n_detections": 3,
+   "first_seen_utc": "2026-12-31T13:50:00Z",
+   "last_seen_utc": "2026-12-31T14:00:00Z",
+   "duration_min": 10.0,
+   "n_observations_events": 3,
+   "n_independent_events": 2,
+   "max_dbz_max": 48.2,
+   "detections": [
+    {
+     "event": "dwd-eis-20261231T135000Z-620310",
+     "event_time_utc": "2026-12-31T13:50:00Z",
+     "lat": 49.6559,
+     "lon": 12.0889,
+     "max_dbz": 48.2,
+     "area_km2": 224.5,
+     "independent_event_id": "indep-20261231T135000Z-eis-abdfa71d",
+     "link_distance_km": null,
+     "row_index": 28
+    },
+    {
+     "event": "dwd-eis-20261231T135500Z-9baf85",
+     "event_time_utc": "2026-12-31T13:55:00Z",
+     "lat": 49.6337,
+     "lon": 12.1277,
+     "max_dbz": 46.6,
+     "area_km2": 297.0,
+     "independent_event_id": "indep-20261231T135500Z-eis-786933c9",
+     "link_distance_km": 3.728,
+     "row_index": 35
+    },
+    {
+     "event": "dwd-eis-20261231T140000Z-69ce99",
+     "event_time_utc": "2026-12-31T14:00:00Z",
+     "lat": 49.6295,
+     "lon": 12.1902,
+     "max_dbz": 46.8,
+     "area_km2": 317.0,
+     "independent_event_id": "indep-20261231T135000Z-eis-abdfa71d",
+     "link_distance_km": 4.525,
+     "row_index": 41
+    }
+   ],
+   "cell_key": "dwd-eis-20261231T135000Z-620310#28",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-eis-0010",
+   "site": "eis",
+   "n_detections": 3,
+   "first_seen_utc": "2026-12-31T13:50:00Z",
+   "last_seen_utc": "2026-12-31T14:00:00Z",
+   "duration_min": 10.0,
+   "n_observations_events": 3,
+   "n_independent_events": 2,
+   "max_dbz_max": 46.7,
+   "detections": [
+    {
+     "event": "dwd-eis-20261231T135000Z-620310",
+     "event_time_utc": "2026-12-31T13:50:00Z",
+     "lat": 49.7564,
+     "lon": 12.0285,
+     "max_dbz": 43.8,
+     "area_km2": 14.25,
+     "independent_event_id": "indep-20261231T135000Z-eis-abdfa71d",
+     "link_distance_km": null,
+     "row_index": 29
+    },
+    {
+     "event": "dwd-eis-20261231T135500Z-9baf85",
+     "event_time_utc": "2026-12-31T13:55:00Z",
+     "lat": 49.7649,
+     "lon": 12.0935,
+     "max_dbz": 46.7,
+     "area_km2": 16.25,
+     "independent_event_id": "indep-20261231T135500Z-eis-786933c9",
+     "link_distance_km": 4.764,
+     "row_index": 36
+    },
+    {
+     "event": "dwd-eis-20261231T140000Z-69ce99",
+     "event_time_utc": "2026-12-31T14:00:00Z",
+     "lat": 49.7788,
+     "lon": 12.1683,
+     "max_dbz": 43.9,
+     "area_km2": 9.75,
+     "independent_event_id": "indep-20261231T135000Z-eis-abdfa71d",
+     "link_distance_km": 5.59,
+     "row_index": 42
+    }
+   ],
+   "cell_key": "dwd-eis-20261231T135000Z-620310#29",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-eis-0011",
+   "site": "eis",
+   "n_detections": 2,
+   "first_seen_utc": "2026-12-31T13:50:00Z",
+   "last_seen_utc": "2026-12-31T13:55:00Z",
+   "duration_min": 5.0,
+   "n_observations_events": 2,
+   "n_independent_events": 2,
+   "max_dbz_max": 39.7,
+   "detections": [
+    {
+     "event": "dwd-eis-20261231T135000Z-620310",
+     "event_time_utc": "2026-12-31T13:50:00Z",
+     "lat": 49.9917,
+     "lon": 11.9851,
+     "max_dbz": 39.4,
+     "area_km2": 7.5,
+     "independent_event_id": "indep-20261231T135000Z-eis-abdfa71d",
+     "link_distance_km": null,
+     "row_index": 27
+    },
+    {
+     "event": "dwd-eis-20261231T135500Z-9baf85",
+     "event_time_utc": "2026-12-31T13:55:00Z",
+     "lat": 49.9947,
+     "lon": 12.0436,
+     "max_dbz": 39.7,
+     "area_km2": 8.25,
+     "independent_event_id": "indep-20261231T135500Z-eis-786933c9",
+     "link_distance_km": 4.195,
+     "row_index": 34
+    }
+   ],
+   "cell_key": "dwd-eis-20261231T135000Z-620310#27",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-eis-0012",
+   "site": "eis",
+   "n_detections": 2,
+   "first_seen_utc": "2026-12-31T13:55:00Z",
+   "last_seen_utc": "2026-12-31T14:00:00Z",
+   "duration_min": 5.0,
+   "n_observations_events": 2,
+   "n_independent_events": 1,
+   "max_dbz_max": 39.4,
+   "detections": [
+    {
+     "event": "dwd-eis-20261231T135500Z-9baf85",
+     "event_time_utc": "2026-12-31T13:55:00Z",
+     "lat": 49.0803,
+     "lon": 11.9147,
+     "max_dbz": 39.4,
+     "area_km2": 7.25,
+     "independent_event_id": "indep-20261231T135500Z-eis-786933c9",
+     "link_distance_km": null,
+     "row_index": 37
+    },
+    {
+     "event": "dwd-eis-20261231T140000Z-6ec424",
+     "event_time_utc": "2026-12-31T14:00:00Z",
+     "lat": 49.0414,
+     "lon": 11.8577,
+     "max_dbz": 37.8,
+     "area_km2": 8.0,
+     "independent_event_id": "indep-20261231T135500Z-eis-786933c9",
+     "link_distance_km": 5.996,
+     "row_index": 47
+    }
+   ],
+   "cell_key": "dwd-eis-20261231T135500Z-9baf85#37",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-eis-0013",
+   "site": "eis",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T14:00:00Z",
+   "last_seen_utc": "2026-12-31T14:00:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 40.2,
+   "detections": [
+    {
+     "event": "dwd-eis-20261231T140000Z-6ec424",
+     "event_time_utc": "2026-12-31T14:00:00Z",
+     "lat": 48.6314,
+     "lon": 12.9328,
+     "max_dbz": 40.2,
+     "area_km2": 5.75,
+     "independent_event_id": "indep-20261231T135500Z-eis-786933c9",
+     "link_distance_km": null,
+     "row_index": 48
+    }
+   ],
+   "cell_key": "dwd-eis-20261231T140000Z-6ec424#48",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-eis-0014",
+   "site": "eis",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T14:00:00Z",
+   "last_seen_utc": "2026-12-31T14:00:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 46.8,
+   "detections": [
+    {
+     "event": "dwd-eis-20261231T140000Z-6ec424",
+     "event_time_utc": "2026-12-31T14:00:00Z",
+     "lat": 49.6295,
+     "lon": 12.1902,
+     "max_dbz": 46.8,
+     "area_km2": 317.0,
+     "independent_event_id": "indep-20261231T135500Z-eis-786933c9",
+     "link_distance_km": null,
+     "row_index": 45
+    }
+   ],
+   "cell_key": "dwd-eis-20261231T140000Z-6ec424#45",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-eis-0015",
+   "site": "eis",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T14:00:00Z",
+   "last_seen_utc": "2026-12-31T14:00:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 43.9,
+   "detections": [
+    {
+     "event": "dwd-eis-20261231T140000Z-6ec424",
+     "event_time_utc": "2026-12-31T14:00:00Z",
+     "lat": 49.7788,
+     "lon": 12.1683,
+     "max_dbz": 43.9,
+     "area_km2": 9.75,
+     "independent_event_id": "indep-20261231T135500Z-eis-786933c9",
+     "link_distance_km": null,
+     "row_index": 46
+    }
+   ],
+   "cell_key": "dwd-eis-20261231T140000Z-6ec424#46",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-ess-0001",
+   "site": "ess",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T14:40:00Z",
+   "last_seen_utc": "2026-12-31T14:40:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 35.6,
+   "detections": [
+    {
+     "event": "dwd-ess-20261231T144000Z-34ecf5",
+     "event_time_utc": "2026-12-31T14:40:00Z",
+     "lat": 51.4587,
+     "lon": 4.7113,
+     "max_dbz": 35.6,
+     "area_km2": 3.0,
+     "independent_event_id": "indep-20261231T144000Z-ess-781382d9",
+     "link_distance_km": null,
+     "row_index": 57
+    }
+   ],
+   "cell_key": "dwd-ess-20261231T144000Z-34ecf5#57",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-ess-0002",
+   "site": "ess",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T14:40:00Z",
+   "last_seen_utc": "2026-12-31T14:40:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 40.5,
+   "detections": [
+    {
+     "event": "dwd-ess-20261231T144000Z-34ecf5",
+     "event_time_utc": "2026-12-31T14:40:00Z",
+     "lat": 51.8268,
+     "lon": 5.5267,
+     "max_dbz": 40.5,
+     "area_km2": 6.25,
+     "independent_event_id": "indep-20261231T144000Z-ess-781382d9",
+     "link_distance_km": null,
+     "row_index": 56
+    }
+   ],
+   "cell_key": "dwd-ess-20261231T144000Z-34ecf5#56",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-ess-0003",
+   "site": "ess",
+   "n_detections": 4,
+   "first_seen_utc": "2026-12-31T14:40:00Z",
+   "last_seen_utc": "2026-12-31T15:05:00Z",
+   "duration_min": 25.0,
+   "n_observations_events": 4,
+   "n_independent_events": 1,
+   "max_dbz_max": 54.6,
+   "detections": [
+    {
+     "event": "dwd-ess-20261231T144000Z-34ecf5",
+     "event_time_utc": "2026-12-31T14:40:00Z",
+     "lat": 51.9182,
+     "lon": 6.6976,
+     "max_dbz": 54.1,
+     "area_km2": 84.5,
+     "independent_event_id": "indep-20261231T144000Z-ess-781382d9",
+     "link_distance_km": null,
+     "row_index": 53
+    },
+    {
+     "event": "dwd-ess-20261231T144500Z-e6b616",
+     "event_time_utc": "2026-12-31T14:45:00Z",
+     "lat": 51.9286,
+     "lon": 6.7709,
+     "max_dbz": 54.5,
+     "area_km2": 92.5,
+     "independent_event_id": "indep-20261231T144000Z-ess-781382d9",
+     "link_distance_km": 5.158,
+     "row_index": 62
+    },
+    {
+     "event": "dwd-ess-20261231T145000Z-936993",
+     "event_time_utc": "2026-12-31T14:50:00Z",
+     "lat": 51.9371,
+     "lon": 6.84,
+     "max_dbz": 53.7,
+     "area_km2": 94.25,
+     "independent_event_id": "indep-20261231T144000Z-ess-781382d9",
+     "link_distance_km": 4.831,
+     "row_index": 69
+    },
+    {
+     "event": "dwd-ess-20261231T150500Z-baaad6",
+     "event_time_utc": "2026-12-31T15:05:00Z",
+     "lat": 51.9546,
+     "lon": 7.0445,
+     "max_dbz": 54.6,
+     "area_km2": 70.25,
+     "independent_event_id": "indep-20261231T144000Z-ess-781382d9",
+     "link_distance_km": 14.151,
+     "row_index": 79
+    }
+   ],
+   "cell_key": "dwd-ess-20261231T144000Z-34ecf5#53",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-ess-0004",
+   "site": "ess",
+   "n_detections": 2,
+   "first_seen_utc": "2026-12-31T14:40:00Z",
+   "last_seen_utc": "2026-12-31T14:45:00Z",
+   "duration_min": 5.0,
+   "n_observations_events": 2,
+   "n_independent_events": 1,
+   "max_dbz_max": 43.2,
+   "detections": [
+    {
+     "event": "dwd-ess-20261231T144000Z-34ecf5",
+     "event_time_utc": "2026-12-31T14:40:00Z",
+     "lat": 51.9453,
+     "lon": 5.8829,
+     "max_dbz": 41.8,
+     "area_km2": 4.75,
+     "independent_event_id": "indep-20261231T144000Z-ess-781382d9",
+     "link_distance_km": null,
+     "row_index": 55
+    },
+    {
+     "event": "dwd-ess-20261231T144500Z-e6b616",
+     "event_time_utc": "2026-12-31T14:45:00Z",
+     "lat": 51.9579,
+     "lon": 5.9486,
+     "max_dbz": 43.2,
+     "area_km2": 7.25,
+     "independent_event_id": "indep-20261231T144000Z-ess-781382d9",
+     "link_distance_km": 4.716,
+     "row_index": 65
+    }
+   ],
+   "cell_key": "dwd-ess-20261231T144000Z-34ecf5#55",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-ess-0005",
+   "site": "ess",
+   "n_detections": 2,
+   "first_seen_utc": "2026-12-31T14:40:00Z",
+   "last_seen_utc": "2026-12-31T14:45:00Z",
+   "duration_min": 5.0,
+   "n_observations_events": 2,
+   "n_independent_events": 1,
+   "max_dbz_max": 38.4,
+   "detections": [
+    {
+     "event": "dwd-ess-20261231T144000Z-34ecf5",
+     "event_time_utc": "2026-12-31T14:40:00Z",
+     "lat": 51.9605,
+     "lon": 6.9207,
+     "max_dbz": 38.4,
+     "area_km2": 7.75,
+     "independent_event_id": "indep-20261231T144000Z-ess-781382d9",
+     "link_distance_km": null,
+     "row_index": 54
+    },
+    {
+     "event": "dwd-ess-20261231T144500Z-e6b616",
+     "event_time_utc": "2026-12-31T14:45:00Z",
+     "lat": 51.9888,
+     "lon": 6.9892,
+     "max_dbz": 37.6,
+     "area_km2": 4.5,
+     "independent_event_id": "indep-20261231T144000Z-ess-781382d9",
+     "link_distance_km": 5.65,
+     "row_index": 63
+    }
+   ],
+   "cell_key": "dwd-ess-20261231T144000Z-34ecf5#54",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-ess-0006",
+   "site": "ess",
+   "n_detections": 3,
+   "first_seen_utc": "2026-12-31T14:40:00Z",
+   "last_seen_utc": "2026-12-31T14:50:00Z",
+   "duration_min": 10.0,
+   "n_observations_events": 3,
+   "n_independent_events": 1,
+   "max_dbz_max": 43.0,
+   "detections": [
+    {
+     "event": "dwd-ess-20261231T144000Z-34ecf5",
+     "event_time_utc": "2026-12-31T14:40:00Z",
+     "lat": 52.0022,
+     "lon": 6.074,
+     "max_dbz": 40.8,
+     "area_km2": 10.5,
+     "independent_event_id": "indep-20261231T144000Z-ess-781382d9",
+     "link_distance_km": null,
+     "row_index": 52
+    },
+    {
+     "event": "dwd-ess-20261231T144500Z-e6b616",
+     "event_time_utc": "2026-12-31T14:45:00Z",
+     "lat": 51.9698,
+     "lon": 6.0124,
+     "max_dbz": 37.5,
+     "area_km2": 3.0,
+     "independent_event_id": "indep-20261231T144000Z-ess-781382d9",
+     "link_distance_km": 5.547,
+     "row_index": 64
+    },
+    {
+     "event": "dwd-ess-20261231T145000Z-936993",
+     "event_time_utc": "2026-12-31T14:50:00Z",
+     "lat": 51.9737,
+     "lon": 6.0475,
+     "max_dbz": 43.0,
+     "area_km2": 12.75,
+     "independent_event_id": "indep-20261231T144000Z-ess-781382d9",
+     "link_distance_km": 2.443,
+     "row_index": 70
+    }
+   ],
+   "cell_key": "dwd-ess-20261231T144000Z-34ecf5#52",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-ess-0007",
+   "site": "ess",
+   "n_detections": 2,
+   "first_seen_utc": "2026-12-31T14:40:00Z",
+   "last_seen_utc": "2026-12-31T14:45:00Z",
+   "duration_min": 5.0,
+   "n_observations_events": 2,
+   "n_independent_events": 1,
+   "max_dbz_max": 38.7,
+   "detections": [
+    {
+     "event": "dwd-ess-20261231T144000Z-34ecf5",
+     "event_time_utc": "2026-12-31T14:40:00Z",
+     "lat": 52.1398,
+     "lon": 6.2363,
+     "max_dbz": 38.7,
+     "area_km2": 5.25,
+     "independent_event_id": "indep-20261231T144000Z-ess-781382d9",
+     "link_distance_km": null,
+     "row_index": 51
+    },
+    {
+     "event": "dwd-ess-20261231T144500Z-e6b616",
+     "event_time_utc": "2026-12-31T14:45:00Z",
+     "lat": 52.0229,
+     "lon": 6.1448,
+     "max_dbz": 38.4,
+     "area_km2": 5.0,
+     "independent_event_id": "indep-20261231T144000Z-ess-781382d9",
+     "link_distance_km": 14.424,
+     "row_index": 61
+    }
+   ],
+   "cell_key": "dwd-ess-20261231T144000Z-34ecf5#51",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-ess-0008",
+   "site": "ess",
+   "n_detections": 3,
+   "first_seen_utc": "2026-12-31T14:40:00Z",
+   "last_seen_utc": "2026-12-31T14:50:00Z",
+   "duration_min": 10.0,
+   "n_observations_events": 3,
+   "n_independent_events": 1,
+   "max_dbz_max": 52.4,
+   "detections": [
+    {
+     "event": "dwd-ess-20261231T144000Z-34ecf5",
+     "event_time_utc": "2026-12-31T14:40:00Z",
+     "lat": 52.3552,
+     "lon": 7.2332,
+     "max_dbz": 49.7,
+     "area_km2": 57.75,
+     "independent_event_id": "indep-20261231T144000Z-ess-781382d9",
+     "link_distance_km": null,
+     "row_index": 50
+    },
+    {
+     "event": "dwd-ess-20261231T144500Z-e6b616",
+     "event_time_utc": "2026-12-31T14:45:00Z",
+     "lat": 52.3672,
+     "lon": 7.3146,
+     "max_dbz": 51.7,
+     "area_km2": 55.0,
+     "independent_event_id": "indep-20261231T144000Z-ess-781382d9",
+     "link_distance_km": 5.686,
+     "row_index": 59
+    },
+    {
+     "event": "dwd-ess-20261231T145000Z-936993",
+     "event_time_utc": "2026-12-31T14:50:00Z",
+     "lat": 52.3772,
+     "lon": 7.3922,
+     "max_dbz": 52.4,
+     "area_km2": 55.5,
+     "independent_event_id": "indep-20261231T144000Z-ess-781382d9",
+     "link_distance_km": 5.384,
+     "row_index": 67
+    }
+   ],
+   "cell_key": "dwd-ess-20261231T144000Z-34ecf5#50",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-ess-0009",
+   "site": "ess",
+   "n_detections": 4,
+   "first_seen_utc": "2026-12-31T14:40:00Z",
+   "last_seen_utc": "2026-12-31T15:05:00Z",
+   "duration_min": 25.0,
+   "n_observations_events": 4,
+   "n_independent_events": 1,
+   "max_dbz_max": 46.7,
+   "detections": [
+    {
+     "event": "dwd-ess-20261231T144000Z-34ecf5",
+     "event_time_utc": "2026-12-31T14:40:00Z",
+     "lat": 52.6124,
+     "lon": 7.3453,
+     "max_dbz": 45.1,
+     "area_km2": 30.25,
+     "independent_event_id": "indep-20261231T144000Z-ess-781382d9",
+     "link_distance_km": null,
+     "row_index": 49
+    },
+    {
+     "event": "dwd-ess-20261231T144500Z-e6b616",
+     "event_time_utc": "2026-12-31T14:45:00Z",
+     "lat": 52.6216,
+     "lon": 7.4052,
+     "max_dbz": 46.7,
+     "area_km2": 33.75,
+     "independent_event_id": "indep-20261231T144000Z-ess-781382d9",
+     "link_distance_km": 4.171,
+     "row_index": 58
+    },
+    {
+     "event": "dwd-ess-20261231T145000Z-936993",
+     "event_time_utc": "2026-12-31T14:50:00Z",
+     "lat": 52.6338,
+     "lon": 7.4686,
+     "max_dbz": 44.8,
+     "area_km2": 34.75,
+     "independent_event_id": "indep-20261231T144000Z-ess-781382d9",
+     "link_distance_km": 4.489,
+     "row_index": 66
+    },
+    {
+     "event": "dwd-ess-20261231T150500Z-baaad6",
+     "event_time_utc": "2026-12-31T15:05:00Z",
+     "lat": 52.6646,
+     "lon": 7.6436,
+     "max_dbz": 40.5,
+     "area_km2": 8.25,
+     "independent_event_id": "indep-20261231T144000Z-ess-781382d9",
+     "link_distance_km": 12.292,
+     "row_index": 72
+    }
+   ],
+   "cell_key": "dwd-ess-20261231T144000Z-34ecf5#49",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-ess-0010",
+   "site": "ess",
+   "n_detections": 2,
+   "first_seen_utc": "2026-12-31T14:45:00Z",
+   "last_seen_utc": "2026-12-31T14:50:00Z",
+   "duration_min": 5.0,
+   "n_observations_events": 2,
+   "n_independent_events": 1,
+   "max_dbz_max": 41.0,
+   "detections": [
+    {
+     "event": "dwd-ess-20261231T144500Z-e6b616",
+     "event_time_utc": "2026-12-31T14:45:00Z",
+     "lat": 52.1595,
+     "lon": 6.3278,
+     "max_dbz": 41.0,
+     "area_km2": 5.25,
+     "independent_event_id": "indep-20261231T144000Z-ess-781382d9",
+     "link_distance_km": null,
+     "row_index": 60
+    },
+    {
+     "event": "dwd-ess-20261231T145000Z-936993",
+     "event_time_utc": "2026-12-31T14:50:00Z",
+     "lat": 52.1683,
+     "lon": 6.3971,
+     "max_dbz": 40.3,
+     "area_km2": 6.0,
+     "independent_event_id": "indep-20261231T144000Z-ess-781382d9",
+     "link_distance_km": 4.827,
+     "row_index": 68
+    }
+   ],
+   "cell_key": "dwd-ess-20261231T144500Z-e6b616#60",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-ess-0011",
+   "site": "ess",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T14:50:00Z",
+   "last_seen_utc": "2026-12-31T14:50:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 40.4,
+   "detections": [
+    {
+     "event": "dwd-ess-20261231T145000Z-936993",
+     "event_time_utc": "2026-12-31T14:50:00Z",
+     "lat": 51.7412,
+     "lon": 6.1082,
+     "max_dbz": 40.4,
+     "area_km2": 4.5,
+     "independent_event_id": "indep-20261231T144000Z-ess-781382d9",
+     "link_distance_km": null,
+     "row_index": 71
+    }
+   ],
+   "cell_key": "dwd-ess-20261231T145000Z-936993#71",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-ess-0012",
+   "site": "ess",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T15:05:00Z",
+   "last_seen_utc": "2026-12-31T15:05:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 48.3,
+   "detections": [
+    {
+     "event": "dwd-ess-20261231T150500Z-baaad6",
+     "event_time_utc": "2026-12-31T15:05:00Z",
+     "lat": 52.0084,
+     "lon": 6.2619,
+     "max_dbz": 48.3,
+     "area_km2": 15.0,
+     "independent_event_id": "indep-20261231T144000Z-ess-781382d9",
+     "link_distance_km": null,
+     "row_index": 78
+    }
+   ],
+   "cell_key": "dwd-ess-20261231T150500Z-baaad6#78",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-ess-0013",
+   "site": "ess",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T15:05:00Z",
+   "last_seen_utc": "2026-12-31T15:05:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 43.5,
+   "detections": [
+    {
+     "event": "dwd-ess-20261231T150500Z-baaad6",
+     "event_time_utc": "2026-12-31T15:05:00Z",
+     "lat": 52.0281,
+     "lon": 7.0643,
+     "max_dbz": 43.5,
+     "area_km2": 14.25,
+     "independent_event_id": "indep-20261231T144000Z-ess-781382d9",
+     "link_distance_km": null,
+     "row_index": 77
+    }
+   ],
+   "cell_key": "dwd-ess-20261231T150500Z-baaad6#77",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-ess-0014",
+   "site": "ess",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T15:05:00Z",
+   "last_seen_utc": "2026-12-31T15:05:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 36.5,
+   "detections": [
+    {
+     "event": "dwd-ess-20261231T150500Z-baaad6",
+     "event_time_utc": "2026-12-31T15:05:00Z",
+     "lat": 52.0687,
+     "lon": 7.2699,
+     "max_dbz": 36.5,
+     "area_km2": 4.5,
+     "independent_event_id": "indep-20261231T144000Z-ess-781382d9",
+     "link_distance_km": null,
+     "row_index": 76
+    }
+   ],
+   "cell_key": "dwd-ess-20261231T150500Z-baaad6#76",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-ess-0015",
+   "site": "ess",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T15:05:00Z",
+   "last_seen_utc": "2026-12-31T15:05:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 45.2,
+   "detections": [
+    {
+     "event": "dwd-ess-20261231T150500Z-baaad6",
+     "event_time_utc": "2026-12-31T15:05:00Z",
+     "lat": 52.1948,
+     "lon": 6.6237,
+     "max_dbz": 45.2,
+     "area_km2": 15.25,
+     "independent_event_id": "indep-20261231T144000Z-ess-781382d9",
+     "link_distance_km": null,
+     "row_index": 75
+    }
+   ],
+   "cell_key": "dwd-ess-20261231T150500Z-baaad6#75",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-ess-0016",
+   "site": "ess",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T15:05:00Z",
+   "last_seen_utc": "2026-12-31T15:05:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 47.2,
+   "detections": [
+    {
+     "event": "dwd-ess-20261231T150500Z-baaad6",
+     "event_time_utc": "2026-12-31T15:05:00Z",
+     "lat": 52.239,
+     "lon": 7.3285,
+     "max_dbz": 47.2,
+     "area_km2": 19.0,
+     "independent_event_id": "indep-20261231T144000Z-ess-781382d9",
+     "link_distance_km": null,
+     "row_index": 74
+    }
+   ],
+   "cell_key": "dwd-ess-20261231T150500Z-baaad6#74",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-ess-0017",
+   "site": "ess",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T15:05:00Z",
+   "last_seen_utc": "2026-12-31T15:05:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 46.8,
+   "detections": [
+    {
+     "event": "dwd-ess-20261231T150500Z-baaad6",
+     "event_time_utc": "2026-12-31T15:05:00Z",
+     "lat": 52.4101,
+     "lon": 7.6148,
+     "max_dbz": 46.8,
+     "area_km2": 50.25,
+     "independent_event_id": "indep-20261231T144000Z-ess-781382d9",
+     "link_distance_km": null,
+     "row_index": 73
+    }
+   ],
+   "cell_key": "dwd-ess-20261231T150500Z-baaad6#73",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-hnr-0001",
+   "site": "hnr",
+   "n_detections": 2,
+   "first_seen_utc": "2026-12-31T15:55:00Z",
+   "last_seen_utc": "2026-12-31T16:00:00Z",
+   "duration_min": 5.0,
+   "n_observations_events": 2,
+   "n_independent_events": 1,
+   "max_dbz_max": 39.4,
+   "detections": [
+    {
+     "event": "dwd-hnr-20261231T155500Z-f484b8",
+     "event_time_utc": "2026-12-31T15:55:00Z",
+     "lat": 52.0199,
+     "lon": 7.6958,
+     "max_dbz": 37.7,
+     "area_km2": 9.0,
+     "independent_event_id": "indep-20261231T155500Z-hnr-34f0b444",
+     "link_distance_km": null,
+     "row_index": 82
+    },
+    {
+     "event": "dwd-hnr-20261231T160000Z-517831",
+     "event_time_utc": "2026-12-31T16:00:00Z",
+     "lat": 52.0297,
+     "lon": 7.7804,
+     "max_dbz": 39.4,
+     "area_km2": 16.5,
+     "independent_event_id": "indep-20261231T155500Z-hnr-34f0b444",
+     "link_distance_km": 5.89,
+     "row_index": 86
+    }
+   ],
+   "cell_key": "dwd-hnr-20261231T155500Z-f484b8#82",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-hnr-0002",
+   "site": "hnr",
+   "n_detections": 2,
+   "first_seen_utc": "2026-12-31T15:55:00Z",
+   "last_seen_utc": "2026-12-31T16:00:00Z",
+   "duration_min": 5.0,
+   "n_observations_events": 2,
+   "n_independent_events": 1,
+   "max_dbz_max": 42.5,
+   "detections": [
+    {
+     "event": "dwd-hnr-20261231T155500Z-f484b8",
+     "event_time_utc": "2026-12-31T15:55:00Z",
+     "lat": 52.4278,
+     "lon": 8.2079,
+     "max_dbz": 40.5,
+     "area_km2": 11.75,
+     "independent_event_id": "indep-20261231T155500Z-hnr-34f0b444",
+     "link_distance_km": null,
+     "row_index": 81
+    },
+    {
+     "event": "dwd-hnr-20261231T160000Z-517831",
+     "event_time_utc": "2026-12-31T16:00:00Z",
+     "lat": 52.4405,
+     "lon": 8.2862,
+     "max_dbz": 42.5,
+     "area_km2": 13.0,
+     "independent_event_id": "indep-20261231T155500Z-hnr-34f0b444",
+     "link_distance_km": 5.493,
+     "row_index": 84
+    }
+   ],
+   "cell_key": "dwd-hnr-20261231T155500Z-f484b8#81",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-hnr-0003",
+   "site": "hnr",
+   "n_detections": 2,
+   "first_seen_utc": "2026-12-31T15:55:00Z",
+   "last_seen_utc": "2026-12-31T16:00:00Z",
+   "duration_min": 5.0,
+   "n_observations_events": 2,
+   "n_independent_events": 1,
+   "max_dbz_max": 47.8,
+   "detections": [
+    {
+     "event": "dwd-hnr-20261231T155500Z-f484b8",
+     "event_time_utc": "2026-12-31T15:55:00Z",
+     "lat": 52.4867,
+     "lon": 8.337,
+     "max_dbz": 47.2,
+     "area_km2": 32.25,
+     "independent_event_id": "indep-20261231T155500Z-hnr-34f0b444",
+     "link_distance_km": null,
+     "row_index": 80
+    },
+    {
+     "event": "dwd-hnr-20261231T160000Z-517831",
+     "event_time_utc": "2026-12-31T16:00:00Z",
+     "lat": 52.4989,
+     "lon": 8.4159,
+     "max_dbz": 47.8,
+     "area_km2": 33.25,
+     "independent_event_id": "indep-20261231T155500Z-hnr-34f0b444",
+     "link_distance_km": 5.511,
+     "row_index": 83
+    }
+   ],
+   "cell_key": "dwd-hnr-20261231T155500Z-f484b8#80",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-hnr-0004",
+   "site": "hnr",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T16:00:00Z",
+   "last_seen_utc": "2026-12-31T16:00:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 49.0,
+   "detections": [
+    {
+     "event": "dwd-hnr-20261231T160000Z-517831",
+     "event_time_utc": "2026-12-31T16:00:00Z",
+     "lat": 52.3934,
+     "lon": 10.1358,
+     "max_dbz": 49.0,
+     "area_km2": 3.25,
+     "independent_event_id": "indep-20261231T155500Z-hnr-34f0b444",
+     "link_distance_km": null,
+     "row_index": 85
+    }
+   ],
+   "cell_key": "dwd-hnr-20261231T160000Z-517831#85",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-pro-0001",
+   "site": "pro",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T16:05:00Z",
+   "last_seen_utc": "2026-12-31T16:05:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 46.4,
+   "detections": [
+    {
+     "event": "dwd-pro-20261231T160500Z-7589ec",
+     "event_time_utc": "2026-12-31T16:05:00Z",
+     "lat": 51.9643,
+     "lon": 13.4771,
+     "max_dbz": 46.4,
+     "area_km2": 4.75,
+     "independent_event_id": "indep-20261231T160500Z-pro-3abd8926",
+     "link_distance_km": null,
+     "row_index": 95
+    }
+   ],
+   "cell_key": "dwd-pro-20261231T160500Z-7589ec#95",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-pro-0002",
+   "site": "pro",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T16:05:00Z",
+   "last_seen_utc": "2026-12-31T16:05:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 38.3,
+   "detections": [
+    {
+     "event": "dwd-pro-20261231T160500Z-7589ec",
+     "event_time_utc": "2026-12-31T16:05:00Z",
+     "lat": 52.2726,
+     "lon": 13.1582,
+     "max_dbz": 38.3,
+     "area_km2": 16.75,
+     "independent_event_id": "indep-20261231T160500Z-pro-3abd8926",
+     "link_distance_km": null,
+     "row_index": 94
+    }
+   ],
+   "cell_key": "dwd-pro-20261231T160500Z-7589ec#94",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-pro-0003",
+   "site": "pro",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T16:05:00Z",
+   "last_seen_utc": "2026-12-31T16:05:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 54.9,
+   "detections": [
+    {
+     "event": "dwd-pro-20261231T160500Z-7589ec",
+     "event_time_utc": "2026-12-31T16:05:00Z",
+     "lat": 52.3364,
+     "lon": 13.7639,
+     "max_dbz": 54.9,
+     "area_km2": 3.25,
+     "independent_event_id": "indep-20261231T160500Z-pro-3abd8926",
+     "link_distance_km": null,
+     "row_index": 93
+    }
+   ],
+   "cell_key": "dwd-pro-20261231T160500Z-7589ec#93",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-pro-0004",
+   "site": "pro",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T16:05:00Z",
+   "last_seen_utc": "2026-12-31T16:05:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 43.3,
+   "detections": [
+    {
+     "event": "dwd-pro-20261231T160500Z-7589ec",
+     "event_time_utc": "2026-12-31T16:05:00Z",
+     "lat": 52.3629,
+     "lon": 13.3413,
+     "max_dbz": 43.3,
+     "area_km2": 147.0,
+     "independent_event_id": "indep-20261231T160500Z-pro-3abd8926",
+     "link_distance_km": null,
+     "row_index": 92
+    }
+   ],
+   "cell_key": "dwd-pro-20261231T160500Z-7589ec#92",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-pro-0005",
+   "site": "pro",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T16:05:00Z",
+   "last_seen_utc": "2026-12-31T16:05:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 38.9,
+   "detections": [
+    {
+     "event": "dwd-pro-20261231T160500Z-7589ec",
+     "event_time_utc": "2026-12-31T16:05:00Z",
+     "lat": 52.5711,
+     "lon": 13.2067,
+     "max_dbz": 38.9,
+     "area_km2": 7.75,
+     "independent_event_id": "indep-20261231T160500Z-pro-3abd8926",
+     "link_distance_km": null,
+     "row_index": 91
+    }
+   ],
+   "cell_key": "dwd-pro-20261231T160500Z-7589ec#91",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-pro-0006",
+   "site": "pro",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T16:05:00Z",
+   "last_seen_utc": "2026-12-31T16:05:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 39.3,
+   "detections": [
+    {
+     "event": "dwd-pro-20261231T160500Z-7589ec",
+     "event_time_utc": "2026-12-31T16:05:00Z",
+     "lat": 52.662,
+     "lon": 13.2332,
+     "max_dbz": 39.3,
+     "area_km2": 25.0,
+     "independent_event_id": "indep-20261231T160500Z-pro-3abd8926",
+     "link_distance_km": null,
+     "row_index": 90
+    }
+   ],
+   "cell_key": "dwd-pro-20261231T160500Z-7589ec#90",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-pro-0007",
+   "site": "pro",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T16:05:00Z",
+   "last_seen_utc": "2026-12-31T16:05:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 45.2,
+   "detections": [
+    {
+     "event": "dwd-pro-20261231T160500Z-7589ec",
+     "event_time_utc": "2026-12-31T16:05:00Z",
+     "lat": 52.7689,
+     "lon": 13.3428,
+     "max_dbz": 45.2,
+     "area_km2": 263.75,
+     "independent_event_id": "indep-20261231T160500Z-pro-3abd8926",
+     "link_distance_km": null,
+     "row_index": 88
+    }
+   ],
+   "cell_key": "dwd-pro-20261231T160500Z-7589ec#88",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-pro-0008",
+   "site": "pro",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T16:05:00Z",
+   "last_seen_utc": "2026-12-31T16:05:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 37.0,
+   "detections": [
+    {
+     "event": "dwd-pro-20261231T160500Z-7589ec",
+     "event_time_utc": "2026-12-31T16:05:00Z",
+     "lat": 52.9297,
+     "lon": 13.2849,
+     "max_dbz": 37.0,
+     "area_km2": 8.25,
+     "independent_event_id": "indep-20261231T160500Z-pro-3abd8926",
+     "link_distance_km": null,
+     "row_index": 89
+    }
+   ],
+   "cell_key": "dwd-pro-20261231T160500Z-7589ec#89",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-pro-0009",
+   "site": "pro",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T16:05:00Z",
+   "last_seen_utc": "2026-12-31T16:05:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 40.5,
+   "detections": [
+    {
+     "event": "dwd-pro-20261231T160500Z-7589ec",
+     "event_time_utc": "2026-12-31T16:05:00Z",
+     "lat": 53.2091,
+     "lon": 13.3747,
+     "max_dbz": 40.5,
+     "area_km2": 7.25,
+     "independent_event_id": "indep-20261231T160500Z-pro-3abd8926",
+     "link_distance_km": null,
+     "row_index": 87
+    }
+   ],
+   "cell_key": "dwd-pro-20261231T160500Z-7589ec#87",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-pro-0010",
+   "site": "pro",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T16:35:00Z",
+   "last_seen_utc": "2026-12-31T16:35:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 39.1,
+   "detections": [
+    {
+     "event": "dwd-pro-20261231T163500Z-6826dc",
+     "event_time_utc": "2026-12-31T16:35:00Z",
+     "lat": 52.2314,
+     "lon": 13.4974,
+     "max_dbz": 39.1,
+     "area_km2": 32.5,
+     "independent_event_id": "indep-20261231T163500Z-pro-55d28fd6",
+     "link_distance_km": null,
+     "row_index": 103
+    }
+   ],
+   "cell_key": "dwd-pro-20261231T163500Z-6826dc#103",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-pro-0011",
+   "site": "pro",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T16:35:00Z",
+   "last_seen_utc": "2026-12-31T16:35:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 40.2,
+   "detections": [
+    {
+     "event": "dwd-pro-20261231T163500Z-6826dc",
+     "event_time_utc": "2026-12-31T16:35:00Z",
+     "lat": 52.3212,
+     "lon": 13.7354,
+     "max_dbz": 40.2,
+     "area_km2": 6.0,
+     "independent_event_id": "indep-20261231T163500Z-pro-55d28fd6",
+     "link_distance_km": null,
+     "row_index": 102
+    }
+   ],
+   "cell_key": "dwd-pro-20261231T163500Z-6826dc#102",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-pro-0012",
+   "site": "pro",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T16:35:00Z",
+   "last_seen_utc": "2026-12-31T16:35:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 47.0,
+   "detections": [
+    {
+     "event": "dwd-pro-20261231T163500Z-6826dc",
+     "event_time_utc": "2026-12-31T16:35:00Z",
+     "lat": 52.3383,
+     "lon": 13.7666,
+     "max_dbz": 47.0,
+     "area_km2": 3.25,
+     "independent_event_id": "indep-20261231T163500Z-pro-55d28fd6",
+     "link_distance_km": null,
+     "row_index": 101
+    }
+   ],
+   "cell_key": "dwd-pro-20261231T163500Z-6826dc#101",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-pro-0013",
+   "site": "pro",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T16:35:00Z",
+   "last_seen_utc": "2026-12-31T16:35:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 38.0,
+   "detections": [
+    {
+     "event": "dwd-pro-20261231T163500Z-6826dc",
+     "event_time_utc": "2026-12-31T16:35:00Z",
+     "lat": 52.3466,
+     "lon": 13.6215,
+     "max_dbz": 38.0,
+     "area_km2": 4.5,
+     "independent_event_id": "indep-20261231T163500Z-pro-55d28fd6",
+     "link_distance_km": null,
+     "row_index": 100
+    }
+   ],
+   "cell_key": "dwd-pro-20261231T163500Z-6826dc#100",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-pro-0014",
+   "site": "pro",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T16:35:00Z",
+   "last_seen_utc": "2026-12-31T16:35:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 45.6,
+   "detections": [
+    {
+     "event": "dwd-pro-20261231T163500Z-6826dc",
+     "event_time_utc": "2026-12-31T16:35:00Z",
+     "lat": 52.4185,
+     "lon": 13.5157,
+     "max_dbz": 45.6,
+     "area_km2": 269.5,
+     "independent_event_id": "indep-20261231T163500Z-pro-55d28fd6",
+     "link_distance_km": null,
+     "row_index": 99
+    }
+   ],
+   "cell_key": "dwd-pro-20261231T163500Z-6826dc#99",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-pro-0015",
+   "site": "pro",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T16:35:00Z",
+   "last_seen_utc": "2026-12-31T16:35:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 36.9,
+   "detections": [
+    {
+     "event": "dwd-pro-20261231T163500Z-6826dc",
+     "event_time_utc": "2026-12-31T16:35:00Z",
+     "lat": 52.6832,
+     "lon": 13.3803,
+     "max_dbz": 36.9,
+     "area_km2": 3.25,
+     "independent_event_id": "indep-20261231T163500Z-pro-55d28fd6",
+     "link_distance_km": null,
+     "row_index": 98
+    }
+   ],
+   "cell_key": "dwd-pro-20261231T163500Z-6826dc#98",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-pro-0016",
+   "site": "pro",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T16:35:00Z",
+   "last_seen_utc": "2026-12-31T16:35:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 56.9,
+   "detections": [
+    {
+     "event": "dwd-pro-20261231T163500Z-6826dc",
+     "event_time_utc": "2026-12-31T16:35:00Z",
+     "lat": 52.7003,
+     "lon": 13.6942,
+     "max_dbz": 56.9,
+     "area_km2": 875.25,
+     "independent_event_id": "indep-20261231T163500Z-pro-55d28fd6",
+     "link_distance_km": null,
+     "row_index": 97
+    }
+   ],
+   "cell_key": "dwd-pro-20261231T163500Z-6826dc#97",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-pro-0017",
+   "site": "pro",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T16:35:00Z",
+   "last_seen_utc": "2026-12-31T16:35:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 41.7,
+   "detections": [
+    {
+     "event": "dwd-pro-20261231T163500Z-6826dc",
+     "event_time_utc": "2026-12-31T16:35:00Z",
+     "lat": 53.2778,
+     "lon": 13.9728,
+     "max_dbz": 41.7,
+     "area_km2": 3.25,
+     "independent_event_id": "indep-20261231T163500Z-pro-55d28fd6",
+     "link_distance_km": null,
+     "row_index": 96
+    }
+   ],
+   "cell_key": "dwd-pro-20261231T163500Z-6826dc#96",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-hnr-0005",
+   "site": "hnr",
+   "n_detections": 3,
+   "first_seen_utc": "2026-12-31T17:05:00Z",
+   "last_seen_utc": "2026-12-31T17:20:00Z",
+   "duration_min": 15.0,
+   "n_observations_events": 3,
+   "n_independent_events": 1,
+   "max_dbz_max": 45.6,
+   "detections": [
+    {
+     "event": "dwd-hnr-20261231T170500Z-ed9744",
+     "event_time_utc": "2026-12-31T17:05:00Z",
+     "lat": 52.2056,
+     "lon": 8.7772,
+     "max_dbz": 44.0,
+     "area_km2": 14.75,
+     "independent_event_id": "indep-20261231T170500Z-hnr-c641f4f2",
+     "link_distance_km": null,
+     "row_index": 111
+    },
+    {
+     "event": "dwd-hnr-20261231T171500Z-254bf3",
+     "event_time_utc": "2026-12-31T17:15:00Z",
+     "lat": 52.2281,
+     "lon": 8.9204,
+     "max_dbz": 45.5,
+     "area_km2": 19.75,
+     "independent_event_id": "indep-20261231T170500Z-hnr-c641f4f2",
+     "link_distance_km": 10.071,
+     "row_index": 120
+    },
+    {
+     "event": "dwd-hnr-20261231T172000Z-d4fb62",
+     "event_time_utc": "2026-12-31T17:20:00Z",
+     "lat": 52.2415,
+     "lon": 8.9885,
+     "max_dbz": 45.6,
+     "area_km2": 25.5,
+     "independent_event_id": "indep-20261231T170500Z-hnr-c641f4f2",
+     "link_distance_km": 4.871,
+     "row_index": 127
+    }
+   ],
+   "cell_key": "dwd-hnr-20261231T170500Z-ed9744#111",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-hnr-0006",
+   "site": "hnr",
+   "n_detections": 2,
+   "first_seen_utc": "2026-12-31T17:05:00Z",
+   "last_seen_utc": "2026-12-31T17:15:00Z",
+   "duration_min": 10.0,
+   "n_observations_events": 2,
+   "n_independent_events": 1,
+   "max_dbz_max": 41.1,
+   "detections": [
+    {
+     "event": "dwd-hnr-20261231T170500Z-ed9744",
+     "event_time_utc": "2026-12-31T17:05:00Z",
+     "lat": 52.4555,
+     "lon": 9.1853,
+     "max_dbz": 41.1,
+     "area_km2": 95.5,
+     "independent_event_id": "indep-20261231T170500Z-hnr-c641f4f2",
+     "link_distance_km": null,
+     "row_index": 110
+    },
+    {
+     "event": "dwd-hnr-20261231T171500Z-254bf3",
+     "event_time_utc": "2026-12-31T17:15:00Z",
+     "lat": 52.3616,
+     "lon": 9.1366,
+     "max_dbz": 38.4,
+     "area_km2": 5.0,
+     "independent_event_id": "indep-20261231T170500Z-hnr-c641f4f2",
+     "link_distance_km": 10.951,
+     "row_index": 118
+    }
+   ],
+   "cell_key": "dwd-hnr-20261231T170500Z-ed9744#110",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-hnr-0007",
+   "site": "hnr",
+   "n_detections": 3,
+   "first_seen_utc": "2026-12-31T17:05:00Z",
+   "last_seen_utc": "2026-12-31T17:20:00Z",
+   "duration_min": 15.0,
+   "n_observations_events": 3,
+   "n_independent_events": 1,
+   "max_dbz_max": 54.9,
+   "detections": [
+    {
+     "event": "dwd-hnr-20261231T170500Z-ed9744",
+     "event_time_utc": "2026-12-31T17:05:00Z",
+     "lat": 52.6453,
+     "lon": 9.349,
+     "max_dbz": 54.9,
+     "area_km2": 95.0,
+     "independent_event_id": "indep-20261231T170500Z-hnr-c641f4f2",
+     "link_distance_km": null,
+     "row_index": 109
+    },
+    {
+     "event": "dwd-hnr-20261231T171500Z-254bf3",
+     "event_time_utc": "2026-12-31T17:15:00Z",
+     "lat": 52.5626,
+     "lon": 9.4922,
+     "max_dbz": 41.2,
+     "area_km2": 5.5,
+     "independent_event_id": "indep-20261231T170500Z-hnr-c641f4f2",
+     "link_distance_km": 13.345,
+     "row_index": 116
+    },
+    {
+     "event": "dwd-hnr-20261231T172000Z-d4fb62",
+     "event_time_utc": "2026-12-31T17:20:00Z",
+     "lat": 52.5888,
+     "lon": 9.5893,
+     "max_dbz": 40.5,
+     "area_km2": 7.5,
+     "independent_event_id": "indep-20261231T170500Z-hnr-c641f4f2",
+     "link_distance_km": 7.179,
+     "row_index": 124
+    }
+   ],
+   "cell_key": "dwd-hnr-20261231T170500Z-ed9744#109",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-hnr-0008",
+   "site": "hnr",
+   "n_detections": 3,
+   "first_seen_utc": "2026-12-31T17:05:00Z",
+   "last_seen_utc": "2026-12-31T17:20:00Z",
+   "duration_min": 15.0,
+   "n_observations_events": 3,
+   "n_independent_events": 1,
+   "max_dbz_max": 58.6,
+   "detections": [
+    {
+     "event": "dwd-hnr-20261231T170500Z-ed9744",
+     "event_time_utc": "2026-12-31T17:05:00Z",
+     "lat": 52.7345,
+     "lon": 9.6416,
+     "max_dbz": 41.2,
+     "area_km2": 10.5,
+     "independent_event_id": "indep-20261231T170500Z-hnr-c641f4f2",
+     "link_distance_km": null,
+     "row_index": 108
+    },
+    {
+     "event": "dwd-hnr-20261231T171500Z-254bf3",
+     "event_time_utc": "2026-12-31T17:15:00Z",
+     "lat": 52.7135,
+     "lon": 9.5634,
+     "max_dbz": 58.6,
+     "area_km2": 180.5,
+     "independent_event_id": "indep-20261231T170500Z-hnr-c641f4f2",
+     "link_distance_km": 5.761,
+     "row_index": 115
+    },
+    {
+     "event": "dwd-hnr-20261231T172000Z-d4fb62",
+     "event_time_utc": "2026-12-31T17:20:00Z",
+     "lat": 52.6573,
+     "lon": 9.4716,
+     "max_dbz": 37.8,
+     "area_km2": 6.25,
+     "independent_event_id": "indep-20261231T170500Z-hnr-c641f4f2",
+     "link_distance_km": 8.794,
+     "row_index": 123
+    }
+   ],
+   "cell_key": "dwd-hnr-20261231T170500Z-ed9744#108",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-hnr-0009",
+   "site": "hnr",
+   "n_detections": 2,
+   "first_seen_utc": "2026-12-31T17:05:00Z",
+   "last_seen_utc": "2026-12-31T17:20:00Z",
+   "duration_min": 15.0,
+   "n_observations_events": 2,
+   "n_independent_events": 1,
+   "max_dbz_max": 58.5,
+   "detections": [
+    {
+     "event": "dwd-hnr-20261231T170500Z-ed9744",
+     "event_time_utc": "2026-12-31T17:05:00Z",
+     "lat": 52.7862,
+     "lon": 9.5313,
+     "max_dbz": 40.9,
+     "area_km2": 31.5,
+     "independent_event_id": "indep-20261231T170500Z-hnr-c641f4f2",
+     "link_distance_km": null,
+     "row_index": 107
+    },
+    {
+     "event": "dwd-hnr-20261231T172000Z-d4fb62",
+     "event_time_utc": "2026-12-31T17:20:00Z",
+     "lat": 52.7103,
+     "lon": 9.6121,
+     "max_dbz": 58.5,
+     "area_km2": 145.0,
+     "independent_event_id": "indep-20261231T170500Z-hnr-c641f4f2",
+     "link_distance_km": 10.04,
+     "row_index": 121
+    }
+   ],
+   "cell_key": "dwd-hnr-20261231T170500Z-ed9744#107",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-hnr-0010",
+   "site": "hnr",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T17:05:00Z",
+   "last_seen_utc": "2026-12-31T17:05:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 39.0,
+   "detections": [
+    {
+     "event": "dwd-hnr-20261231T170500Z-ed9744",
+     "event_time_utc": "2026-12-31T17:05:00Z",
+     "lat": 52.8086,
+     "lon": 9.7428,
+     "max_dbz": 39.0,
+     "area_km2": 15.75,
+     "independent_event_id": "indep-20261231T170500Z-hnr-c641f4f2",
+     "link_distance_km": null,
+     "row_index": 106
+    }
+   ],
+   "cell_key": "dwd-hnr-20261231T170500Z-ed9744#106",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-hnr-0011",
+   "site": "hnr",
+   "n_detections": 5,
+   "first_seen_utc": "2026-12-31T17:05:00Z",
+   "last_seen_utc": "2026-12-31T17:50:00Z",
+   "duration_min": 45.0,
+   "n_observations_events": 5,
+   "n_independent_events": 1,
+   "max_dbz_max": 52.9,
+   "detections": [
+    {
+     "event": "dwd-hnr-20261231T170500Z-ed9744",
+     "event_time_utc": "2026-12-31T17:05:00Z",
+     "lat": 52.8436,
+     "lon": 9.8583,
+     "max_dbz": 37.8,
+     "area_km2": 6.75,
+     "independent_event_id": "indep-20261231T170500Z-hnr-c641f4f2",
+     "link_distance_km": null,
+     "row_index": 105
+    },
+    {
+     "event": "dwd-hnr-20261231T172000Z-d4fb62",
+     "event_time_utc": "2026-12-31T17:20:00Z",
+     "lat": 52.787,
+     "lon": 9.8413,
+     "max_dbz": 41.5,
+     "area_km2": 6.5,
+     "independent_event_id": "indep-20261231T170500Z-hnr-c641f4f2",
+     "link_distance_km": 6.396,
+     "row_index": 122
+    },
+    {
+     "event": "dwd-hnr-20261231T173500Z-7ba281",
+     "event_time_utc": "2026-12-31T17:35:00Z",
+     "lat": 52.6991,
+     "lon": 9.7877,
+     "max_dbz": 52.9,
+     "area_km2": 97.0,
+     "independent_event_id": "indep-20261231T170500Z-hnr-c641f4f2",
+     "link_distance_km": 10.419,
+     "row_index": 135
+    },
+    {
+     "event": "dwd-hnr-20261231T174500Z-3ae852",
+     "event_time_utc": "2026-12-31T17:45:00Z",
+     "lat": 52.6274,
+     "lon": 9.8798,
+     "max_dbz": 40.3,
+     "area_km2": 5.75,
+     "independent_event_id": "indep-20261231T170500Z-hnr-c641f4f2",
+     "link_distance_km": 10.107,
+     "row_index": 146
+    },
+    {
+     "event": "dwd-hnr-20261231T175000Z-1d1b6f",
+     "event_time_utc": "2026-12-31T17:50:00Z",
+     "lat": 52.6237,
+     "lon": 9.8541,
+     "max_dbz": 43.2,
+     "area_km2": 20.0,
+     "independent_event_id": "indep-20261231T170500Z-hnr-c641f4f2",
+     "link_distance_km": 1.783,
+     "row_index": 150
+    }
+   ],
+   "cell_key": "dwd-hnr-20261231T170500Z-ed9744#105",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-hnr-0012",
+   "site": "hnr",
+   "n_detections": 2,
+   "first_seen_utc": "2026-12-31T17:05:00Z",
+   "last_seen_utc": "2026-12-31T17:15:00Z",
+   "duration_min": 10.0,
+   "n_observations_events": 2,
+   "n_independent_events": 1,
+   "max_dbz_max": 48.5,
+   "detections": [
+    {
+     "event": "dwd-hnr-20261231T170500Z-ed9744",
+     "event_time_utc": "2026-12-31T17:05:00Z",
+     "lat": 52.879,
+     "lon": 10.0337,
+     "max_dbz": 48.5,
+     "area_km2": 3.25,
+     "independent_event_id": "indep-20261231T170500Z-hnr-c641f4f2",
+     "link_distance_km": null,
+     "row_index": 104
+    },
+    {
+     "event": "dwd-hnr-20261231T171500Z-254bf3",
+     "event_time_utc": "2026-12-31T17:15:00Z",
+     "lat": 52.8782,
+     "lon": 10.0345,
+     "max_dbz": 47.6,
+     "area_km2": 3.5,
+     "independent_event_id": "indep-20261231T170500Z-hnr-c641f4f2",
+     "link_distance_km": 0.104,
+     "row_index": 114
+    }
+   ],
+   "cell_key": "dwd-hnr-20261231T170500Z-ed9744#104",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-boo-0001",
+   "site": "boo",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T17:10:00Z",
+   "last_seen_utc": "2026-12-31T17:10:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 49.5,
+   "detections": [
+    {
+     "event": "dwd-boo-20261231T171000Z-c7b519",
+     "event_time_utc": "2026-12-31T17:10:00Z",
+     "lat": 52.6453,
+     "lon": 9.4461,
+     "max_dbz": 49.5,
+     "area_km2": 72.75,
+     "independent_event_id": "indep-20261231T170500Z-hnr-c641f4f2",
+     "link_distance_km": null,
+     "row_index": 113
+    }
+   ],
+   "cell_key": "dwd-boo-20261231T171000Z-c7b519#113",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-boo-0002",
+   "site": "boo",
+   "n_detections": 4,
+   "first_seen_utc": "2026-12-31T17:10:00Z",
+   "last_seen_utc": "2026-12-31T17:40:00Z",
+   "duration_min": 30.0,
+   "n_observations_events": 4,
+   "n_independent_events": 1,
+   "max_dbz_max": 44.9,
+   "detections": [
+    {
+     "event": "dwd-boo-20261231T171000Z-c7b519",
+     "event_time_utc": "2026-12-31T17:10:00Z",
+     "lat": 53.7336,
+     "lon": 9.7582,
+     "max_dbz": 40.3,
+     "area_km2": 19.25,
+     "independent_event_id": "indep-20261231T170500Z-hnr-c641f4f2",
+     "link_distance_km": null,
+     "row_index": 112
+    },
+    {
+     "event": "dwd-boo-20261231T172500Z-ff9295",
+     "event_time_utc": "2026-12-31T17:25:00Z",
+     "lat": 53.7489,
+     "lon": 9.5793,
+     "max_dbz": 43.9,
+     "area_km2": 9.25,
+     "independent_event_id": "indep-20261231T170500Z-hnr-c641f4f2",
+     "link_distance_km": 11.888,
+     "row_index": 129
+    },
+    {
+     "event": "dwd-boo-20261231T173000Z-672eaa",
+     "event_time_utc": "2026-12-31T17:30:00Z",
+     "lat": 53.7714,
+     "lon": 9.6505,
+     "max_dbz": 40.0,
+     "area_km2": 12.25,
+     "independent_event_id": "indep-20261231T170500Z-hnr-c641f4f2",
+     "link_distance_km": 5.307,
+     "row_index": 132
+    },
+    {
+     "event": "dwd-boo-20261231T174000Z-57ab68",
+     "event_time_utc": "2026-12-31T17:40:00Z",
+     "lat": 53.834,
+     "lon": 9.7779,
+     "max_dbz": 44.9,
+     "area_km2": 14.5,
+     "independent_event_id": "indep-20261231T170500Z-hnr-c641f4f2",
+     "link_distance_km": 10.883,
+     "row_index": 140
+    }
+   ],
+   "cell_key": "dwd-boo-20261231T171000Z-c7b519#112",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-hnr-0013",
+   "site": "hnr",
+   "n_detections": 4,
+   "first_seen_utc": "2026-12-31T17:15:00Z",
+   "last_seen_utc": "2026-12-31T17:45:00Z",
+   "duration_min": 30.0,
+   "n_observations_events": 4,
+   "n_independent_events": 1,
+   "max_dbz_max": 41.0,
+   "detections": [
+    {
+     "event": "dwd-hnr-20261231T171500Z-254bf3",
+     "event_time_utc": "2026-12-31T17:15:00Z",
+     "lat": 52.3131,
+     "lon": 9.1189,
+     "max_dbz": 38.4,
+     "area_km2": 7.25,
+     "independent_event_id": "indep-20261231T170500Z-hnr-c641f4f2",
+     "link_distance_km": null,
+     "row_index": 119
+    },
+    {
+     "event": "dwd-hnr-20261231T172000Z-d4fb62",
+     "event_time_utc": "2026-12-31T17:20:00Z",
+     "lat": 52.317,
+     "lon": 9.1282,
+     "max_dbz": 37.9,
+     "area_km2": 4.75,
+     "independent_event_id": "indep-20261231T170500Z-hnr-c641f4f2",
+     "link_distance_km": 0.767,
+     "row_index": 126
+    },
+    {
+     "event": "dwd-hnr-20261231T173500Z-7ba281",
+     "event_time_utc": "2026-12-31T17:35:00Z",
+     "lat": 52.274,
+     "lon": 9.1936,
+     "max_dbz": 41.0,
+     "area_km2": 14.5,
+     "independent_event_id": "indep-20261231T170500Z-hnr-c641f4f2",
+     "link_distance_km": 6.53,
+     "row_index": 137
+    },
+    {
+     "event": "dwd-hnr-20261231T174500Z-3ae852",
+     "event_time_utc": "2026-12-31T17:45:00Z",
+     "lat": 52.2911,
+     "lon": 9.3292,
+     "max_dbz": 40.2,
+     "area_km2": 4.25,
+     "independent_event_id": "indep-20261231T170500Z-hnr-c641f4f2",
+     "link_distance_km": 9.418,
+     "row_index": 148
+    }
+   ],
+   "cell_key": "dwd-hnr-20261231T171500Z-254bf3#119",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-hnr-0014",
+   "site": "hnr",
+   "n_detections": 5,
+   "first_seen_utc": "2026-12-31T17:15:00Z",
+   "last_seen_utc": "2026-12-31T17:50:00Z",
+   "duration_min": 35.0,
+   "n_observations_events": 5,
+   "n_independent_events": 1,
+   "max_dbz_max": 60.4,
+   "detections": [
+    {
+     "event": "dwd-hnr-20261231T171500Z-254bf3",
+     "event_time_utc": "2026-12-31T17:15:00Z",
+     "lat": 52.477,
+     "lon": 9.2825,
+     "max_dbz": 44.9,
+     "area_km2": 132.75,
+     "independent_event_id": "indep-20261231T170500Z-hnr-c641f4f2",
+     "link_distance_km": null,
+     "row_index": 117
+    },
+    {
+     "event": "dwd-hnr-20261231T172000Z-d4fb62",
+     "event_time_utc": "2026-12-31T17:20:00Z",
+     "lat": 52.4708,
+     "lon": 9.3383,
+     "max_dbz": 48.9,
+     "area_km2": 204.5,
+     "independent_event_id": "indep-20261231T170500Z-hnr-c641f4f2",
+     "link_distance_km": 3.842,
+     "row_index": 125
+    },
+    {
+     "event": "dwd-hnr-20261231T173500Z-7ba281",
+     "event_time_utc": "2026-12-31T17:35:00Z",
+     "lat": 52.4838,
+     "lon": 9.5184,
+     "max_dbz": 60.4,
+     "area_km2": 314.25,
+     "independent_event_id": "indep-20261231T170500Z-hnr-c641f4f2",
+     "link_distance_km": 12.283,
+     "row_index": 136
+    },
+    {
+     "event": "dwd-hnr-20261231T174500Z-3ae852",
+     "event_time_utc": "2026-12-31T17:45:00Z",
+     "lat": 52.4941,
+     "lon": 9.6404,
+     "max_dbz": 49.2,
+     "area_km2": 324.25,
+     "independent_event_id": "indep-20261231T170500Z-hnr-c641f4f2",
+     "link_distance_km": 8.339,
+     "row_index": 145
+    },
+    {
+     "event": "dwd-hnr-20261231T175000Z-1d1b6f",
+     "event_time_utc": "2026-12-31T17:50:00Z",
+     "lat": 52.3742,
+     "lon": 9.6627,
+     "max_dbz": 39.6,
+     "area_km2": 3.0,
+     "independent_event_id": "indep-20261231T170500Z-hnr-c641f4f2",
+     "link_distance_km": 13.418,
+     "row_index": 153
+    }
+   ],
+   "cell_key": "dwd-hnr-20261231T171500Z-254bf3#117",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-boo-0003",
+   "site": "boo",
+   "n_detections": 3,
+   "first_seen_utc": "2026-12-31T17:25:00Z",
+   "last_seen_utc": "2026-12-31T17:40:00Z",
+   "duration_min": 15.0,
+   "n_observations_events": 3,
+   "n_independent_events": 1,
+   "max_dbz_max": 49.4,
+   "detections": [
+    {
+     "event": "dwd-boo-20261231T172500Z-ff9295",
+     "event_time_utc": "2026-12-31T17:25:00Z",
+     "lat": 52.6732,
+     "lon": 9.6751,
+     "max_dbz": 49.4,
+     "area_km2": 52.5,
+     "independent_event_id": "indep-20261231T170500Z-hnr-c641f4f2",
+     "link_distance_km": null,
+     "row_index": 130
+    },
+    {
+     "event": "dwd-boo-20261231T173000Z-672eaa",
+     "event_time_utc": "2026-12-31T17:30:00Z",
+     "lat": 52.6884,
+     "lon": 9.7546,
+     "max_dbz": 46.6,
+     "area_km2": 55.25,
+     "independent_event_id": "indep-20261231T170500Z-hnr-c641f4f2",
+     "link_distance_km": 5.619,
+     "row_index": 134
+    },
+    {
+     "event": "dwd-boo-20261231T174000Z-57ab68",
+     "event_time_utc": "2026-12-31T17:40:00Z",
+     "lat": 52.7137,
+     "lon": 9.9123,
+     "max_dbz": 44.5,
+     "area_km2": 56.75,
+     "independent_event_id": "indep-20261231T170500Z-hnr-c641f4f2",
+     "link_distance_km": 10.992,
+     "row_index": 143
+    }
+   ],
+   "cell_key": "dwd-boo-20261231T172500Z-ff9295#130",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-boo-0004",
+   "site": "boo",
+   "n_detections": 3,
+   "first_seen_utc": "2026-12-31T17:25:00Z",
+   "last_seen_utc": "2026-12-31T17:40:00Z",
+   "duration_min": 15.0,
+   "n_observations_events": 3,
+   "n_independent_events": 1,
+   "max_dbz_max": 46.0,
+   "detections": [
+    {
+     "event": "dwd-boo-20261231T172500Z-ff9295",
+     "event_time_utc": "2026-12-31T17:25:00Z",
+     "lat": 53.8148,
+     "lon": 9.9244,
+     "max_dbz": 43.4,
+     "area_km2": 28.5,
+     "independent_event_id": "indep-20261231T170500Z-hnr-c641f4f2",
+     "link_distance_km": null,
+     "row_index": 128
+    },
+    {
+     "event": "dwd-boo-20261231T173000Z-672eaa",
+     "event_time_utc": "2026-12-31T17:30:00Z",
+     "lat": 53.8397,
+     "lon": 9.9899,
+     "max_dbz": 42.4,
+     "area_km2": 29.0,
+     "independent_event_id": "indep-20261231T170500Z-hnr-c641f4f2",
+     "link_distance_km": 5.113,
+     "row_index": 131
+    },
+    {
+     "event": "dwd-boo-20261231T174000Z-57ab68",
+     "event_time_utc": "2026-12-31T17:40:00Z",
+     "lat": 53.8889,
+     "lon": 10.1265,
+     "max_dbz": 46.0,
+     "area_km2": 29.25,
+     "independent_event_id": "indep-20261231T170500Z-hnr-c641f4f2",
+     "link_distance_km": 10.496,
+     "row_index": 138
+    }
+   ],
+   "cell_key": "dwd-boo-20261231T172500Z-ff9295#128",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-boo-0005",
+   "site": "boo",
+   "n_detections": 2,
+   "first_seen_utc": "2026-12-31T17:30:00Z",
+   "last_seen_utc": "2026-12-31T17:40:00Z",
+   "duration_min": 10.0,
+   "n_observations_events": 2,
+   "n_independent_events": 1,
+   "max_dbz_max": 40.4,
+   "detections": [
+    {
+     "event": "dwd-boo-20261231T173000Z-672eaa",
+     "event_time_utc": "2026-12-31T17:30:00Z",
+     "lat": 53.6614,
+     "lon": 9.8408,
+     "max_dbz": 37.9,
+     "area_km2": 3.75,
+     "independent_event_id": "indep-20261231T170500Z-hnr-c641f4f2",
+     "link_distance_km": null,
+     "row_index": 133
+    },
+    {
+     "event": "dwd-boo-20261231T174000Z-57ab68",
+     "event_time_utc": "2026-12-31T17:40:00Z",
+     "lat": 53.6958,
+     "lon": 9.9846,
+     "max_dbz": 40.4,
+     "area_km2": 13.75,
+     "independent_event_id": "indep-20261231T170500Z-hnr-c641f4f2",
+     "link_distance_km": 10.214,
+     "row_index": 141
+    }
+   ],
+   "cell_key": "dwd-boo-20261231T173000Z-672eaa#133",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-boo-0006",
+   "site": "boo",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T17:40:00Z",
+   "last_seen_utc": "2026-12-31T17:40:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 45.2,
+   "detections": [
+    {
+     "event": "dwd-boo-20261231T174000Z-57ab68",
+     "event_time_utc": "2026-12-31T17:40:00Z",
+     "lat": 53.5001,
+     "lon": 9.4744,
+     "max_dbz": 45.2,
+     "area_km2": 4.0,
+     "independent_event_id": "indep-20261231T170500Z-hnr-c641f4f2",
+     "link_distance_km": null,
+     "row_index": 142
+    }
+   ],
+   "cell_key": "dwd-boo-20261231T174000Z-57ab68#142",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-boo-0007",
+   "site": "boo",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T17:40:00Z",
+   "last_seen_utc": "2026-12-31T17:40:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 39.4,
+   "detections": [
+    {
+     "event": "dwd-boo-20261231T174000Z-57ab68",
+     "event_time_utc": "2026-12-31T17:40:00Z",
+     "lat": 53.9191,
+     "lon": 10.1834,
+     "max_dbz": 39.4,
+     "area_km2": 3.25,
+     "independent_event_id": "indep-20261231T170500Z-hnr-c641f4f2",
+     "link_distance_km": null,
+     "row_index": 139
+    }
+   ],
+   "cell_key": "dwd-boo-20261231T174000Z-57ab68#139",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-hnr-0015",
+   "site": "hnr",
+   "n_detections": 2,
+   "first_seen_utc": "2026-12-31T17:45:00Z",
+   "last_seen_utc": "2026-12-31T17:50:00Z",
+   "duration_min": 5.0,
+   "n_observations_events": 2,
+   "n_independent_events": 1,
+   "max_dbz_max": 40.5,
+   "detections": [
+    {
+     "event": "dwd-hnr-20261231T174500Z-3ae852",
+     "event_time_utc": "2026-12-31T17:45:00Z",
+     "lat": 52.3131,
+     "lon": 9.3576,
+     "max_dbz": 39.1,
+     "area_km2": 4.25,
+     "independent_event_id": "indep-20261231T170500Z-hnr-c641f4f2",
+     "link_distance_km": null,
+     "row_index": 147
+    },
+    {
+     "event": "dwd-hnr-20261231T175000Z-1d1b6f",
+     "event_time_utc": "2026-12-31T17:50:00Z",
+     "lat": 52.3286,
+     "lon": 9.4268,
+     "max_dbz": 40.5,
+     "area_km2": 3.25,
+     "independent_event_id": "indep-20261231T170500Z-hnr-c641f4f2",
+     "link_distance_km": 5.009,
+     "row_index": 154
+    }
+   ],
+   "cell_key": "dwd-hnr-20261231T174500Z-3ae852#147",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-hnr-0016",
+   "site": "hnr",
+   "n_detections": 2,
+   "first_seen_utc": "2026-12-31T17:45:00Z",
+   "last_seen_utc": "2026-12-31T17:50:00Z",
+   "duration_min": 5.0,
+   "n_observations_events": 2,
+   "n_independent_events": 1,
+   "max_dbz_max": 48.7,
+   "detections": [
+    {
+     "event": "dwd-hnr-20261231T174500Z-3ae852",
+     "event_time_utc": "2026-12-31T17:45:00Z",
+     "lat": 52.7191,
+     "lon": 9.9461,
+     "max_dbz": 48.7,
+     "area_km2": 73.5,
+     "independent_event_id": "indep-20261231T170500Z-hnr-c641f4f2",
+     "link_distance_km": null,
+     "row_index": 144
+    },
+    {
+     "event": "dwd-hnr-20261231T175000Z-1d1b6f",
+     "event_time_utc": "2026-12-31T17:50:00Z",
+     "lat": 52.6407,
+     "lon": 9.9516,
+     "max_dbz": 39.5,
+     "area_km2": 5.75,
+     "independent_event_id": "indep-20261231T170500Z-hnr-c641f4f2",
+     "link_distance_km": 8.726,
+     "row_index": 151
+    }
+   ],
+   "cell_key": "dwd-hnr-20261231T174500Z-3ae852#144",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-hnr-0017",
+   "site": "hnr",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T17:50:00Z",
+   "last_seen_utc": "2026-12-31T17:50:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 50.2,
+   "detections": [
+    {
+     "event": "dwd-hnr-20261231T175000Z-1d1b6f",
+     "event_time_utc": "2026-12-31T17:50:00Z",
+     "lat": 52.4861,
+     "lon": 9.6757,
+     "max_dbz": 50.2,
+     "area_km2": 266.0,
+     "independent_event_id": "indep-20261231T170500Z-hnr-c641f4f2",
+     "link_distance_km": null,
+     "row_index": 152
+    }
+   ],
+   "cell_key": "dwd-hnr-20261231T175000Z-1d1b6f#152",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-hnr-0018",
+   "site": "hnr",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T17:50:00Z",
+   "last_seen_utc": "2026-12-31T17:50:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 45.1,
+   "detections": [
+    {
+     "event": "dwd-hnr-20261231T175000Z-1d1b6f",
+     "event_time_utc": "2026-12-31T17:50:00Z",
+     "lat": 52.7315,
+     "lon": 10.0301,
+     "max_dbz": 45.1,
+     "area_km2": 35.25,
+     "independent_event_id": "indep-20261231T170500Z-hnr-c641f4f2",
+     "link_distance_km": null,
+     "row_index": 149
+    }
+   ],
+   "cell_key": "dwd-hnr-20261231T175000Z-1d1b6f#149",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-fld-0001",
+   "site": "fld",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T20:45:00Z",
+   "last_seen_utc": "2026-12-31T20:45:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 39.3,
+   "detections": [
+    {
+     "event": "dwd-fld-20261231T204500Z-da59c3",
+     "event_time_utc": "2026-12-31T20:45:00Z",
+     "lat": 51.0564,
+     "lon": 7.9246,
+     "max_dbz": 39.3,
+     "area_km2": 3.5,
+     "independent_event_id": "indep-20261231T204500Z-fld-abd3369b",
+     "link_distance_km": null,
+     "row_index": 158
+    }
+   ],
+   "cell_key": "dwd-fld-20261231T204500Z-da59c3#158",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-fld-0002",
+   "site": "fld",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T20:45:00Z",
+   "last_seen_utc": "2026-12-31T20:45:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 38.2,
+   "detections": [
+    {
+     "event": "dwd-fld-20261231T204500Z-da59c3",
+     "event_time_utc": "2026-12-31T20:45:00Z",
+     "lat": 51.5734,
+     "lon": 8.6887,
+     "max_dbz": 38.2,
+     "area_km2": 11.0,
+     "independent_event_id": "indep-20261231T204500Z-fld-abd3369b",
+     "link_distance_km": null,
+     "row_index": 157
+    }
+   ],
+   "cell_key": "dwd-fld-20261231T204500Z-da59c3#157",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-fld-0003",
+   "site": "fld",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T20:45:00Z",
+   "last_seen_utc": "2026-12-31T20:45:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 44.6,
+   "detections": [
+    {
+     "event": "dwd-fld-20261231T204500Z-da59c3",
+     "event_time_utc": "2026-12-31T20:45:00Z",
+     "lat": 51.6365,
+     "lon": 8.8481,
+     "max_dbz": 44.6,
+     "area_km2": 34.0,
+     "independent_event_id": "indep-20261231T204500Z-fld-abd3369b",
+     "link_distance_km": null,
+     "row_index": 156
+    }
+   ],
+   "cell_key": "dwd-fld-20261231T204500Z-da59c3#156",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-fld-0004",
+   "site": "fld",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T20:45:00Z",
+   "last_seen_utc": "2026-12-31T20:45:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 40.1,
+   "detections": [
+    {
+     "event": "dwd-fld-20261231T204500Z-da59c3",
+     "event_time_utc": "2026-12-31T20:45:00Z",
+     "lat": 51.9512,
+     "lon": 7.7012,
+     "max_dbz": 40.1,
+     "area_km2": 6.25,
+     "independent_event_id": "indep-20261231T204500Z-fld-abd3369b",
+     "link_distance_km": null,
+     "row_index": 155
+    }
+   ],
+   "cell_key": "dwd-fld-20261231T204500Z-da59c3#155",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-asb-0001",
+   "site": "asb",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T21:20:00Z",
+   "last_seen_utc": "2026-12-31T21:20:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 39.4,
+   "detections": [
+    {
+     "event": "dwd-asb-20261231T212000Z-8a7e28",
+     "event_time_utc": "2026-12-31T21:20:00Z",
+     "lat": 52.673,
+     "lon": 4.962,
+     "max_dbz": 39.4,
+     "area_km2": 5.25,
+     "independent_event_id": "indep-20261231T212000Z-asb-ed98da62",
+     "link_distance_km": null,
+     "row_index": 191
+    }
+   ],
+   "cell_key": "dwd-asb-20261231T212000Z-8a7e28#191",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-asb-0002",
+   "site": "asb",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T21:20:00Z",
+   "last_seen_utc": "2026-12-31T21:20:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 37.3,
+   "detections": [
+    {
+     "event": "dwd-asb-20261231T212000Z-8a7e28",
+     "event_time_utc": "2026-12-31T21:20:00Z",
+     "lat": 52.6792,
+     "lon": 4.8476,
+     "max_dbz": 37.3,
+     "area_km2": 3.5,
+     "independent_event_id": "indep-20261231T212000Z-asb-ed98da62",
+     "link_distance_km": null,
+     "row_index": 190
+    }
+   ],
+   "cell_key": "dwd-asb-20261231T212000Z-8a7e28#190",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-asb-0003",
+   "site": "asb",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T21:20:00Z",
+   "last_seen_utc": "2026-12-31T21:20:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 36.7,
+   "detections": [
+    {
+     "event": "dwd-asb-20261231T212000Z-8a7e28",
+     "event_time_utc": "2026-12-31T21:20:00Z",
+     "lat": 52.9454,
+     "lon": 6.8626,
+     "max_dbz": 36.7,
+     "area_km2": 9.0,
+     "independent_event_id": "indep-20261231T212000Z-asb-ed98da62",
+     "link_distance_km": null,
+     "row_index": 189
+    }
+   ],
+   "cell_key": "dwd-asb-20261231T212000Z-8a7e28#189",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-asb-0004",
+   "site": "asb",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T21:20:00Z",
+   "last_seen_utc": "2026-12-31T21:20:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 39.8,
+   "detections": [
+    {
+     "event": "dwd-asb-20261231T212000Z-8a7e28",
+     "event_time_utc": "2026-12-31T21:20:00Z",
+     "lat": 53.3032,
+     "lon": 6.5495,
+     "max_dbz": 39.8,
+     "area_km2": 6.0,
+     "independent_event_id": "indep-20261231T212000Z-asb-ed98da62",
+     "link_distance_km": null,
+     "row_index": 188
+    }
+   ],
+   "cell_key": "dwd-asb-20261231T212000Z-8a7e28#188",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-asb-0005",
+   "site": "asb",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T21:20:00Z",
+   "last_seen_utc": "2026-12-31T21:20:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 40.3,
+   "detections": [
+    {
+     "event": "dwd-asb-20261231T212000Z-8a7e28",
+     "event_time_utc": "2026-12-31T21:20:00Z",
+     "lat": 53.3498,
+     "lon": 6.3078,
+     "max_dbz": 40.3,
+     "area_km2": 6.75,
+     "independent_event_id": "indep-20261231T212000Z-asb-ed98da62",
+     "link_distance_km": null,
+     "row_index": 187
+    }
+   ],
+   "cell_key": "dwd-asb-20261231T212000Z-8a7e28#187",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-asb-0006",
+   "site": "asb",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T21:20:00Z",
+   "last_seen_utc": "2026-12-31T21:20:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 39.4,
+   "detections": [
+    {
+     "event": "dwd-asb-20261231T212000Z-8a7e28",
+     "event_time_utc": "2026-12-31T21:20:00Z",
+     "lat": 53.3806,
+     "lon": 6.5473,
+     "max_dbz": 39.4,
+     "area_km2": 3.0,
+     "independent_event_id": "indep-20261231T212000Z-asb-ed98da62",
+     "link_distance_km": null,
+     "row_index": 186
+    }
+   ],
+   "cell_key": "dwd-asb-20261231T212000Z-8a7e28#186",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-asb-0007",
+   "site": "asb",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T21:20:00Z",
+   "last_seen_utc": "2026-12-31T21:20:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 41.5,
+   "detections": [
+    {
+     "event": "dwd-asb-20261231T212000Z-8a7e28",
+     "event_time_utc": "2026-12-31T21:20:00Z",
+     "lat": 53.4359,
+     "lon": 6.3289,
+     "max_dbz": 41.5,
+     "area_km2": 8.0,
+     "independent_event_id": "indep-20261231T212000Z-asb-ed98da62",
+     "link_distance_km": null,
+     "row_index": 185
+    }
+   ],
+   "cell_key": "dwd-asb-20261231T212000Z-8a7e28#185",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-asb-0008",
+   "site": "asb",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T21:20:00Z",
+   "last_seen_utc": "2026-12-31T21:20:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 41.4,
+   "detections": [
+    {
+     "event": "dwd-asb-20261231T212000Z-8a7e28",
+     "event_time_utc": "2026-12-31T21:20:00Z",
+     "lat": 53.4637,
+     "lon": 5.6485,
+     "max_dbz": 41.4,
+     "area_km2": 5.75,
+     "independent_event_id": "indep-20261231T212000Z-asb-ed98da62",
+     "link_distance_km": null,
+     "row_index": 184
+    }
+   ],
+   "cell_key": "dwd-asb-20261231T212000Z-8a7e28#184",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-asb-0009",
+   "site": "asb",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T21:20:00Z",
+   "last_seen_utc": "2026-12-31T21:20:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 39.9,
+   "detections": [
+    {
+     "event": "dwd-asb-20261231T212000Z-8a7e28",
+     "event_time_utc": "2026-12-31T21:20:00Z",
+     "lat": 53.4813,
+     "lon": 6.3519,
+     "max_dbz": 39.9,
+     "area_km2": 4.25,
+     "independent_event_id": "indep-20261231T212000Z-asb-ed98da62",
+     "link_distance_km": null,
+     "row_index": 183
+    }
+   ],
+   "cell_key": "dwd-asb-20261231T212000Z-8a7e28#183",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-asb-0010",
+   "site": "asb",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T21:20:00Z",
+   "last_seen_utc": "2026-12-31T21:20:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 41.5,
+   "detections": [
+    {
+     "event": "dwd-asb-20261231T212000Z-8a7e28",
+     "event_time_utc": "2026-12-31T21:20:00Z",
+     "lat": 53.5301,
+     "lon": 5.7605,
+     "max_dbz": 41.5,
+     "area_km2": 7.0,
+     "independent_event_id": "indep-20261231T212000Z-asb-ed98da62",
+     "link_distance_km": null,
+     "row_index": 182
+    }
+   ],
+   "cell_key": "dwd-asb-20261231T212000Z-8a7e28#182",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-asb-0011",
+   "site": "asb",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T21:20:00Z",
+   "last_seen_utc": "2026-12-31T21:20:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 35.8,
+   "detections": [
+    {
+     "event": "dwd-asb-20261231T212000Z-8a7e28",
+     "event_time_utc": "2026-12-31T21:20:00Z",
+     "lat": 53.5734,
+     "lon": 7.6739,
+     "max_dbz": 35.8,
+     "area_km2": 3.0,
+     "independent_event_id": "indep-20261231T212000Z-asb-ed98da62",
+     "link_distance_km": null,
+     "row_index": 181
+    }
+   ],
+   "cell_key": "dwd-asb-20261231T212000Z-8a7e28#181",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-asb-0012",
+   "site": "asb",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T21:20:00Z",
+   "last_seen_utc": "2026-12-31T21:20:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 42.6,
+   "detections": [
+    {
+     "event": "dwd-asb-20261231T212000Z-8a7e28",
+     "event_time_utc": "2026-12-31T21:20:00Z",
+     "lat": 53.626,
+     "lon": 6.1907,
+     "max_dbz": 42.6,
+     "area_km2": 12.0,
+     "independent_event_id": "indep-20261231T212000Z-asb-ed98da62",
+     "link_distance_km": null,
+     "row_index": 178
+    }
+   ],
+   "cell_key": "dwd-asb-20261231T212000Z-8a7e28#178",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-asb-0013",
+   "site": "asb",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T21:20:00Z",
+   "last_seen_utc": "2026-12-31T21:20:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 40.3,
+   "detections": [
+    {
+     "event": "dwd-asb-20261231T212000Z-8a7e28",
+     "event_time_utc": "2026-12-31T21:20:00Z",
+     "lat": 53.6269,
+     "lon": 6.4788,
+     "max_dbz": 40.3,
+     "area_km2": 11.25,
+     "independent_event_id": "indep-20261231T212000Z-asb-ed98da62",
+     "link_distance_km": null,
+     "row_index": 180
+    }
+   ],
+   "cell_key": "dwd-asb-20261231T212000Z-8a7e28#180",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-asb-0014",
+   "site": "asb",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T21:20:00Z",
+   "last_seen_utc": "2026-12-31T21:20:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 47.9,
+   "detections": [
+    {
+     "event": "dwd-asb-20261231T212000Z-8a7e28",
+     "event_time_utc": "2026-12-31T21:20:00Z",
+     "lat": 53.6296,
+     "lon": 7.2441,
+     "max_dbz": 47.9,
+     "area_km2": 6.75,
+     "independent_event_id": "indep-20261231T212000Z-asb-ed98da62",
+     "link_distance_km": null,
+     "row_index": 179
+    }
+   ],
+   "cell_key": "dwd-asb-20261231T212000Z-8a7e28#179",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-asb-0015",
+   "site": "asb",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T21:20:00Z",
+   "last_seen_utc": "2026-12-31T21:20:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 46.5,
+   "detections": [
+    {
+     "event": "dwd-asb-20261231T212000Z-8a7e28",
+     "event_time_utc": "2026-12-31T21:20:00Z",
+     "lat": 53.6526,
+     "lon": 6.3832,
+     "max_dbz": 46.5,
+     "area_km2": 22.5,
+     "independent_event_id": "indep-20261231T212000Z-asb-ed98da62",
+     "link_distance_km": null,
+     "row_index": 176
+    }
+   ],
+   "cell_key": "dwd-asb-20261231T212000Z-8a7e28#176",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-asb-0016",
+   "site": "asb",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T21:20:00Z",
+   "last_seen_utc": "2026-12-31T21:20:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 40.9,
+   "detections": [
+    {
+     "event": "dwd-asb-20261231T212000Z-8a7e28",
+     "event_time_utc": "2026-12-31T21:20:00Z",
+     "lat": 53.6555,
+     "lon": 6.8554,
+     "max_dbz": 40.9,
+     "area_km2": 7.25,
+     "independent_event_id": "indep-20261231T212000Z-asb-ed98da62",
+     "link_distance_km": null,
+     "row_index": 177
+    }
+   ],
+   "cell_key": "dwd-asb-20261231T212000Z-8a7e28#177",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-asb-0017",
+   "site": "asb",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T21:20:00Z",
+   "last_seen_utc": "2026-12-31T21:20:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 41.2,
+   "detections": [
+    {
+     "event": "dwd-asb-20261231T212000Z-8a7e28",
+     "event_time_utc": "2026-12-31T21:20:00Z",
+     "lat": 53.7316,
+     "lon": 6.596,
+     "max_dbz": 41.2,
+     "area_km2": 6.75,
+     "independent_event_id": "indep-20261231T212000Z-asb-ed98da62",
+     "link_distance_km": null,
+     "row_index": 175
+    }
+   ],
+   "cell_key": "dwd-asb-20261231T212000Z-8a7e28#175",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-asb-0018",
+   "site": "asb",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T21:20:00Z",
+   "last_seen_utc": "2026-12-31T21:20:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 43.6,
+   "detections": [
+    {
+     "event": "dwd-asb-20261231T212000Z-8a7e28",
+     "event_time_utc": "2026-12-31T21:20:00Z",
+     "lat": 53.7916,
+     "lon": 6.8331,
+     "max_dbz": 43.6,
+     "area_km2": 15.25,
+     "independent_event_id": "indep-20261231T212000Z-asb-ed98da62",
+     "link_distance_km": null,
+     "row_index": 174
+    }
+   ],
+   "cell_key": "dwd-asb-20261231T212000Z-8a7e28#174",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-asb-0019",
+   "site": "asb",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T21:20:00Z",
+   "last_seen_utc": "2026-12-31T21:20:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 41.6,
+   "detections": [
+    {
+     "event": "dwd-asb-20261231T212000Z-8a7e28",
+     "event_time_utc": "2026-12-31T21:20:00Z",
+     "lat": 53.8643,
+     "lon": 7.1,
+     "max_dbz": 41.6,
+     "area_km2": 10.25,
+     "independent_event_id": "indep-20261231T212000Z-asb-ed98da62",
+     "link_distance_km": null,
+     "row_index": 173
+    }
+   ],
+   "cell_key": "dwd-asb-20261231T212000Z-8a7e28#173",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-asb-0020",
+   "site": "asb",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T21:20:00Z",
+   "last_seen_utc": "2026-12-31T21:20:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 44.0,
+   "detections": [
+    {
+     "event": "dwd-asb-20261231T212000Z-8a7e28",
+     "event_time_utc": "2026-12-31T21:20:00Z",
+     "lat": 53.8686,
+     "lon": 6.6481,
+     "max_dbz": 44.0,
+     "area_km2": 10.25,
+     "independent_event_id": "indep-20261231T212000Z-asb-ed98da62",
+     "link_distance_km": null,
+     "row_index": 172
+    }
+   ],
+   "cell_key": "dwd-asb-20261231T212000Z-8a7e28#172",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-asb-0021",
+   "site": "asb",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T21:20:00Z",
+   "last_seen_utc": "2026-12-31T21:20:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 40.0,
+   "detections": [
+    {
+     "event": "dwd-asb-20261231T212000Z-8a7e28",
+     "event_time_utc": "2026-12-31T21:20:00Z",
+     "lat": 53.8717,
+     "lon": 7.162,
+     "max_dbz": 40.0,
+     "area_km2": 3.75,
+     "independent_event_id": "indep-20261231T212000Z-asb-ed98da62",
+     "link_distance_km": null,
+     "row_index": 171
+    }
+   ],
+   "cell_key": "dwd-asb-20261231T212000Z-8a7e28#171",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-asb-0022",
+   "site": "asb",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T21:20:00Z",
+   "last_seen_utc": "2026-12-31T21:20:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 47.1,
+   "detections": [
+    {
+     "event": "dwd-asb-20261231T212000Z-8a7e28",
+     "event_time_utc": "2026-12-31T21:20:00Z",
+     "lat": 53.8936,
+     "lon": 6.8363,
+     "max_dbz": 47.1,
+     "area_km2": 24.75,
+     "independent_event_id": "indep-20261231T212000Z-asb-ed98da62",
+     "link_distance_km": null,
+     "row_index": 170
+    }
+   ],
+   "cell_key": "dwd-asb-20261231T212000Z-8a7e28#170",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-asb-0023",
+   "site": "asb",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T21:20:00Z",
+   "last_seen_utc": "2026-12-31T21:20:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 39.5,
+   "detections": [
+    {
+     "event": "dwd-asb-20261231T212000Z-8a7e28",
+     "event_time_utc": "2026-12-31T21:20:00Z",
+     "lat": 53.9639,
+     "lon": 7.1953,
+     "max_dbz": 39.5,
+     "area_km2": 5.75,
+     "independent_event_id": "indep-20261231T212000Z-asb-ed98da62",
+     "link_distance_km": null,
+     "row_index": 169
+    }
+   ],
+   "cell_key": "dwd-asb-20261231T212000Z-8a7e28#169",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-asb-0024",
+   "site": "asb",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T21:20:00Z",
+   "last_seen_utc": "2026-12-31T21:20:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 40.8,
+   "detections": [
+    {
+     "event": "dwd-asb-20261231T212000Z-8a7e28",
+     "event_time_utc": "2026-12-31T21:20:00Z",
+     "lat": 53.9852,
+     "lon": 7.2511,
+     "max_dbz": 40.8,
+     "area_km2": 5.0,
+     "independent_event_id": "indep-20261231T212000Z-asb-ed98da62",
+     "link_distance_km": null,
+     "row_index": 168
+    }
+   ],
+   "cell_key": "dwd-asb-20261231T212000Z-8a7e28#168",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-asb-0025",
+   "site": "asb",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T21:20:00Z",
+   "last_seen_utc": "2026-12-31T21:20:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 40.5,
+   "detections": [
+    {
+     "event": "dwd-asb-20261231T212000Z-8a7e28",
+     "event_time_utc": "2026-12-31T21:20:00Z",
+     "lat": 53.9909,
+     "lon": 6.0014,
+     "max_dbz": 40.5,
+     "area_km2": 4.5,
+     "independent_event_id": "indep-20261231T212000Z-asb-ed98da62",
+     "link_distance_km": null,
+     "row_index": 167
+    }
+   ],
+   "cell_key": "dwd-asb-20261231T212000Z-8a7e28#167",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-asb-0026",
+   "site": "asb",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T21:20:00Z",
+   "last_seen_utc": "2026-12-31T21:20:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 42.3,
+   "detections": [
+    {
+     "event": "dwd-asb-20261231T212000Z-8a7e28",
+     "event_time_utc": "2026-12-31T21:20:00Z",
+     "lat": 54.0593,
+     "lon": 7.458,
+     "max_dbz": 42.3,
+     "area_km2": 10.0,
+     "independent_event_id": "indep-20261231T212000Z-asb-ed98da62",
+     "link_distance_km": null,
+     "row_index": 166
+    }
+   ],
+   "cell_key": "dwd-asb-20261231T212000Z-8a7e28#166",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-asb-0027",
+   "site": "asb",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T21:20:00Z",
+   "last_seen_utc": "2026-12-31T21:20:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 39.0,
+   "detections": [
+    {
+     "event": "dwd-asb-20261231T212000Z-8a7e28",
+     "event_time_utc": "2026-12-31T21:20:00Z",
+     "lat": 54.0933,
+     "lon": 7.539,
+     "max_dbz": 39.0,
+     "area_km2": 3.75,
+     "independent_event_id": "indep-20261231T212000Z-asb-ed98da62",
+     "link_distance_km": null,
+     "row_index": 165
+    }
+   ],
+   "cell_key": "dwd-asb-20261231T212000Z-8a7e28#165",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-asb-0028",
+   "site": "asb",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T21:20:00Z",
+   "last_seen_utc": "2026-12-31T21:20:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 47.1,
+   "detections": [
+    {
+     "event": "dwd-asb-20261231T212000Z-8a7e28",
+     "event_time_utc": "2026-12-31T21:20:00Z",
+     "lat": 54.2097,
+     "lon": 6.6418,
+     "max_dbz": 47.1,
+     "area_km2": 10.0,
+     "independent_event_id": "indep-20261231T212000Z-asb-ed98da62",
+     "link_distance_km": null,
+     "row_index": 163
+    }
+   ],
+   "cell_key": "dwd-asb-20261231T212000Z-8a7e28#163",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-asb-0029",
+   "site": "asb",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T21:20:00Z",
+   "last_seen_utc": "2026-12-31T21:20:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 41.0,
+   "detections": [
+    {
+     "event": "dwd-asb-20261231T212000Z-8a7e28",
+     "event_time_utc": "2026-12-31T21:20:00Z",
+     "lat": 54.2134,
+     "lon": 7.6018,
+     "max_dbz": 41.0,
+     "area_km2": 4.0,
+     "independent_event_id": "indep-20261231T212000Z-asb-ed98da62",
+     "link_distance_km": null,
+     "row_index": 164
+    }
+   ],
+   "cell_key": "dwd-asb-20261231T212000Z-8a7e28#164",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-asb-0030",
+   "site": "asb",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T21:20:00Z",
+   "last_seen_utc": "2026-12-31T21:20:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 42.2,
+   "detections": [
+    {
+     "event": "dwd-asb-20261231T212000Z-8a7e28",
+     "event_time_utc": "2026-12-31T21:20:00Z",
+     "lat": 54.2472,
+     "lon": 7.5484,
+     "max_dbz": 42.2,
+     "area_km2": 5.75,
+     "independent_event_id": "indep-20261231T212000Z-asb-ed98da62",
+     "link_distance_km": null,
+     "row_index": 162
+    }
+   ],
+   "cell_key": "dwd-asb-20261231T212000Z-8a7e28#162",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-asb-0031",
+   "site": "asb",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T21:20:00Z",
+   "last_seen_utc": "2026-12-31T21:20:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 39.1,
+   "detections": [
+    {
+     "event": "dwd-asb-20261231T212000Z-8a7e28",
+     "event_time_utc": "2026-12-31T21:20:00Z",
+     "lat": 54.354,
+     "lon": 7.8601,
+     "max_dbz": 39.1,
+     "area_km2": 6.75,
+     "independent_event_id": "indep-20261231T212000Z-asb-ed98da62",
+     "link_distance_km": null,
+     "row_index": 161
+    }
+   ],
+   "cell_key": "dwd-asb-20261231T212000Z-8a7e28#161",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-asb-0032",
+   "site": "asb",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T21:20:00Z",
+   "last_seen_utc": "2026-12-31T21:20:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 41.5,
+   "detections": [
+    {
+     "event": "dwd-asb-20261231T212000Z-8a7e28",
+     "event_time_utc": "2026-12-31T21:20:00Z",
+     "lat": 54.3786,
+     "lon": 7.92,
+     "max_dbz": 41.5,
+     "area_km2": 12.5,
+     "independent_event_id": "indep-20261231T212000Z-asb-ed98da62",
+     "link_distance_km": null,
+     "row_index": 160
+    }
+   ],
+   "cell_key": "dwd-asb-20261231T212000Z-8a7e28#160",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-asb-0033",
+   "site": "asb",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T21:20:00Z",
+   "last_seen_utc": "2026-12-31T21:20:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 40.4,
+   "detections": [
+    {
+     "event": "dwd-asb-20261231T212000Z-8a7e28",
+     "event_time_utc": "2026-12-31T21:20:00Z",
+     "lat": 54.4062,
+     "lon": 7.972,
+     "max_dbz": 40.4,
+     "area_km2": 4.5,
+     "independent_event_id": "indep-20261231T212000Z-asb-ed98da62",
+     "link_distance_km": null,
+     "row_index": 159
+    }
+   ],
+   "cell_key": "dwd-asb-20261231T212000Z-8a7e28#159",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-umd-0001",
+   "site": "umd",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T21:20:00Z",
+   "last_seen_utc": "2026-12-31T21:20:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 43.6,
+   "detections": [
+    {
+     "event": "dwd-umd-20261231T212000Z-5aa802",
+     "event_time_utc": "2026-12-31T21:20:00Z",
+     "lat": 51.7401,
+     "lon": 9.5164,
+     "max_dbz": 43.6,
+     "area_km2": 29.5,
+     "independent_event_id": "indep-20261231T212000Z-umd-24920443",
+     "link_distance_km": null,
+     "row_index": 196
+    }
+   ],
+   "cell_key": "dwd-umd-20261231T212000Z-5aa802#196",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-umd-0002",
+   "site": "umd",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T21:20:00Z",
+   "last_seen_utc": "2026-12-31T21:20:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 38.1,
+   "detections": [
+    {
+     "event": "dwd-umd-20261231T212000Z-5aa802",
+     "event_time_utc": "2026-12-31T21:20:00Z",
+     "lat": 51.7768,
+     "lon": 9.604,
+     "max_dbz": 38.1,
+     "area_km2": 5.25,
+     "independent_event_id": "indep-20261231T212000Z-umd-24920443",
+     "link_distance_km": null,
+     "row_index": 195
+    }
+   ],
+   "cell_key": "dwd-umd-20261231T212000Z-5aa802#195",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-umd-0003",
+   "site": "umd",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T21:20:00Z",
+   "last_seen_utc": "2026-12-31T21:20:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 38.6,
+   "detections": [
+    {
+     "event": "dwd-umd-20261231T212000Z-5aa802",
+     "event_time_utc": "2026-12-31T21:20:00Z",
+     "lat": 52.1054,
+     "lon": 10.6802,
+     "max_dbz": 38.6,
+     "area_km2": 6.75,
+     "independent_event_id": "indep-20261231T212000Z-umd-24920443",
+     "link_distance_km": null,
+     "row_index": 194
+    }
+   ],
+   "cell_key": "dwd-umd-20261231T212000Z-5aa802#194",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-umd-0004",
+   "site": "umd",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T21:20:00Z",
+   "last_seen_utc": "2026-12-31T21:20:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 41.0,
+   "detections": [
+    {
+     "event": "dwd-umd-20261231T212000Z-5aa802",
+     "event_time_utc": "2026-12-31T21:20:00Z",
+     "lat": 52.1096,
+     "lon": 10.7405,
+     "max_dbz": 41.0,
+     "area_km2": 6.75,
+     "independent_event_id": "indep-20261231T212000Z-umd-24920443",
+     "link_distance_km": null,
+     "row_index": 193
+    }
+   ],
+   "cell_key": "dwd-umd-20261231T212000Z-5aa802#193",
+   "_key_by_event": null
+  },
+  {
+   "track_id": "trk-umd-0005",
+   "site": "umd",
+   "n_detections": 1,
+   "first_seen_utc": "2026-12-31T21:20:00Z",
+   "last_seen_utc": "2026-12-31T21:20:00Z",
+   "duration_min": 0.0,
+   "n_observations_events": 1,
+   "n_independent_events": 1,
+   "max_dbz_max": 37.9,
+   "detections": [
+    {
+     "event": "dwd-umd-20261231T212000Z-5aa802",
+     "event_time_utc": "2026-12-31T21:20:00Z",
+     "lat": 52.2112,
+     "lon": 10.9856,
+     "max_dbz": 37.9,
+     "area_km2": 3.25,
+     "independent_event_id": "indep-20261231T212000Z-umd-24920443",
+     "link_distance_km": null,
+     "row_index": 192
+    }
+   ],
+   "cell_key": "dwd-umd-20261231T212000Z-5aa802#192",
+   "_key_by_event": null
+  }
+ ],
+ "cell_index": {
+  "dwd-isn-20261231T124500Z-e48338": {
+   "14": "trk-isn-0001",
+   "10": "trk-isn-0002",
+   "13": "trk-isn-0003",
+   "12": "trk-isn-0004",
+   "11": "trk-isn-0005",
+   "9": "trk-isn-0006",
+   "7": "trk-isn-0007",
+   "8": "trk-isn-0008",
+   "6": "trk-isn-0009",
+   "5": "trk-isn-0010",
+   "4": "trk-isn-0011",
+   "2": "trk-isn-0012",
+   "3": "trk-isn-0013",
+   "1": "trk-isn-0014",
+   "0": "trk-isn-0015"
+  },
+  "dwd-eis-20261231T125000Z-d89a54": {
+   "18": "trk-eis-0001",
+   "17": "trk-eis-0002",
+   "16": "trk-eis-0003",
+   "15": "trk-eis-0004"
+  },
+  "dwd-mem-20261231T133500Z-07a590": {
+   "22": "trk-mem-0001",
+   "21": "trk-mem-0002",
+   "20": "trk-mem-0003",
+   "19": "trk-mem-0004"
+  },
+  "dwd-mem-20261231T134000Z-28010c": {
+   "26": "trk-mem-0002",
+   "25": "trk-mem-0003",
+   "24": "trk-mem-0005",
+   "23": "trk-mem-0004"
+  },
+  "dwd-eis-20261231T135000Z-620310": {
+   "33": "trk-eis-0005",
+   "32": "trk-eis-0006",
+   "31": "trk-eis-0007",
+   "30": "trk-eis-0008",
+   "28": "trk-eis-0009",
+   "29": "trk-eis-0010",
+   "27": "trk-eis-0011"
+  },
+  "dwd-eis-20261231T135500Z-9baf85": {
+   "40": "trk-eis-0005",
+   "39": "trk-eis-0006",
+   "38": "trk-eis-0007",
+   "37": "trk-eis-0012",
+   "35": "trk-eis-0009",
+   "36": "trk-eis-0010",
+   "34": "trk-eis-0011"
+  },
+  "dwd-eis-20261231T140000Z-69ce99": {
+   "44": "trk-eis-0005",
+   "43": "trk-eis-0007",
+   "41": "trk-eis-0009",
+   "42": "trk-eis-0010"
+  },
+  "dwd-eis-20261231T140000Z-6ec424": {
+   "48": "trk-eis-0013",
+   "47": "trk-eis-0012",
+   "45": "trk-eis-0014",
+   "46": "trk-eis-0015"
+  },
+  "dwd-ess-20261231T144000Z-34ecf5": {
+   "57": "trk-ess-0001",
+   "56": "trk-ess-0002",
+   "53": "trk-ess-0003",
+   "55": "trk-ess-0004",
+   "54": "trk-ess-0005",
+   "52": "trk-ess-0006",
+   "51": "trk-ess-0007",
+   "50": "trk-ess-0008",
+   "49": "trk-ess-0009"
+  },
+  "dwd-ess-20261231T144500Z-e6b616": {
+   "62": "trk-ess-0003",
+   "65": "trk-ess-0004",
+   "64": "trk-ess-0006",
+   "63": "trk-ess-0005",
+   "61": "trk-ess-0007",
+   "60": "trk-ess-0010",
+   "59": "trk-ess-0008",
+   "58": "trk-ess-0009"
+  },
+  "dwd-ess-20261231T145000Z-936993": {
+   "71": "trk-ess-0011",
+   "69": "trk-ess-0003",
+   "70": "trk-ess-0006",
+   "68": "trk-ess-0010",
+   "67": "trk-ess-0008",
+   "66": "trk-ess-0009"
+  },
+  "dwd-ess-20261231T150500Z-baaad6": {
+   "79": "trk-ess-0003",
+   "78": "trk-ess-0012",
+   "77": "trk-ess-0013",
+   "76": "trk-ess-0014",
+   "75": "trk-ess-0015",
+   "74": "trk-ess-0016",
+   "73": "trk-ess-0017",
+   "72": "trk-ess-0009"
+  },
+  "dwd-hnr-20261231T155500Z-f484b8": {
+   "82": "trk-hnr-0001",
+   "81": "trk-hnr-0002",
+   "80": "trk-hnr-0003"
+  },
+  "dwd-hnr-20261231T160000Z-517831": {
+   "86": "trk-hnr-0001",
+   "85": "trk-hnr-0004",
+   "84": "trk-hnr-0002",
+   "83": "trk-hnr-0003"
+  },
+  "dwd-pro-20261231T160500Z-7589ec": {
+   "95": "trk-pro-0001",
+   "94": "trk-pro-0002",
+   "93": "trk-pro-0003",
+   "92": "trk-pro-0004",
+   "91": "trk-pro-0005",
+   "90": "trk-pro-0006",
+   "88": "trk-pro-0007",
+   "89": "trk-pro-0008",
+   "87": "trk-pro-0009"
+  },
+  "dwd-pro-20261231T163500Z-6826dc": {
+   "103": "trk-pro-0010",
+   "102": "trk-pro-0011",
+   "101": "trk-pro-0012",
+   "100": "trk-pro-0013",
+   "99": "trk-pro-0014",
+   "98": "trk-pro-0015",
+   "97": "trk-pro-0016",
+   "96": "trk-pro-0017"
+  },
+  "dwd-hnr-20261231T170500Z-ed9744": {
+   "111": "trk-hnr-0005",
+   "110": "trk-hnr-0006",
+   "109": "trk-hnr-0007",
+   "108": "trk-hnr-0008",
+   "107": "trk-hnr-0009",
+   "106": "trk-hnr-0010",
+   "105": "trk-hnr-0011",
+   "104": "trk-hnr-0012"
+  },
+  "dwd-boo-20261231T171000Z-c7b519": {
+   "113": "trk-boo-0001",
+   "112": "trk-boo-0002"
+  },
+  "dwd-hnr-20261231T171500Z-254bf3": {
+   "120": "trk-hnr-0005",
+   "119": "trk-hnr-0013",
+   "118": "trk-hnr-0006",
+   "117": "trk-hnr-0014",
+   "116": "trk-hnr-0007",
+   "115": "trk-hnr-0008",
+   "114": "trk-hnr-0012"
+  },
+  "dwd-hnr-20261231T172000Z-d4fb62": {
+   "127": "trk-hnr-0005",
+   "126": "trk-hnr-0013",
+   "125": "trk-hnr-0014",
+   "124": "trk-hnr-0007",
+   "123": "trk-hnr-0008",
+   "121": "trk-hnr-0009",
+   "122": "trk-hnr-0011"
+  },
+  "dwd-boo-20261231T172500Z-ff9295": {
+   "130": "trk-boo-0003",
+   "129": "trk-boo-0002",
+   "128": "trk-boo-0004"
+  },
+  "dwd-boo-20261231T173000Z-672eaa": {
+   "134": "trk-boo-0003",
+   "133": "trk-boo-0005",
+   "132": "trk-boo-0002",
+   "131": "trk-boo-0004"
+  },
+  "dwd-hnr-20261231T173500Z-7ba281": {
+   "137": "trk-hnr-0013",
+   "136": "trk-hnr-0014",
+   "135": "trk-hnr-0011"
+  },
+  "dwd-boo-20261231T174000Z-57ab68": {
+   "143": "trk-boo-0003",
+   "142": "trk-boo-0006",
+   "141": "trk-boo-0005",
+   "140": "trk-boo-0002",
+   "138": "trk-boo-0004",
+   "139": "trk-boo-0007"
+  },
+  "dwd-hnr-20261231T174500Z-3ae852": {
+   "148": "trk-hnr-0013",
+   "147": "trk-hnr-0015",
+   "145": "trk-hnr-0014",
+   "146": "trk-hnr-0011",
+   "144": "trk-hnr-0016"
+  },
+  "dwd-hnr-20261231T175000Z-1d1b6f": {
+   "154": "trk-hnr-0015",
+   "153": "trk-hnr-0014",
+   "152": "trk-hnr-0017",
+   "150": "trk-hnr-0011",
+   "151": "trk-hnr-0016",
+   "149": "trk-hnr-0018"
+  },
+  "dwd-fld-20261231T204500Z-da59c3": {
+   "158": "trk-fld-0001",
+   "157": "trk-fld-0002",
+   "156": "trk-fld-0003",
+   "155": "trk-fld-0004"
+  },
+  "dwd-asb-20261231T212000Z-8a7e28": {
+   "191": "trk-asb-0001",
+   "190": "trk-asb-0002",
+   "189": "trk-asb-0003",
+   "188": "trk-asb-0004",
+   "187": "trk-asb-0005",
+   "186": "trk-asb-0006",
+   "185": "trk-asb-0007",
+   "184": "trk-asb-0008",
+   "183": "trk-asb-0009",
+   "182": "trk-asb-0010",
+   "181": "trk-asb-0011",
+   "178": "trk-asb-0012",
+   "180": "trk-asb-0013",
+   "179": "trk-asb-0014",
+   "176": "trk-asb-0015",
+   "177": "trk-asb-0016",
+   "175": "trk-asb-0017",
+   "174": "trk-asb-0018",
+   "173": "trk-asb-0019",
+   "172": "trk-asb-0020",
+   "171": "trk-asb-0021",
+   "170": "trk-asb-0022",
+   "169": "trk-asb-0023",
+   "168": "trk-asb-0024",
+   "167": "trk-asb-0025",
+   "166": "trk-asb-0026",
+   "165": "trk-asb-0027",
+   "163": "trk-asb-0028",
+   "164": "trk-asb-0029",
+   "162": "trk-asb-0030",
+   "161": "trk-asb-0031",
+   "160": "trk-asb-0032",
+   "159": "trk-asb-0033"
+  },
+  "dwd-umd-20261231T212000Z-5aa802": {
+   "196": "trk-umd-0001",
+   "195": "trk-umd-0002",
+   "194": "trk-umd-0003",
+   "193": "trk-umd-0004",
+   "192": "trk-umd-0005"
+  }
+ },
+ "cell_lookup": {
+  "dwd-isn-20261231T124500Z-e48338|47.8474|11.8416": {
+   "track_id": "trk-isn-0001",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-isn-20261231T124500Z-e48338|47.8931|12.4578": {
+   "track_id": "trk-isn-0002",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-isn-20261231T124500Z-e48338|47.9185|12.1691": {
+   "track_id": "trk-isn-0003",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-isn-20261231T124500Z-e48338|47.9956|12.0700": {
+   "track_id": "trk-isn-0004",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-isn-20261231T124500Z-e48338|48.0220|12.3261": {
+   "track_id": "trk-isn-0005",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-isn-20261231T124500Z-e48338|48.1022|12.1578": {
+   "track_id": "trk-isn-0006",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-isn-20261231T124500Z-e48338|48.2100|12.9710": {
+   "track_id": "trk-isn-0007",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-isn-20261231T124500Z-e48338|48.2542|13.0663": {
+   "track_id": "trk-isn-0008",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-isn-20261231T124500Z-e48338|48.3687|11.6974": {
+   "track_id": "trk-isn-0009",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-isn-20261231T124500Z-e48338|48.4608|11.6686": {
+   "track_id": "trk-isn-0010",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-isn-20261231T124500Z-e48338|48.5467|11.7531": {
+   "track_id": "trk-isn-0011",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-isn-20261231T124500Z-e48338|48.5903|12.3444": {
+   "track_id": "trk-isn-0012",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-isn-20261231T124500Z-e48338|48.6219|11.9726": {
+   "track_id": "trk-isn-0013",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-isn-20261231T124500Z-e48338|48.6484|12.2195": {
+   "track_id": "trk-isn-0014",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-isn-20261231T124500Z-e48338|48.6775|11.8657": {
+   "track_id": "trk-isn-0015",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-eis-20261231T125000Z-d89a54|48.5289|11.8132": {
+   "track_id": "trk-eis-0001",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-eis-20261231T125000Z-d89a54|48.5892|11.8645": {
+   "track_id": "trk-eis-0002",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-eis-20261231T125000Z-d89a54|49.4722|11.1472": {
+   "track_id": "trk-eis-0003",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-eis-20261231T125000Z-d89a54|49.5144|11.1848": {
+   "track_id": "trk-eis-0004",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-mem-20261231T133500Z-07a590|46.7058|9.4978": {
+   "track_id": "trk-mem-0001",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-mem-20261231T133500Z-07a590|48.2232|10.2451": {
+   "track_id": "trk-mem-0002",
+   "track_n_detections": 2,
+   "track_duration_min": 5.0
+  },
+  "dwd-mem-20261231T134000Z-28010c|48.2226|10.2930": {
+   "track_id": "trk-mem-0002",
+   "track_n_detections": 2,
+   "track_duration_min": 5.0
+  },
+  "dwd-mem-20261231T133500Z-07a590|48.3340|10.6191": {
+   "track_id": "trk-mem-0003",
+   "track_n_detections": 2,
+   "track_duration_min": 5.0
+  },
+  "dwd-mem-20261231T134000Z-28010c|48.3184|10.6614": {
+   "track_id": "trk-mem-0003",
+   "track_n_detections": 2,
+   "track_duration_min": 5.0
+  },
+  "dwd-mem-20261231T133500Z-07a590|48.5231|11.0107": {
+   "track_id": "trk-mem-0004",
+   "track_n_detections": 2,
+   "track_duration_min": 5.0
+  },
+  "dwd-mem-20261231T134000Z-28010c|48.4993|11.0394": {
+   "track_id": "trk-mem-0004",
+   "track_n_detections": 2,
+   "track_duration_min": 5.0
+  },
+  "dwd-mem-20261231T134000Z-28010c|48.3812|10.8168": {
+   "track_id": "trk-mem-0005",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-eis-20261231T135000Z-620310|48.6416|12.8017": {
+   "track_id": "trk-eis-0005",
+   "track_n_detections": 3,
+   "track_duration_min": 10.0
+  },
+  "dwd-eis-20261231T135500Z-9baf85|48.6348|12.8672": {
+   "track_id": "trk-eis-0005",
+   "track_n_detections": 3,
+   "track_duration_min": 10.0
+  },
+  "dwd-eis-20261231T140000Z-69ce99|48.6314|12.9328": {
+   "track_id": "trk-eis-0005",
+   "track_n_detections": 3,
+   "track_duration_min": 10.0
+  },
+  "dwd-eis-20261231T135000Z-620310|49.0376|11.7296": {
+   "track_id": "trk-eis-0006",
+   "track_n_detections": 2,
+   "track_duration_min": 5.0
+  },
+  "dwd-eis-20261231T135500Z-9baf85|48.9875|11.7648": {
+   "track_id": "trk-eis-0006",
+   "track_n_detections": 2,
+   "track_duration_min": 5.0
+  },
+  "dwd-eis-20261231T135000Z-620310|49.0737|11.8464": {
+   "track_id": "trk-eis-0007",
+   "track_n_detections": 3,
+   "track_duration_min": 10.0
+  },
+  "dwd-eis-20261231T135500Z-9baf85|49.0418|11.7892": {
+   "track_id": "trk-eis-0007",
+   "track_n_detections": 3,
+   "track_duration_min": 10.0
+  },
+  "dwd-eis-20261231T140000Z-69ce99|49.0414|11.8577": {
+   "track_id": "trk-eis-0007",
+   "track_n_detections": 3,
+   "track_duration_min": 10.0
+  },
+  "dwd-eis-20261231T135000Z-620310|49.4212|11.8624": {
+   "track_id": "trk-eis-0008",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-eis-20261231T135000Z-620310|49.6559|12.0889": {
+   "track_id": "trk-eis-0009",
+   "track_n_detections": 3,
+   "track_duration_min": 10.0
+  },
+  "dwd-eis-20261231T135500Z-9baf85|49.6337|12.1277": {
+   "track_id": "trk-eis-0009",
+   "track_n_detections": 3,
+   "track_duration_min": 10.0
+  },
+  "dwd-eis-20261231T140000Z-69ce99|49.6295|12.1902": {
+   "track_id": "trk-eis-0009",
+   "track_n_detections": 3,
+   "track_duration_min": 10.0
+  },
+  "dwd-eis-20261231T135000Z-620310|49.7564|12.0285": {
+   "track_id": "trk-eis-0010",
+   "track_n_detections": 3,
+   "track_duration_min": 10.0
+  },
+  "dwd-eis-20261231T135500Z-9baf85|49.7649|12.0935": {
+   "track_id": "trk-eis-0010",
+   "track_n_detections": 3,
+   "track_duration_min": 10.0
+  },
+  "dwd-eis-20261231T140000Z-69ce99|49.7788|12.1683": {
+   "track_id": "trk-eis-0010",
+   "track_n_detections": 3,
+   "track_duration_min": 10.0
+  },
+  "dwd-eis-20261231T135000Z-620310|49.9917|11.9851": {
+   "track_id": "trk-eis-0011",
+   "track_n_detections": 2,
+   "track_duration_min": 5.0
+  },
+  "dwd-eis-20261231T135500Z-9baf85|49.9947|12.0436": {
+   "track_id": "trk-eis-0011",
+   "track_n_detections": 2,
+   "track_duration_min": 5.0
+  },
+  "dwd-eis-20261231T135500Z-9baf85|49.0803|11.9147": {
+   "track_id": "trk-eis-0012",
+   "track_n_detections": 2,
+   "track_duration_min": 5.0
+  },
+  "dwd-eis-20261231T140000Z-6ec424|49.0414|11.8577": {
+   "track_id": "trk-eis-0012",
+   "track_n_detections": 2,
+   "track_duration_min": 5.0
+  },
+  "dwd-eis-20261231T140000Z-6ec424|48.6314|12.9328": {
+   "track_id": "trk-eis-0013",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-eis-20261231T140000Z-6ec424|49.6295|12.1902": {
+   "track_id": "trk-eis-0014",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-eis-20261231T140000Z-6ec424|49.7788|12.1683": {
+   "track_id": "trk-eis-0015",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-ess-20261231T144000Z-34ecf5|51.4587|4.7113": {
+   "track_id": "trk-ess-0001",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-ess-20261231T144000Z-34ecf5|51.8268|5.5267": {
+   "track_id": "trk-ess-0002",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-ess-20261231T144000Z-34ecf5|51.9182|6.6976": {
+   "track_id": "trk-ess-0003",
+   "track_n_detections": 4,
+   "track_duration_min": 25.0
+  },
+  "dwd-ess-20261231T144500Z-e6b616|51.9286|6.7709": {
+   "track_id": "trk-ess-0003",
+   "track_n_detections": 4,
+   "track_duration_min": 25.0
+  },
+  "dwd-ess-20261231T145000Z-936993|51.9371|6.8400": {
+   "track_id": "trk-ess-0003",
+   "track_n_detections": 4,
+   "track_duration_min": 25.0
+  },
+  "dwd-ess-20261231T150500Z-baaad6|51.9546|7.0445": {
+   "track_id": "trk-ess-0003",
+   "track_n_detections": 4,
+   "track_duration_min": 25.0
+  },
+  "dwd-ess-20261231T144000Z-34ecf5|51.9453|5.8829": {
+   "track_id": "trk-ess-0004",
+   "track_n_detections": 2,
+   "track_duration_min": 5.0
+  },
+  "dwd-ess-20261231T144500Z-e6b616|51.9579|5.9486": {
+   "track_id": "trk-ess-0004",
+   "track_n_detections": 2,
+   "track_duration_min": 5.0
+  },
+  "dwd-ess-20261231T144000Z-34ecf5|51.9605|6.9207": {
+   "track_id": "trk-ess-0005",
+   "track_n_detections": 2,
+   "track_duration_min": 5.0
+  },
+  "dwd-ess-20261231T144500Z-e6b616|51.9888|6.9892": {
+   "track_id": "trk-ess-0005",
+   "track_n_detections": 2,
+   "track_duration_min": 5.0
+  },
+  "dwd-ess-20261231T144000Z-34ecf5|52.0022|6.0740": {
+   "track_id": "trk-ess-0006",
+   "track_n_detections": 3,
+   "track_duration_min": 10.0
+  },
+  "dwd-ess-20261231T144500Z-e6b616|51.9698|6.0124": {
+   "track_id": "trk-ess-0006",
+   "track_n_detections": 3,
+   "track_duration_min": 10.0
+  },
+  "dwd-ess-20261231T145000Z-936993|51.9737|6.0475": {
+   "track_id": "trk-ess-0006",
+   "track_n_detections": 3,
+   "track_duration_min": 10.0
+  },
+  "dwd-ess-20261231T144000Z-34ecf5|52.1398|6.2363": {
+   "track_id": "trk-ess-0007",
+   "track_n_detections": 2,
+   "track_duration_min": 5.0
+  },
+  "dwd-ess-20261231T144500Z-e6b616|52.0229|6.1448": {
+   "track_id": "trk-ess-0007",
+   "track_n_detections": 2,
+   "track_duration_min": 5.0
+  },
+  "dwd-ess-20261231T144000Z-34ecf5|52.3552|7.2332": {
+   "track_id": "trk-ess-0008",
+   "track_n_detections": 3,
+   "track_duration_min": 10.0
+  },
+  "dwd-ess-20261231T144500Z-e6b616|52.3672|7.3146": {
+   "track_id": "trk-ess-0008",
+   "track_n_detections": 3,
+   "track_duration_min": 10.0
+  },
+  "dwd-ess-20261231T145000Z-936993|52.3772|7.3922": {
+   "track_id": "trk-ess-0008",
+   "track_n_detections": 3,
+   "track_duration_min": 10.0
+  },
+  "dwd-ess-20261231T144000Z-34ecf5|52.6124|7.3453": {
+   "track_id": "trk-ess-0009",
+   "track_n_detections": 4,
+   "track_duration_min": 25.0
+  },
+  "dwd-ess-20261231T144500Z-e6b616|52.6216|7.4052": {
+   "track_id": "trk-ess-0009",
+   "track_n_detections": 4,
+   "track_duration_min": 25.0
+  },
+  "dwd-ess-20261231T145000Z-936993|52.6338|7.4686": {
+   "track_id": "trk-ess-0009",
+   "track_n_detections": 4,
+   "track_duration_min": 25.0
+  },
+  "dwd-ess-20261231T150500Z-baaad6|52.6646|7.6436": {
+   "track_id": "trk-ess-0009",
+   "track_n_detections": 4,
+   "track_duration_min": 25.0
+  },
+  "dwd-ess-20261231T144500Z-e6b616|52.1595|6.3278": {
+   "track_id": "trk-ess-0010",
+   "track_n_detections": 2,
+   "track_duration_min": 5.0
+  },
+  "dwd-ess-20261231T145000Z-936993|52.1683|6.3971": {
+   "track_id": "trk-ess-0010",
+   "track_n_detections": 2,
+   "track_duration_min": 5.0
+  },
+  "dwd-ess-20261231T145000Z-936993|51.7412|6.1082": {
+   "track_id": "trk-ess-0011",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-ess-20261231T150500Z-baaad6|52.0084|6.2619": {
+   "track_id": "trk-ess-0012",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-ess-20261231T150500Z-baaad6|52.0281|7.0643": {
+   "track_id": "trk-ess-0013",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-ess-20261231T150500Z-baaad6|52.0687|7.2699": {
+   "track_id": "trk-ess-0014",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-ess-20261231T150500Z-baaad6|52.1948|6.6237": {
+   "track_id": "trk-ess-0015",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-ess-20261231T150500Z-baaad6|52.2390|7.3285": {
+   "track_id": "trk-ess-0016",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-ess-20261231T150500Z-baaad6|52.4101|7.6148": {
+   "track_id": "trk-ess-0017",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-hnr-20261231T155500Z-f484b8|52.0199|7.6958": {
+   "track_id": "trk-hnr-0001",
+   "track_n_detections": 2,
+   "track_duration_min": 5.0
+  },
+  "dwd-hnr-20261231T160000Z-517831|52.0297|7.7804": {
+   "track_id": "trk-hnr-0001",
+   "track_n_detections": 2,
+   "track_duration_min": 5.0
+  },
+  "dwd-hnr-20261231T155500Z-f484b8|52.4278|8.2079": {
+   "track_id": "trk-hnr-0002",
+   "track_n_detections": 2,
+   "track_duration_min": 5.0
+  },
+  "dwd-hnr-20261231T160000Z-517831|52.4405|8.2862": {
+   "track_id": "trk-hnr-0002",
+   "track_n_detections": 2,
+   "track_duration_min": 5.0
+  },
+  "dwd-hnr-20261231T155500Z-f484b8|52.4867|8.3370": {
+   "track_id": "trk-hnr-0003",
+   "track_n_detections": 2,
+   "track_duration_min": 5.0
+  },
+  "dwd-hnr-20261231T160000Z-517831|52.4989|8.4159": {
+   "track_id": "trk-hnr-0003",
+   "track_n_detections": 2,
+   "track_duration_min": 5.0
+  },
+  "dwd-hnr-20261231T160000Z-517831|52.3934|10.1358": {
+   "track_id": "trk-hnr-0004",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-pro-20261231T160500Z-7589ec|51.9643|13.4771": {
+   "track_id": "trk-pro-0001",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-pro-20261231T160500Z-7589ec|52.2726|13.1582": {
+   "track_id": "trk-pro-0002",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-pro-20261231T160500Z-7589ec|52.3364|13.7639": {
+   "track_id": "trk-pro-0003",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-pro-20261231T160500Z-7589ec|52.3629|13.3413": {
+   "track_id": "trk-pro-0004",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-pro-20261231T160500Z-7589ec|52.5711|13.2067": {
+   "track_id": "trk-pro-0005",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-pro-20261231T160500Z-7589ec|52.6620|13.2332": {
+   "track_id": "trk-pro-0006",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-pro-20261231T160500Z-7589ec|52.7689|13.3428": {
+   "track_id": "trk-pro-0007",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-pro-20261231T160500Z-7589ec|52.9297|13.2849": {
+   "track_id": "trk-pro-0008",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-pro-20261231T160500Z-7589ec|53.2091|13.3747": {
+   "track_id": "trk-pro-0009",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-pro-20261231T163500Z-6826dc|52.2314|13.4974": {
+   "track_id": "trk-pro-0010",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-pro-20261231T163500Z-6826dc|52.3212|13.7354": {
+   "track_id": "trk-pro-0011",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-pro-20261231T163500Z-6826dc|52.3383|13.7666": {
+   "track_id": "trk-pro-0012",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-pro-20261231T163500Z-6826dc|52.3466|13.6215": {
+   "track_id": "trk-pro-0013",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-pro-20261231T163500Z-6826dc|52.4185|13.5157": {
+   "track_id": "trk-pro-0014",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-pro-20261231T163500Z-6826dc|52.6832|13.3803": {
+   "track_id": "trk-pro-0015",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-pro-20261231T163500Z-6826dc|52.7003|13.6942": {
+   "track_id": "trk-pro-0016",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-pro-20261231T163500Z-6826dc|53.2778|13.9728": {
+   "track_id": "trk-pro-0017",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-hnr-20261231T170500Z-ed9744|52.2056|8.7772": {
+   "track_id": "trk-hnr-0005",
+   "track_n_detections": 3,
+   "track_duration_min": 15.0
+  },
+  "dwd-hnr-20261231T171500Z-254bf3|52.2281|8.9204": {
+   "track_id": "trk-hnr-0005",
+   "track_n_detections": 3,
+   "track_duration_min": 15.0
+  },
+  "dwd-hnr-20261231T172000Z-d4fb62|52.2415|8.9885": {
+   "track_id": "trk-hnr-0005",
+   "track_n_detections": 3,
+   "track_duration_min": 15.0
+  },
+  "dwd-hnr-20261231T170500Z-ed9744|52.4555|9.1853": {
+   "track_id": "trk-hnr-0006",
+   "track_n_detections": 2,
+   "track_duration_min": 10.0
+  },
+  "dwd-hnr-20261231T171500Z-254bf3|52.3616|9.1366": {
+   "track_id": "trk-hnr-0006",
+   "track_n_detections": 2,
+   "track_duration_min": 10.0
+  },
+  "dwd-hnr-20261231T170500Z-ed9744|52.6453|9.3490": {
+   "track_id": "trk-hnr-0007",
+   "track_n_detections": 3,
+   "track_duration_min": 15.0
+  },
+  "dwd-hnr-20261231T171500Z-254bf3|52.5626|9.4922": {
+   "track_id": "trk-hnr-0007",
+   "track_n_detections": 3,
+   "track_duration_min": 15.0
+  },
+  "dwd-hnr-20261231T172000Z-d4fb62|52.5888|9.5893": {
+   "track_id": "trk-hnr-0007",
+   "track_n_detections": 3,
+   "track_duration_min": 15.0
+  },
+  "dwd-hnr-20261231T170500Z-ed9744|52.7345|9.6416": {
+   "track_id": "trk-hnr-0008",
+   "track_n_detections": 3,
+   "track_duration_min": 15.0
+  },
+  "dwd-hnr-20261231T171500Z-254bf3|52.7135|9.5634": {
+   "track_id": "trk-hnr-0008",
+   "track_n_detections": 3,
+   "track_duration_min": 15.0
+  },
+  "dwd-hnr-20261231T172000Z-d4fb62|52.6573|9.4716": {
+   "track_id": "trk-hnr-0008",
+   "track_n_detections": 3,
+   "track_duration_min": 15.0
+  },
+  "dwd-hnr-20261231T170500Z-ed9744|52.7862|9.5313": {
+   "track_id": "trk-hnr-0009",
+   "track_n_detections": 2,
+   "track_duration_min": 15.0
+  },
+  "dwd-hnr-20261231T172000Z-d4fb62|52.7103|9.6121": {
+   "track_id": "trk-hnr-0009",
+   "track_n_detections": 2,
+   "track_duration_min": 15.0
+  },
+  "dwd-hnr-20261231T170500Z-ed9744|52.8086|9.7428": {
+   "track_id": "trk-hnr-0010",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-hnr-20261231T170500Z-ed9744|52.8436|9.8583": {
+   "track_id": "trk-hnr-0011",
+   "track_n_detections": 5,
+   "track_duration_min": 45.0
+  },
+  "dwd-hnr-20261231T172000Z-d4fb62|52.7870|9.8413": {
+   "track_id": "trk-hnr-0011",
+   "track_n_detections": 5,
+   "track_duration_min": 45.0
+  },
+  "dwd-hnr-20261231T173500Z-7ba281|52.6991|9.7877": {
+   "track_id": "trk-hnr-0011",
+   "track_n_detections": 5,
+   "track_duration_min": 45.0
+  },
+  "dwd-hnr-20261231T174500Z-3ae852|52.6274|9.8798": {
+   "track_id": "trk-hnr-0011",
+   "track_n_detections": 5,
+   "track_duration_min": 45.0
+  },
+  "dwd-hnr-20261231T175000Z-1d1b6f|52.6237|9.8541": {
+   "track_id": "trk-hnr-0011",
+   "track_n_detections": 5,
+   "track_duration_min": 45.0
+  },
+  "dwd-hnr-20261231T170500Z-ed9744|52.8790|10.0337": {
+   "track_id": "trk-hnr-0012",
+   "track_n_detections": 2,
+   "track_duration_min": 10.0
+  },
+  "dwd-hnr-20261231T171500Z-254bf3|52.8782|10.0345": {
+   "track_id": "trk-hnr-0012",
+   "track_n_detections": 2,
+   "track_duration_min": 10.0
+  },
+  "dwd-boo-20261231T171000Z-c7b519|52.6453|9.4461": {
+   "track_id": "trk-boo-0001",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-boo-20261231T171000Z-c7b519|53.7336|9.7582": {
+   "track_id": "trk-boo-0002",
+   "track_n_detections": 4,
+   "track_duration_min": 30.0
+  },
+  "dwd-boo-20261231T172500Z-ff9295|53.7489|9.5793": {
+   "track_id": "trk-boo-0002",
+   "track_n_detections": 4,
+   "track_duration_min": 30.0
+  },
+  "dwd-boo-20261231T173000Z-672eaa|53.7714|9.6505": {
+   "track_id": "trk-boo-0002",
+   "track_n_detections": 4,
+   "track_duration_min": 30.0
+  },
+  "dwd-boo-20261231T174000Z-57ab68|53.8340|9.7779": {
+   "track_id": "trk-boo-0002",
+   "track_n_detections": 4,
+   "track_duration_min": 30.0
+  },
+  "dwd-hnr-20261231T171500Z-254bf3|52.3131|9.1189": {
+   "track_id": "trk-hnr-0013",
+   "track_n_detections": 4,
+   "track_duration_min": 30.0
+  },
+  "dwd-hnr-20261231T172000Z-d4fb62|52.3170|9.1282": {
+   "track_id": "trk-hnr-0013",
+   "track_n_detections": 4,
+   "track_duration_min": 30.0
+  },
+  "dwd-hnr-20261231T173500Z-7ba281|52.2740|9.1936": {
+   "track_id": "trk-hnr-0013",
+   "track_n_detections": 4,
+   "track_duration_min": 30.0
+  },
+  "dwd-hnr-20261231T174500Z-3ae852|52.2911|9.3292": {
+   "track_id": "trk-hnr-0013",
+   "track_n_detections": 4,
+   "track_duration_min": 30.0
+  },
+  "dwd-hnr-20261231T171500Z-254bf3|52.4770|9.2825": {
+   "track_id": "trk-hnr-0014",
+   "track_n_detections": 5,
+   "track_duration_min": 35.0
+  },
+  "dwd-hnr-20261231T172000Z-d4fb62|52.4708|9.3383": {
+   "track_id": "trk-hnr-0014",
+   "track_n_detections": 5,
+   "track_duration_min": 35.0
+  },
+  "dwd-hnr-20261231T173500Z-7ba281|52.4838|9.5184": {
+   "track_id": "trk-hnr-0014",
+   "track_n_detections": 5,
+   "track_duration_min": 35.0
+  },
+  "dwd-hnr-20261231T174500Z-3ae852|52.4941|9.6404": {
+   "track_id": "trk-hnr-0014",
+   "track_n_detections": 5,
+   "track_duration_min": 35.0
+  },
+  "dwd-hnr-20261231T175000Z-1d1b6f|52.3742|9.6627": {
+   "track_id": "trk-hnr-0014",
+   "track_n_detections": 5,
+   "track_duration_min": 35.0
+  },
+  "dwd-boo-20261231T172500Z-ff9295|52.6732|9.6751": {
+   "track_id": "trk-boo-0003",
+   "track_n_detections": 3,
+   "track_duration_min": 15.0
+  },
+  "dwd-boo-20261231T173000Z-672eaa|52.6884|9.7546": {
+   "track_id": "trk-boo-0003",
+   "track_n_detections": 3,
+   "track_duration_min": 15.0
+  },
+  "dwd-boo-20261231T174000Z-57ab68|52.7137|9.9123": {
+   "track_id": "trk-boo-0003",
+   "track_n_detections": 3,
+   "track_duration_min": 15.0
+  },
+  "dwd-boo-20261231T172500Z-ff9295|53.8148|9.9244": {
+   "track_id": "trk-boo-0004",
+   "track_n_detections": 3,
+   "track_duration_min": 15.0
+  },
+  "dwd-boo-20261231T173000Z-672eaa|53.8397|9.9899": {
+   "track_id": "trk-boo-0004",
+   "track_n_detections": 3,
+   "track_duration_min": 15.0
+  },
+  "dwd-boo-20261231T174000Z-57ab68|53.8889|10.1265": {
+   "track_id": "trk-boo-0004",
+   "track_n_detections": 3,
+   "track_duration_min": 15.0
+  },
+  "dwd-boo-20261231T173000Z-672eaa|53.6614|9.8408": {
+   "track_id": "trk-boo-0005",
+   "track_n_detections": 2,
+   "track_duration_min": 10.0
+  },
+  "dwd-boo-20261231T174000Z-57ab68|53.6958|9.9846": {
+   "track_id": "trk-boo-0005",
+   "track_n_detections": 2,
+   "track_duration_min": 10.0
+  },
+  "dwd-boo-20261231T174000Z-57ab68|53.5001|9.4744": {
+   "track_id": "trk-boo-0006",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-boo-20261231T174000Z-57ab68|53.9191|10.1834": {
+   "track_id": "trk-boo-0007",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-hnr-20261231T174500Z-3ae852|52.3131|9.3576": {
+   "track_id": "trk-hnr-0015",
+   "track_n_detections": 2,
+   "track_duration_min": 5.0
+  },
+  "dwd-hnr-20261231T175000Z-1d1b6f|52.3286|9.4268": {
+   "track_id": "trk-hnr-0015",
+   "track_n_detections": 2,
+   "track_duration_min": 5.0
+  },
+  "dwd-hnr-20261231T174500Z-3ae852|52.7191|9.9461": {
+   "track_id": "trk-hnr-0016",
+   "track_n_detections": 2,
+   "track_duration_min": 5.0
+  },
+  "dwd-hnr-20261231T175000Z-1d1b6f|52.6407|9.9516": {
+   "track_id": "trk-hnr-0016",
+   "track_n_detections": 2,
+   "track_duration_min": 5.0
+  },
+  "dwd-hnr-20261231T175000Z-1d1b6f|52.4861|9.6757": {
+   "track_id": "trk-hnr-0017",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-hnr-20261231T175000Z-1d1b6f|52.7315|10.0301": {
+   "track_id": "trk-hnr-0018",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-fld-20261231T204500Z-da59c3|51.0564|7.9246": {
+   "track_id": "trk-fld-0001",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-fld-20261231T204500Z-da59c3|51.5734|8.6887": {
+   "track_id": "trk-fld-0002",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-fld-20261231T204500Z-da59c3|51.6365|8.8481": {
+   "track_id": "trk-fld-0003",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-fld-20261231T204500Z-da59c3|51.9512|7.7012": {
+   "track_id": "trk-fld-0004",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-asb-20261231T212000Z-8a7e28|52.6730|4.9620": {
+   "track_id": "trk-asb-0001",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-asb-20261231T212000Z-8a7e28|52.6792|4.8476": {
+   "track_id": "trk-asb-0002",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-asb-20261231T212000Z-8a7e28|52.9454|6.8626": {
+   "track_id": "trk-asb-0003",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-asb-20261231T212000Z-8a7e28|53.3032|6.5495": {
+   "track_id": "trk-asb-0004",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-asb-20261231T212000Z-8a7e28|53.3498|6.3078": {
+   "track_id": "trk-asb-0005",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-asb-20261231T212000Z-8a7e28|53.3806|6.5473": {
+   "track_id": "trk-asb-0006",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-asb-20261231T212000Z-8a7e28|53.4359|6.3289": {
+   "track_id": "trk-asb-0007",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-asb-20261231T212000Z-8a7e28|53.4637|5.6485": {
+   "track_id": "trk-asb-0008",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-asb-20261231T212000Z-8a7e28|53.4813|6.3519": {
+   "track_id": "trk-asb-0009",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-asb-20261231T212000Z-8a7e28|53.5301|5.7605": {
+   "track_id": "trk-asb-0010",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-asb-20261231T212000Z-8a7e28|53.5734|7.6739": {
+   "track_id": "trk-asb-0011",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-asb-20261231T212000Z-8a7e28|53.6260|6.1907": {
+   "track_id": "trk-asb-0012",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-asb-20261231T212000Z-8a7e28|53.6269|6.4788": {
+   "track_id": "trk-asb-0013",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-asb-20261231T212000Z-8a7e28|53.6296|7.2441": {
+   "track_id": "trk-asb-0014",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-asb-20261231T212000Z-8a7e28|53.6526|6.3832": {
+   "track_id": "trk-asb-0015",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-asb-20261231T212000Z-8a7e28|53.6555|6.8554": {
+   "track_id": "trk-asb-0016",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-asb-20261231T212000Z-8a7e28|53.7316|6.5960": {
+   "track_id": "trk-asb-0017",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-asb-20261231T212000Z-8a7e28|53.7916|6.8331": {
+   "track_id": "trk-asb-0018",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-asb-20261231T212000Z-8a7e28|53.8643|7.1000": {
+   "track_id": "trk-asb-0019",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-asb-20261231T212000Z-8a7e28|53.8686|6.6481": {
+   "track_id": "trk-asb-0020",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-asb-20261231T212000Z-8a7e28|53.8717|7.1620": {
+   "track_id": "trk-asb-0021",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-asb-20261231T212000Z-8a7e28|53.8936|6.8363": {
+   "track_id": "trk-asb-0022",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-asb-20261231T212000Z-8a7e28|53.9639|7.1953": {
+   "track_id": "trk-asb-0023",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-asb-20261231T212000Z-8a7e28|53.9852|7.2511": {
+   "track_id": "trk-asb-0024",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-asb-20261231T212000Z-8a7e28|53.9909|6.0014": {
+   "track_id": "trk-asb-0025",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-asb-20261231T212000Z-8a7e28|54.0593|7.4580": {
+   "track_id": "trk-asb-0026",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-asb-20261231T212000Z-8a7e28|54.0933|7.5390": {
+   "track_id": "trk-asb-0027",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-asb-20261231T212000Z-8a7e28|54.2097|6.6418": {
+   "track_id": "trk-asb-0028",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-asb-20261231T212000Z-8a7e28|54.2134|7.6018": {
+   "track_id": "trk-asb-0029",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-asb-20261231T212000Z-8a7e28|54.2472|7.5484": {
+   "track_id": "trk-asb-0030",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-asb-20261231T212000Z-8a7e28|54.3540|7.8601": {
+   "track_id": "trk-asb-0031",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-asb-20261231T212000Z-8a7e28|54.3786|7.9200": {
+   "track_id": "trk-asb-0032",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-asb-20261231T212000Z-8a7e28|54.4062|7.9720": {
+   "track_id": "trk-asb-0033",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-umd-20261231T212000Z-5aa802|51.7401|9.5164": {
+   "track_id": "trk-umd-0001",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-umd-20261231T212000Z-5aa802|51.7768|9.6040": {
+   "track_id": "trk-umd-0002",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-umd-20261231T212000Z-5aa802|52.1054|10.6802": {
+   "track_id": "trk-umd-0003",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-umd-20261231T212000Z-5aa802|52.1096|10.7405": {
+   "track_id": "trk-umd-0004",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  },
+  "dwd-umd-20261231T212000Z-5aa802|52.2112|10.9856": {
+   "track_id": "trk-umd-0005",
+   "track_n_detections": 1,
+   "track_duration_min": 0.0
+  }
+ }
+}

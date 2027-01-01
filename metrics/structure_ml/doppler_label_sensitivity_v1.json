@@ -1,0 +1,65 @@
+{
+ "schema": "motore_b_label_sensitivity_v1",
+ "created_utc": "2027-01-01T00:00:00Z",
+ "config_version": "1.1.0",
+ "method": "stessi criteri di label_config_v1.json (couplet robusto, QC span<=2xNyquist, copertura>=min_couplet_valid_fraction, frazioni segno) variando solo il quantile per-scan di |shear| e |dv|; labels ricavate dalle misure salvate",
+ "n_cells_with_doppler": 178,
+ "n_scans_low": 27,
+ "quantiles": {
+  "0.9000": {
+   "rotation_signature": {
+    "PRESENT": 49,
+    "UNCERTAIN": 70,
+    "NOT_PRESENT": 59,
+    "UNKNOWN": 0
+   },
+   "shear_flag_cells": 115,
+   "couplet_flag_cells": 53,
+   "ambiguous_dealias_span_cells": 15
+  },
+  "0.9500": {
+   "rotation_signature": {
+    "PRESENT": 21,
+    "UNCERTAIN": 58,
+    "NOT_PRESENT": 99,
+    "UNKNOWN": 0
+   },
+   "shear_flag_cells": 64,
+   "couplet_flag_cells": 32,
+   "ambiguous_dealias_span_cells": 15
+  },
+  "0.9750": {
+   "rotation_signature": {
+    "PRESENT": 0,
+    "UNCERTAIN": 15,
+    "NOT_PRESENT": 163,
+    "UNKNOWN": 0
+   },
+   "shear_flag_cells": 0,
+   "couplet_flag_cells": 0,
+   "ambiguous_dealias_span_cells": 15
+  },
+  "0.9900": {
+   "rotation_signature": {
+    "PRESENT": 1,
+    "UNCERTAIN": 16,
+    "NOT_PRESENT": 161,
+    "UNKNOWN": 0
+   },
+   "shear_flag_cells": 5,
+   "couplet_flag_cells": 2,
+   "ambiguous_dealias_span_cells": 15
+  },
+  "0.9950": {
+   "rotation_signature": {
+    "PRESENT": 0,
+    "UNCERTAIN": 15,
+    "NOT_PRESENT": 163,
+    "UNKNOWN": 0
+   },
+   "shear_flag_cells": 0,
+   "couplet_flag_cells": 0,
+   "ambiguous_dealias_span_cells": 15
+  }
+ }
+}

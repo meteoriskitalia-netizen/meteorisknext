@@ -45,6 +45,9 @@ jobs:
       - name: Run Fase 3B experiments (no commit, artifact only)
         run: python -m engines.structure_ml.experiments --root . --n-bootstrap "${{ github.event.inputs.n_bootstrap || '1000' }}"
 
+      - name: Run Motore B revival experiments on the new dataset (no write)
+        run: python -m engines.structure_ml.revival_experiments --root . --no-write
+
       - name: Upload experiment results and checkpoints
         uses: actions/upload-artifact@v4
         with:

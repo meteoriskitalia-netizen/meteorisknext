@@ -41,6 +41,7 @@ import concurrent.futures as cf
 import datetime as dt
 import hashlib
 import json
+import os
 import re
 import sys
 import tempfile
@@ -445,15 +446,22 @@ def _append_error_log(root, entries):
             fh.write(json.dumps(e, ensure_ascii=False, separators=(",", ":")) + "\n")
 
 
-def process_event(root, ev, max_files_per_prod=12, timeout=30):
-    """Download event volume slices (DBZH + VRADH), extract cells, append rows.
+def _archive_stage_dir():
+    stage = (os.environ.get("STRUCTURE_ARCHIVE_STAGE") or "").strip()
+    return Path(stage) if stage else None
 
-    Returns (inserted_count, status). Writes a small per-event manifest with
-    radar metadata (never the raw HDF5 volume). `no_sweep_vol_z_in_window`
-    and `no_decodable_z_scans` are transient/retryable statuses; the caller
-    decides retry policy.
+
+def process_event(root, ev, max_files_per_prod=12, timeout=30):
+    """Download event volume slices (DBZH + VRADH), extract cells, expect
+    Doppler weak L0 labels, append rows/labels/features and event manifest.
+
+    Raw HDF5 volumes are NEVER written on main: when STRUCTURE_ARCHIVE_STAGE is
+    set they are copied into `volumes/YYYY/MM/DD/<event_key>/` (out-of-git stage
+    pushed to the orphan branch by engines.structure_ml.archive_branch) together
+    with archive.py observation manifests. The repo keeps compact JSON only.
+    Returns (inserted_count, status); status grammar is unchanged.
     """
-    from engines.structure_ml import odim  # local import: needs h5py/scipy only here
+    from engines.structure_ml import odim, archive, doppler_metrics, weak_labels
 
     site = ev.get("site")
     if not site:
@@ -468,6 +476,11 @@ def process_event(root, ev, max_files_per_prod=12, timeout=30):
     jobs += [(plan["sweep_vol_v"]["base"] + name, name, "vradh") for _, name in v_items]
     z_names = {name for _, name in z_items}
     key = event_key_for(ev)
+    safe_key = re.sub(r"[^A-Za-z0-9_.-]", "_", key)
+    event_day = event_dt.strftime("%Y-%m-%d")
+    stage = _archive_stage_dir()
+    cfg = weak_labels._load_label_config()
+    cells_cfg = cfg.get("cells", {})
     manifest = {
         "schema": "structure_ml_event_manifest_v1",
         "event_key": key,
@@ -484,6 +497,10 @@ def process_event(root, ev, max_files_per_prod=12, timeout=30):
         "status": None,
     }
     total_bytes = 0
+    doppler_doc = None
+    doppler_summary = {"status": "not_attempted"}
+    archive_info = {"stage": str(stage) if stage else None, "archived_files": 0,
+                    "reason": None if stage else "archive_stage_not_configured"}
     with tempfile.TemporaryDirectory(prefix="structure_ml_") as td:
         td = Path(td)
 
@@ -495,7 +512,7 @@ def process_event(root, ev, max_files_per_prod=12, timeout=30):
                     "sha256": hashlib.sha256(data).hexdigest()}
 
         file_meta = []
-        with cf.ThreadPoolExecutor(max_workers=6) as ex:
+        with cf.ThreadPoolExecutor(max_workers=10) as ex:
             for meta in ex.map(dl, jobs):
                 file_meta.append(meta)
                 total_bytes += meta["bytes"]
@@ -523,26 +540,97 @@ def process_event(root, ev, max_files_per_prod=12, timeout=30):
             manifest["status"] = "no_decodable_z_scans"
             _write_event_manifest(root, key, manifest)
             return 0, "no_decodable_z_scans"
-        cells = odim.volume_cells(zscans, ev["lat"], ev["lon"])
+        cells = odim.volume_cells(
+            zscans, ev["lat"], ev["lon"],
+            thr=float(cells_cfg.get("min_dbz", 35.0)),
+            min_area=float(cells_cfg.get("min_area_km2", 3.0)),
+            step_km=float(cells_cfg.get("step_km", 0.5)))
+        # --- archive raw volumes + observation manifests to the out-of-git stage
+        if stage is not None:
+            try:
+                vdir = stage / "volumes" / event_dt.strftime("%Y/%m/%d") / safe_key
+                vdir.mkdir(parents=True, exist_ok=True)
+                obs_manifests = []
+                for p in sorted(td.iterdir()):
+                    (vdir / p.name).write_bytes(p.read_bytes())
+                    archive_info["archived_files"] += 1
+                    try:
+                        entry = archive.observation_manifest_from_file(
+                            str(p), source="dwd",
+                            source_detail="DWD Open Data sweep_vol_z/sweep_vol_v")
+                        entry["event_key"] = key
+                        obs_manifests.append(entry)
+                    except Exception as exc:
+                        obs_manifests.append({"file": p.name, "error": repr(exc)})
+                mdir = stage / "manifests" / event_dt.strftime("%Y/%m/%d")
+                mdir.mkdir(parents=True, exist_ok=True)
+                mpath = mdir / (safe_key + ".json")
+                mpath.write_text(json.dumps({
+                    "schema": "structure_ml_event_archive_manifests_v1",
+                    "event_key": key, "event_time_utc": ev["time"], "site": site,
+                    "source": "Deutscher Wetterdienst (DWD) Open Data, CC BY 4.0",
+                    "observations": obs_manifests}, ensure_ascii=False, indent=1) + "\n",
+                    encoding="utf-8")
+                archive_info["manifest_path"] = str(
+                    mpath.relative_to(stage)).replace("\\", "/")
+                archive_info["volumes_path"] = str(
+                    vdir.relative_to(stage)).replace("\\", "/")
+            except Exception as exc:
+                archive_info["reason"] = "archive_stage_error:%r" % (exc,)
+        # --- Doppler per-cell metrics on the lowest elevations (real VRADH)
+        try:
+            doppler_doc = doppler_metrics.extract_cell_doppler_metrics(
+                zscans, vscans, ev["lat"], ev["lon"], cells=cells,
+                label_config=cfg)
+            doppler_summary = {
+                "status": "ok",
+                "n_cells": len(doppler_doc["cells"]),
+                "n_scans_processed": len(doppler_doc["scans"]),
+                "n_scans_available": len(vscans),
+                "parameters": doppler_doc["parameters"],
+                "scans": [{k: s.get(k) for k in (
+                    "elevation_deg", "valid_time_utc", "dealias_status",
+                    "dealias_regions", "dealias_folded_gates",
+                    "dealias_unresolved_gates", "valid_fraction_scan",
+                    "thresholds")} for s in doppler_doc["scans"]],
+            }
+        except Exception as exc:
+            doppler_doc = None
+            doppler_summary = {"status": "error", "error": repr(exc)}
 
+    manifest.update({
+        "doppler": doppler_summary,
+        "archive": archive_info,
+    })
     manifest["cells"] = {
         "n": len(cells),
         "n_positive": int(sum(int(c.get("label", 0)) for c in cells)),
-        "rule": {"min_dbz": 35.0, "min_area_km2": 3.0, "label_radius_km": 5.0,
+        "rule": {"min_dbz": float(cells_cfg.get("min_dbz", 35.0)),
+                 "min_area_km2": float(cells_cfg.get("min_area_km2", 3.0)),
+                 "label_radius_km": 5.0,
                  "positive_semantics": LABEL_SEMANTICS},
     }
     manifest["status"] = ("ok:%d_cells" % len(cells)) if cells else "no_cells_ge35dbz"
     manifest["total_bytes_downloaded"] = total_bytes
-    _write_event_manifest(root, key, manifest)
     if not cells:
+        _write_event_manifest(root, key, manifest)
         return 0, "no_cells_ge35dbz"
-    rows = []
+
+    cluster_ctx, _cluster_rep = weak_labels.build_cluster_context(root, ev)
+    cinfo = cluster_ctx.get(key) or {
+        "event_id": key, "n_observations": 1,
+        "first_seen_utc": ev["time"] + "Z" if not ev["time"].endswith("Z") else ev["time"],
+        "last_seen_utc": ev["time"] + "Z" if not ev["time"].endswith("Z") else ev["time"],
+        "sites": ev.get("sites") or [site],
+    }
     ts = now_iso()
+    rows = []
     for c in cells:
         r = dict(c)
         r.update({
             "event": key,
             "event_id": key,
+            "independent_event_id": cinfo.get("event_id"),
             "dwd_event_id": ev.get("id"),
             "site": site,
             "event_time": ev["time"],
@@ -561,6 +649,48 @@ def process_event(root, ev, max_files_per_prod=12, timeout=30):
     with open(out_dir / (day + ".jsonl"), "a", encoding="utf-8", newline="\n") as fh:
         for r in rows:
             fh.write(json.dumps(r, ensure_ascii=False, separators=(",", ":")) + "\n")
+
+    # --- weak L0 labels (ontology_v1, label_schema_v1) + Doppler feature rows
+    labels_summary = {"status": "not_attempted"}
+    try:
+        event_meta = {
+            "event_key": key, "event_time_utc": ev["time"], "site": site,
+            "event_lat": ev["lat"], "event_lon": ev["lon"],
+        }
+        scan_info = (doppler_doc["scans"][0] if doppler_doc and doppler_doc.get("scans")
+                     else {})
+        lab = weak_labels.build_weak_labels_for_event(
+            rows, doppler_doc, event_meta, cinfo, cfg=cfg, scan_info=scan_info)
+        lab_dir = Path(root) / "data" / "structure_ml" / "labels"
+        n_added = weak_labels.append_jsonl_dedup(
+            lab_dir / (day + ".jsonl"), lab["records"], id_field="label_id")
+        labels_summary = {
+            "status": "ok",
+            "schema": lab["schema"],
+            "method": lab["method"],
+            "label_config_version": lab["label_config_version"],
+            "n_records": len(lab["records"]),
+            "n_added": n_added,
+            "class_counts": lab["class_counts"],
+            "file": str((lab_dir / (day + ".jsonl")).relative_to(Path(root))).replace("\\", "/"),
+            "schema_validation": lab["schema_validation"],
+        }
+        if doppler_doc is not None:
+            feat_dir = Path(root) / "data" / "structure_ml" / "features"
+            weak_labels.append_doppler_features(
+                feat_dir / ("doppler_cells_" + day + ".jsonl"), key, doppler_doc)
+            weak_labels.append_scan_calibration(
+                Path(root) / "data" / "structure_ml" / "calibration" / ("scans_" + day + ".jsonl"),
+                key, doppler_doc, site=site)
+    except Exception as exc:
+        labels_summary = {"status": "error", "error": repr(exc)}
+    manifest["weak_labels"] = labels_summary
+    manifest["independent_event"] = {
+        "event_id": cinfo.get("event_id"), "n_observations": cinfo.get("n_observations"),
+        "first_seen_utc": cinfo.get("first_seen_utc"),
+        "last_seen_utc": cinfo.get("last_seen_utc"), "sites": cinfo.get("sites"),
+    }
+    _write_event_manifest(root, key, manifest)
     return len(rows), "ok:%d_cells_%d_bytes" % (len(rows), total_bytes)
 
 
@@ -656,9 +786,14 @@ def main(argv=None):
     ap.add_argument("--max-files-per-prod", type=int, default=12)
     ap.add_argument("--max-attempts", type=int, default=3,
                     help="retry a transient fetch/parse/process failure up to N runs")
+    ap.add_argument("--archive-stage", default=None,
+                    help="out-of-git stage dir for raw volumes + archive manifests "
+                         "(pushed to orphan branch; never on main)")
     ap.add_argument("--soft-fail", action="store_true")
     args = ap.parse_args(argv)
     root = Path(args.root).resolve()
+    if args.archive_stage:
+        os.environ["STRUCTURE_ARCHIVE_STAGE"] = str(Path(args.archive_stage).resolve())
     return run_recorder(root, max_events=args.max_events,
                         max_files_per_prod=args.max_files_per_prod,
                         max_attempts=args.max_attempts, soft_fail=args.soft_fail)
@@ -866,6 +1001,14 @@ def run_recorder(root, max_events=2, max_files_per_prod=12, max_attempts=3, soft
     state["last_run"] = stats
     _save_state(state_path, state)
     _append_error_log(root, errors_to_log)
+    try:
+        from engines.structure_ml import weak_labels as _wl
+        rep, _ctx = _wl.write_independent_events_report(root)
+        stats["independent_events"] = rep.get("n_independent_events")
+        state["last_run"] = stats
+        _save_state(state_path, state)
+    except Exception as exc:  # never break recording on report failure
+        print("WARN independent_events report failed:", repr(exc), flush=True)
     print("DONE processed=%d new=%d state_last=%s errors=%d" % (
         stats["events_processed"], stats["events_new"], state["last_meso_file"],
         stats["errors"]), flush=True)

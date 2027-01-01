@@ -1,0 +1,79 @@
+{
+  "schema_id": "motore_b_label_config_v1",
+  "version": "1.1.0",
+  "created_utc": "2027-01-01T03:20:00Z",
+  "status": "CALIBRATED_PERCENTILE_RULES_V1_2027-01-01_SEPARATELY_REPORTED",
+  "ontology_version": "motore_b_ontology_v1",
+  "label_level": "L0",
+  "notes": [
+    "Nessuna soglia universale di shear/velocita': le soglie Doppler sono QUANTILI della distribuzione osservata nella singola scansione VRADH (|shear| azimutale e |delta v| tra raggi adiacenti, gate con range >= min_range_km). I quantili scelti sono parametri di configurazione dichiarati; la distribuzione osservata e i valori misurati sono in data/structure_ml/calibration/doppler_calibration_v1.json.",
+    "min_range_km esclude il cono vicino al radar (geometria del fascio/range gate, non soglia meteorologica).",
+    "Le soglie DBZH sono criteri ingegneristici configurabili e citabili dalla letteratura operativa (35 dBZ cella convettiva; 50 dBZ nucleo intenso); non sono verita' meteorologiche ne' validate su verita' indipendente.",
+    "Tutte le etichette sono L0 (pattern automatico, non verita' confermata); nessuna promozione, nessuna classe 'confermata'."
+  ],
+  "cells": {
+    "min_dbz": 35.0,
+    "min_area_km2": 3.0,
+    "step_km": 0.5
+  },
+  "dbzh": {
+    "convective_cell": {
+      "min_max_dbz": 35.0,
+      "min_area_km2": 3.0
+    },
+    "intense_convective_cell": {
+      "min_max_dbz": 50.0,
+      "min_p95_dbz": 45.0,
+      "min_area_km2": 5.0,
+      "rationale": "criterio operativo configurabile (nucleo >=50 dBZ e p95>=45 dBZ su cella >=5 km2); da validare su verita' indipendente"
+    },
+    "organized_convective_cell": {
+      "min_major_minor_ratio": 2.5,
+      "min_area_km2": 10.0,
+      "line_min_cells": 3,
+      "line_max_gap_km": 25.0,
+      "line_max_angle_deg": 20.0,
+      "rationale": "morfologia DBZH: cella allungata oppure >=3 celle allineate nella stessa finestra; nessuna verifica temporale di sistema"
+    }
+  },
+  "doppler": {
+    "min_range_km": 5.0,
+    "min_valid_fraction": 0.2,
+    "min_valid_gates": 3,
+    "shear_quantile": 0.95,
+    "dv_quantile": 0.95,
+    "max_span_nyquist_factor": 2.0,
+    "min_sign_fraction": 0.1,
+    "min_couplet_valid_fraction": 0.5,
+    "calibration_quantiles": [0.5, 0.9, 0.95, 0.99, 0.995, 0.999],
+    "max_elevations": 2,
+    "couplet_half_window_rays": 5,
+    "couplet_half_window_gates": 4,
+    "shear_window_rays": 1,
+    "min_valid_gates_for_stats": 3,
+    "min_vertical_consistency": 2,
+    "min_persistence_observations": 2
+  },
+  "event_linking": {
+    "link_km": 20.0,
+    "link_min": 30.0,
+    "status": "provisional_operational_design_value_to_validate_on_real_tracks"
+  },
+  "doppler_engine": {
+    "dealias": {
+      "fold_fraction": 0.9,
+      "jump_factor": 1.5,
+      "max_iterations": 4,
+      "k_range": 4,
+      "min_reference_gates": 4
+    },
+    "shear": {
+      "window_rays": 1
+    },
+    "persistence": {
+      "max_dt_min": 10.0,
+      "max_dist_km": 25.0
+    }
+  },
+  "calibration_file": "data/structure_ml/calibration/doppler_calibration_v1.json"
+}

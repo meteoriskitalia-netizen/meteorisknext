@@ -45,3 +45,13 @@ python -m engines.structure_ml.train --root .
   predisposto ma non eseguito (nessun training in B2A).
 
 Documenti: `docs/MOTORE_B_RADAR_ARCHIVE.md`, `docs/MOTORE_B_B2A.md`.
+
+
+## Revival (2027-01-01) — acquisizione continua, weak label Doppler, tracking
+
+- ecorder.py\: invocato ogni 10' da ecorder.yml\ (job cron-job.org), max 4 eventi/run, volumi grezzi solo nello stage \_structure_stage\ -> branch orphan \structure-archive\ (retention 7 giorni); su main solo JSON compatti (celle, weak labels, feature Doppler, manifest, calibrazione, XML).
+- \doppler_metrics.py\ + \weak_labels.py\: dealias region-based VRADH, shear azimutale e couplet per cella, soglie a **quantile per scansione** (config \schemas/label_config_v1.json\), etichette L0 weak validate da \labels.py\ (9 classi; bow_echo/hail_potential/dissipation restano UNKNOWN senza prodotto verificato).
+- \rchive_branch.py\: push orphan \structure-archive\ con \--force-with-lease\ e pruning per data.
+- \	racking.py\: tracking base delle celle DBZH (15 km / 15 min, configurable) -> \data/structure_ml/tracks/tracks_latest.json\.
+- evival_experiments.py\: nuovo dataset versionato (non sovrascrive i vecchi) + esperimenti logistic/MLP vs baseline max_dbz/p95_dbz con LOEO per evento indipendente e bootstrap; verdetto esplicito se campioni insufficienti.
+Vedi \docs/STRUCTURE_REVIVAL.md\.

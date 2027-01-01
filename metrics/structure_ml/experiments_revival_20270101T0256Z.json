@@ -1,0 +1,1684 @@
+{
+ "schema": "meteor_b_revival_experiments_v1",
+ "generated_at_utc": "2027-01-01T02:58:17Z",
+ "engine": "structure_ml",
+ "status": "EXPERIMENTAL",
+ "active": false,
+ "promoted": false,
+ "dataset_version": "20270101T0256Z",
+ "target": {
+  "class": "rotation_signature",
+  "positive_state": "PRESENT",
+  "negative_state": "NOT_PRESENT",
+  "excluded_states": [
+   "UNCERTAIN",
+   "UNKNOWN"
+  ]
+ },
+ "class_coverage": {
+  "convective_cell": {
+   "PRESENT": 178,
+   "NOT_PRESENT": 0,
+   "UNCERTAIN": 0,
+   "UNKNOWN": 0
+  },
+  "intense_convective_cell": {
+   "PRESENT": 12,
+   "NOT_PRESENT": 166,
+   "UNCERTAIN": 0,
+   "UNKNOWN": 0
+  },
+  "organized_convective_cell": {
+   "PRESENT": 125,
+   "NOT_PRESENT": 53,
+   "UNCERTAIN": 0,
+   "UNKNOWN": 0
+  },
+  "supercell": {
+   "PRESENT": 10,
+   "NOT_PRESENT": 99,
+   "UNCERTAIN": 69,
+   "UNKNOWN": 0
+  },
+  "rotation_signature": {
+   "PRESENT": 21,
+   "NOT_PRESENT": 99,
+   "UNCERTAIN": 58,
+   "UNKNOWN": 0
+  },
+  "squall_line": {
+   "PRESENT": 56,
+   "NOT_PRESENT": 0,
+   "UNCERTAIN": 44,
+   "UNKNOWN": 78
+  },
+  "bow_echo": {
+   "PRESENT": 0,
+   "NOT_PRESENT": 0,
+   "UNCERTAIN": 0,
+   "UNKNOWN": 178
+  },
+  "hail_potential": {
+   "PRESENT": 0,
+   "NOT_PRESENT": 0,
+   "UNCERTAIN": 0,
+   "UNKNOWN": 178
+  },
+  "dissipation": {
+   "PRESENT": 0,
+   "NOT_PRESENT": 0,
+   "UNCERTAIN": 0,
+   "UNKNOWN": 178
+  }
+ },
+ "datasets": {
+  "dbzh_only": {
+   "n_cells": 120,
+   "n_positive": 21,
+   "n_negative": 99,
+   "n_event_observations": 26,
+   "n_independent_events": 11,
+   "independent_event_ids": [
+    "indep-20261231T133500Z-mem-5dd532d6",
+    "indep-20261231T135000Z-eis-abdfa71d",
+    "indep-20261231T135500Z-eis-786933c9",
+    "indep-20261231T144000Z-ess-781382d9",
+    "indep-20261231T155500Z-hnr-34f0b444",
+    "indep-20261231T160500Z-pro-3abd8926",
+    "indep-20261231T163500Z-pro-55d28fd6",
+    "indep-20261231T170500Z-hnr-c641f4f2",
+    "indep-20261231T204500Z-fld-abd3369b",
+    "indep-20261231T212000Z-asb-ed98da62",
+    "indep-20261231T212000Z-umd-24920443"
+   ],
+   "excluded_uncertain_or_unknown": 58,
+   "excluded_unlabeled_legacy_rows": 19,
+   "excluded_missing_doppler": 0,
+   "verdict": {
+    "conclusive": true,
+    "verdict": null,
+    "reasons": [],
+    "thresholds": {
+     "min_independent_events": 5,
+     "min_positives": 10
+    },
+    "counts": {
+     "n_cells": 120,
+     "n_positives": 21,
+     "n_event_observations": 26,
+     "n_independent_events": 11
+    }
+   },
+   "evaluation": {
+    "evaluation": "leave_one_event_out",
+    "groups": [
+     "indep-20261231T133500Z-mem-5dd532d6",
+     "indep-20261231T135000Z-eis-abdfa71d",
+     "indep-20261231T135500Z-eis-786933c9",
+     "indep-20261231T144000Z-ess-781382d9",
+     "indep-20261231T155500Z-hnr-34f0b444",
+     "indep-20261231T160500Z-pro-3abd8926",
+     "indep-20261231T163500Z-pro-55d28fd6",
+     "indep-20261231T170500Z-hnr-c641f4f2",
+     "indep-20261231T204500Z-fld-abd3369b",
+     "indep-20261231T212000Z-asb-ed98da62",
+     "indep-20261231T212000Z-umd-24920443"
+    ],
+    "n_groups": 11,
+    "n_cells": 120,
+    "n_positives": 21,
+    "models": {
+     "logistic": {
+      "n": 120,
+      "n_positives": 21,
+      "n_negatives": 99,
+      "roc_auc": 0.6051,
+      "pr_auc": 0.24833,
+      "brier": 0.158306,
+      "ece_5bin": 0.0621,
+      "reliability_5bin": [
+       {
+        "bin": "0.0-0.2",
+        "n": 79,
+        "p_mean": 0.11564,
+        "obs_freq": 0.1519
+       },
+       {
+        "bin": "0.2-0.4",
+        "n": 34,
+        "p_mean": 0.25997,
+        "obs_freq": 0.23529
+       },
+       {
+        "bin": "0.4-0.6",
+        "n": 2,
+        "p_mean": 0.54483,
+        "obs_freq": 0.0
+       },
+       {
+        "bin": "0.6-0.8",
+        "n": 3,
+        "p_mean": 0.66516,
+        "obs_freq": 0.33333
+       },
+       {
+        "bin": "0.8-1.0",
+        "n": 2,
+        "p_mean": 0.83149,
+        "obs_freq": 0.0
+       }
+      ],
+      "confusion_at_0.5": {
+       "threshold": 0.5,
+       "tp": 1,
+       "fp": 6,
+       "fn": 20,
+       "tn": 93,
+       "precision": 0.14286,
+       "recall": 0.04762,
+       "f1": 0.07143,
+       "specificity": 0.93939,
+       "accuracy": 0.78333,
+       "note": "soglia 0.5 fissa a priori; con pochi positivi la matrice e' descrittiva"
+      },
+      "bootstrap_event_ci": {
+       "unit": "independent_event",
+       "n_events": 11,
+       "n_bootstrap": 1000,
+       "seed": 20261231,
+       "n_unique_event_multisets": 994,
+       "note": "con pochi eventi il bootstrap per evento ha pochi insiemi distinti: gli intervalli sono instabili e non vanno letti come precisione stimata",
+       "roc_auc": {
+        "ci_low": 0.39533,
+        "ci_high": 0.74396,
+        "mean": 0.60525,
+        "n_valid_replicates": 1000
+       },
+       "pr_auc": {
+        "ci_low": 0.09305,
+        "ci_high": 0.6305,
+        "mean": 0.2847,
+        "n_valid_replicates": 1000
+       }
+      }
+     },
+     "mlp": {
+      "n": 120,
+      "n_positives": 21,
+      "n_negatives": 99,
+      "roc_auc": 0.62145,
+      "pr_auc": 0.23614,
+      "brier": 0.176529,
+      "ece_5bin": 0.1166,
+      "reliability_5bin": [
+       {
+        "bin": "0.0-0.2",
+        "n": 77,
+        "p_mean": 0.05121,
+        "obs_freq": 0.12987
+       },
+       {
+        "bin": "0.2-0.4",
+        "n": 20,
+        "p_mean": 0.27586,
+        "obs_freq": 0.25
+       },
+       {
+        "bin": "0.4-0.6",
+        "n": 14,
+        "p_mean": 0.47201,
+        "obs_freq": 0.35714
+       },
+       {
+        "bin": "0.6-0.8",
+        "n": 6,
+        "p_mean": 0.66746,
+        "obs_freq": 0.16667
+       },
+       {
+        "bin": "0.8-1.0",
+        "n": 3,
+        "p_mean": 0.93534,
+        "obs_freq": 0.0
+       }
+      ],
+      "confusion_at_0.5": {
+       "threshold": 0.5,
+       "tp": 1,
+       "fp": 11,
+       "fn": 20,
+       "tn": 88,
+       "precision": 0.08333,
+       "recall": 0.04762,
+       "f1": 0.06061,
+       "specificity": 0.88889,
+       "accuracy": 0.74167,
+       "note": "soglia 0.5 fissa a priori; con pochi positivi la matrice e' descrittiva"
+      },
+      "bootstrap_event_ci": {
+       "unit": "independent_event",
+       "n_events": 11,
+       "n_bootstrap": 1000,
+       "seed": 20261231,
+       "n_unique_event_multisets": 994,
+       "note": "con pochi eventi il bootstrap per evento ha pochi insiemi distinti: gli intervalli sono instabili e non vanno letti come precisione stimata",
+       "roc_auc": {
+        "ci_low": 0.46153,
+        "ci_high": 0.69692,
+        "mean": 0.61217,
+        "n_valid_replicates": 1000
+       },
+       "pr_auc": {
+        "ci_low": 0.07882,
+        "ci_high": 0.46915,
+        "mean": 0.25182,
+        "n_valid_replicates": 1000
+       }
+      }
+     }
+    },
+    "baselines": {
+     "baseline_max_dbz": {
+      "n": 120,
+      "n_positives": 21,
+      "n_negatives": 99,
+      "roc_auc": 0.70731,
+      "pr_auc": 0.40757,
+      "brier": null,
+      "ece_5bin": null,
+      "note": "baseline a singola feature grezza: solo metriche di ranking",
+      "source_feature": "maxZ",
+      "bootstrap_event_ci": {
+       "unit": "independent_event",
+       "n_events": 11,
+       "n_bootstrap": 1000,
+       "seed": 20261231,
+       "n_unique_event_multisets": 994,
+       "note": "con pochi eventi il bootstrap per evento ha pochi insiemi distinti: gli intervalli sono instabili e non vanno letti come precisione stimata",
+       "roc_auc": {
+        "ci_low": 0.55795,
+        "ci_high": 0.79231,
+        "mean": 0.70167,
+        "n_valid_replicates": 1000
+       },
+       "pr_auc": {
+        "ci_low": 0.20435,
+        "ci_high": 0.69394,
+        "mean": 0.44323,
+        "n_valid_replicates": 1000
+       }
+      }
+     },
+     "baseline_p95_dbz": {
+      "n": 120,
+      "n_positives": 21,
+      "n_negatives": 99,
+      "roc_auc": 0.71813,
+      "pr_auc": 0.39838,
+      "brier": null,
+      "ece_5bin": null,
+      "note": "baseline a singola feature grezza: solo metriche di ranking",
+      "source_feature": "p95Z",
+      "bootstrap_event_ci": {
+       "unit": "independent_event",
+       "n_events": 11,
+       "n_bootstrap": 1000,
+       "seed": 20261231,
+       "n_unique_event_multisets": 994,
+       "note": "con pochi eventi il bootstrap per evento ha pochi insiemi distinti: gli intervalli sono instabili e non vanno letti come precisione stimata",
+       "roc_auc": {
+        "ci_low": 0.53719,
+        "ci_high": 0.81399,
+        "mean": 0.70932,
+        "n_valid_replicates": 1000
+       },
+       "pr_auc": {
+        "ci_low": 0.13111,
+        "ci_high": 0.72213,
+        "mean": 0.42093,
+        "n_valid_replicates": 1000
+       }
+      }
+     },
+     "baseline_area_km2": {
+      "n": 120,
+      "n_positives": 21,
+      "n_negatives": 99,
+      "roc_auc": 0.69048,
+      "pr_auc": 0.36137,
+      "brier": null,
+      "ece_5bin": null,
+      "note": "baseline a singola feature grezza: solo metriche di ranking",
+      "source_feature": "log_area",
+      "bootstrap_event_ci": {
+       "unit": "independent_event",
+       "n_events": 11,
+       "n_bootstrap": 1000,
+       "seed": 20261231,
+       "n_unique_event_multisets": 994,
+       "note": "con pochi eventi il bootstrap per evento ha pochi insiemi distinti: gli intervalli sono instabili e non vanno letti come precisione stimata",
+       "roc_auc": {
+        "ci_low": 0.57525,
+        "ci_high": 0.8127,
+        "mean": 0.69077,
+        "n_valid_replicates": 1000
+       },
+       "pr_auc": {
+        "ci_low": 0.19663,
+        "ci_high": 0.66292,
+        "mean": 0.4025,
+        "n_valid_replicates": 1000
+       }
+      }
+     },
+     "baseline_area45_km2": {
+      "n": 120,
+      "n_positives": 21,
+      "n_negatives": 99,
+      "roc_auc": 0.66162,
+      "pr_auc": 0.38857,
+      "brier": null,
+      "ece_5bin": null,
+      "note": "baseline a singola feature grezza: solo metriche di ranking",
+      "source_feature": "log1p_a45",
+      "bootstrap_event_ci": {
+       "unit": "independent_event",
+       "n_events": 11,
+       "n_bootstrap": 1000,
+       "seed": 20261231,
+       "n_unique_event_multisets": 994,
+       "note": "con pochi eventi il bootstrap per evento ha pochi insiemi distinti: gli intervalli sono instabili e non vanno letti come precisione stimata",
+       "roc_auc": {
+        "ci_low": 0.48747,
+        "ci_high": 0.72446,
+        "mean": 0.64807,
+        "n_valid_replicates": 1000
+       },
+       "pr_auc": {
+        "ci_low": 0.09177,
+        "ci_high": 0.61342,
+        "mean": 0.37859,
+        "n_valid_replicates": 1000
+       }
+      }
+     }
+    },
+    "paired_vs_baseline_max_dbz": {
+     "logistic": {
+      "roc_auc": {
+       "metric": "roc_auc",
+       "mean_delta": -0.09642,
+       "ci_low": -0.2518,
+       "ci_high": -0.00317,
+       "n_valid_replicates": 1000,
+       "note": "delta = score_a - score_b, bootstrap per evento (paired)"
+      },
+      "pr_auc": {
+       "metric": "pr_auc",
+       "mean_delta": -0.15853,
+       "ci_low": -0.32384,
+       "ci_high": -0.03859,
+       "n_valid_replicates": 1000,
+       "note": "delta = score_a - score_b, bootstrap per evento (paired)"
+      }
+     },
+     "mlp": {
+      "roc_auc": {
+       "metric": "roc_auc",
+       "mean_delta": -0.0895,
+       "ci_low": -0.2648,
+       "ci_high": 0.00484,
+       "n_valid_replicates": 1000,
+       "note": "delta = score_a - score_b, bootstrap per evento (paired)"
+      },
+      "pr_auc": {
+       "metric": "pr_auc",
+       "mean_delta": -0.19141,
+       "ci_low": -0.37068,
+       "ci_high": -0.07115,
+       "n_valid_replicates": 1000,
+       "note": "delta = score_a - score_b, bootstrap per evento (paired)"
+      }
+     }
+    },
+    "folds": [
+     {
+      "group": "indep-20261231T133500Z-mem-5dd532d6",
+      "n_test": 5,
+      "positives_test": 0,
+      "n_train": 115,
+      "positives_train": 21,
+      "logistic_max_score_test": 0.23209,
+      "mlp_max_score_test": 0.56907
+     },
+     {
+      "group": "indep-20261231T135000Z-eis-abdfa71d",
+      "n_test": 4,
+      "positives_test": 2,
+      "n_train": 116,
+      "positives_train": 19,
+      "logistic_max_score_test": 0.18253,
+      "mlp_max_score_test": 0.41942
+     },
+     {
+      "group": "indep-20261231T135500Z-eis-786933c9",
+      "n_test": 4,
+      "positives_test": 1,
+      "n_train": 116,
+      "positives_train": 20,
+      "logistic_max_score_test": 0.13816,
+      "mlp_max_score_test": 0.31083
+     },
+     {
+      "group": "indep-20261231T144000Z-ess-781382d9",
+      "n_test": 22,
+      "positives_test": 9,
+      "n_train": 98,
+      "positives_train": 12,
+      "logistic_max_score_test": 0.31968,
+      "mlp_max_score_test": 0.55385
+     },
+     {
+      "group": "indep-20261231T155500Z-hnr-34f0b444",
+      "n_test": 6,
+      "positives_test": 4,
+      "n_train": 114,
+      "positives_train": 17,
+      "logistic_max_score_test": 0.27027,
+      "mlp_max_score_test": 0.68325
+     },
+     {
+      "group": "indep-20261231T160500Z-pro-3abd8926",
+      "n_test": 4,
+      "positives_test": 0,
+      "n_train": 116,
+      "positives_train": 21,
+      "logistic_max_score_test": 0.09216,
+      "mlp_max_score_test": 0.02476
+     },
+     {
+      "group": "indep-20261231T163500Z-pro-55d28fd6",
+      "n_test": 6,
+      "positives_test": 1,
+      "n_train": 114,
+      "positives_train": 20,
+      "logistic_max_score_test": 0.2579,
+      "mlp_max_score_test": 0.40605
+     },
+     {
+      "group": "indep-20261231T170500Z-hnr-c641f4f2",
+      "n_test": 35,
+      "positives_test": 4,
+      "n_train": 85,
+      "positives_train": 17,
+      "logistic_max_score_test": 0.85963,
+      "mlp_max_score_test": 0.97532
+     },
+     {
+      "group": "indep-20261231T204500Z-fld-abd3369b",
+      "n_test": 2,
+      "positives_test": 0,
+      "n_train": 118,
+      "positives_train": 21,
+      "logistic_max_score_test": 0.24201,
+      "mlp_max_score_test": 0.48961
+     },
+     {
+      "group": "indep-20261231T212000Z-asb-ed98da62",
+      "n_test": 28,
+      "positives_test": 0,
+      "n_train": 92,
+      "positives_train": 21,
+      "logistic_max_score_test": 0.36029,
+      "mlp_max_score_test": 0.75304
+     },
+     {
+      "group": "indep-20261231T212000Z-umd-24920443",
+      "n_test": 4,
+      "positives_test": 0,
+      "n_train": 116,
+      "positives_train": 21,
+      "logistic_max_score_test": 0.2473,
+      "mlp_max_score_test": 0.25421
+     }
+    ]
+   },
+   "models": {
+    "logistic": {
+     "n": 120,
+     "n_positives": 21,
+     "n_negatives": 99,
+     "roc_auc": 0.6051,
+     "pr_auc": 0.24833,
+     "brier": 0.158306,
+     "ece_5bin": 0.0621,
+     "reliability_5bin": [
+      {
+       "bin": "0.0-0.2",
+       "n": 79,
+       "p_mean": 0.11564,
+       "obs_freq": 0.1519
+      },
+      {
+       "bin": "0.2-0.4",
+       "n": 34,
+       "p_mean": 0.25997,
+       "obs_freq": 0.23529
+      },
+      {
+       "bin": "0.4-0.6",
+       "n": 2,
+       "p_mean": 0.54483,
+       "obs_freq": 0.0
+      },
+      {
+       "bin": "0.6-0.8",
+       "n": 3,
+       "p_mean": 0.66516,
+       "obs_freq": 0.33333
+      },
+      {
+       "bin": "0.8-1.0",
+       "n": 2,
+       "p_mean": 0.83149,
+       "obs_freq": 0.0
+      }
+     ],
+     "confusion_at_0.5": {
+      "threshold": 0.5,
+      "tp": 1,
+      "fp": 6,
+      "fn": 20,
+      "tn": 93,
+      "precision": 0.14286,
+      "recall": 0.04762,
+      "f1": 0.07143,
+      "specificity": 0.93939,
+      "accuracy": 0.78333,
+      "note": "soglia 0.5 fissa a priori; con pochi positivi la matrice e' descrittiva"
+     },
+     "bootstrap_event_ci": {
+      "unit": "independent_event",
+      "n_events": 11,
+      "n_bootstrap": 1000,
+      "seed": 20261231,
+      "n_unique_event_multisets": 994,
+      "note": "con pochi eventi il bootstrap per evento ha pochi insiemi distinti: gli intervalli sono instabili e non vanno letti come precisione stimata",
+      "roc_auc": {
+       "ci_low": 0.39533,
+       "ci_high": 0.74396,
+       "mean": 0.60525,
+       "n_valid_replicates": 1000
+      },
+      "pr_auc": {
+       "ci_low": 0.09305,
+       "ci_high": 0.6305,
+       "mean": 0.2847,
+       "n_valid_replicates": 1000
+      }
+     }
+    },
+    "mlp": {
+     "n": 120,
+     "n_positives": 21,
+     "n_negatives": 99,
+     "roc_auc": 0.62145,
+     "pr_auc": 0.23614,
+     "brier": 0.176529,
+     "ece_5bin": 0.1166,
+     "reliability_5bin": [
+      {
+       "bin": "0.0-0.2",
+       "n": 77,
+       "p_mean": 0.05121,
+       "obs_freq": 0.12987
+      },
+      {
+       "bin": "0.2-0.4",
+       "n": 20,
+       "p_mean": 0.27586,
+       "obs_freq": 0.25
+      },
+      {
+       "bin": "0.4-0.6",
+       "n": 14,
+       "p_mean": 0.47201,
+       "obs_freq": 0.35714
+      },
+      {
+       "bin": "0.6-0.8",
+       "n": 6,
+       "p_mean": 0.66746,
+       "obs_freq": 0.16667
+      },
+      {
+       "bin": "0.8-1.0",
+       "n": 3,
+       "p_mean": 0.93534,
+       "obs_freq": 0.0
+      }
+     ],
+     "confusion_at_0.5": {
+      "threshold": 0.5,
+      "tp": 1,
+      "fp": 11,
+      "fn": 20,
+      "tn": 88,
+      "precision": 0.08333,
+      "recall": 0.04762,
+      "f1": 0.06061,
+      "specificity": 0.88889,
+      "accuracy": 0.74167,
+      "note": "soglia 0.5 fissa a priori; con pochi positivi la matrice e' descrittiva"
+     },
+     "bootstrap_event_ci": {
+      "unit": "independent_event",
+      "n_events": 11,
+      "n_bootstrap": 1000,
+      "seed": 20261231,
+      "n_unique_event_multisets": 994,
+      "note": "con pochi eventi il bootstrap per evento ha pochi insiemi distinti: gli intervalli sono instabili e non vanno letti come precisione stimata",
+      "roc_auc": {
+       "ci_low": 0.46153,
+       "ci_high": 0.69692,
+       "mean": 0.61217,
+       "n_valid_replicates": 1000
+      },
+      "pr_auc": {
+       "ci_low": 0.07882,
+       "ci_high": 0.46915,
+       "mean": 0.25182,
+       "n_valid_replicates": 1000
+      }
+     }
+    }
+   },
+   "baselines": {
+    "baseline_max_dbz": {
+     "n": 120,
+     "n_positives": 21,
+     "n_negatives": 99,
+     "roc_auc": 0.70731,
+     "pr_auc": 0.40757,
+     "brier": null,
+     "ece_5bin": null,
+     "note": "baseline a singola feature grezza: solo metriche di ranking",
+     "source_feature": "maxZ",
+     "bootstrap_event_ci": {
+      "unit": "independent_event",
+      "n_events": 11,
+      "n_bootstrap": 1000,
+      "seed": 20261231,
+      "n_unique_event_multisets": 994,
+      "note": "con pochi eventi il bootstrap per evento ha pochi insiemi distinti: gli intervalli sono instabili e non vanno letti come precisione stimata",
+      "roc_auc": {
+       "ci_low": 0.55795,
+       "ci_high": 0.79231,
+       "mean": 0.70167,
+       "n_valid_replicates": 1000
+      },
+      "pr_auc": {
+       "ci_low": 0.20435,
+       "ci_high": 0.69394,
+       "mean": 0.44323,
+       "n_valid_replicates": 1000
+      }
+     }
+    },
+    "baseline_p95_dbz": {
+     "n": 120,
+     "n_positives": 21,
+     "n_negatives": 99,
+     "roc_auc": 0.71813,
+     "pr_auc": 0.39838,
+     "brier": null,
+     "ece_5bin": null,
+     "note": "baseline a singola feature grezza: solo metriche di ranking",
+     "source_feature": "p95Z",
+     "bootstrap_event_ci": {
+      "unit": "independent_event",
+      "n_events": 11,
+      "n_bootstrap": 1000,
+      "seed": 20261231,
+      "n_unique_event_multisets": 994,
+      "note": "con pochi eventi il bootstrap per evento ha pochi insiemi distinti: gli intervalli sono instabili e non vanno letti come precisione stimata",
+      "roc_auc": {
+       "ci_low": 0.53719,
+       "ci_high": 0.81399,
+       "mean": 0.70932,
+       "n_valid_replicates": 1000
+      },
+      "pr_auc": {
+       "ci_low": 0.13111,
+       "ci_high": 0.72213,
+       "mean": 0.42093,
+       "n_valid_replicates": 1000
+      }
+     }
+    },
+    "baseline_area_km2": {
+     "n": 120,
+     "n_positives": 21,
+     "n_negatives": 99,
+     "roc_auc": 0.69048,
+     "pr_auc": 0.36137,
+     "brier": null,
+     "ece_5bin": null,
+     "note": "baseline a singola feature grezza: solo metriche di ranking",
+     "source_feature": "log_area",
+     "bootstrap_event_ci": {
+      "unit": "independent_event",
+      "n_events": 11,
+      "n_bootstrap": 1000,
+      "seed": 20261231,
+      "n_unique_event_multisets": 994,
+      "note": "con pochi eventi il bootstrap per evento ha pochi insiemi distinti: gli intervalli sono instabili e non vanno letti come precisione stimata",
+      "roc_auc": {
+       "ci_low": 0.57525,
+       "ci_high": 0.8127,
+       "mean": 0.69077,
+       "n_valid_replicates": 1000
+      },
+      "pr_auc": {
+       "ci_low": 0.19663,
+       "ci_high": 0.66292,
+       "mean": 0.4025,
+       "n_valid_replicates": 1000
+      }
+     }
+    },
+    "baseline_area45_km2": {
+     "n": 120,
+     "n_positives": 21,
+     "n_negatives": 99,
+     "roc_auc": 0.66162,
+     "pr_auc": 0.38857,
+     "brier": null,
+     "ece_5bin": null,
+     "note": "baseline a singola feature grezza: solo metriche di ranking",
+     "source_feature": "log1p_a45",
+     "bootstrap_event_ci": {
+      "unit": "independent_event",
+      "n_events": 11,
+      "n_bootstrap": 1000,
+      "seed": 20261231,
+      "n_unique_event_multisets": 994,
+      "note": "con pochi eventi il bootstrap per evento ha pochi insiemi distinti: gli intervalli sono instabili e non vanno letti come precisione stimata",
+      "roc_auc": {
+       "ci_low": 0.48747,
+       "ci_high": 0.72446,
+       "mean": 0.64807,
+       "n_valid_replicates": 1000
+      },
+      "pr_auc": {
+       "ci_low": 0.09177,
+       "ci_high": 0.61342,
+       "mean": 0.37859,
+       "n_valid_replicates": 1000
+      }
+     }
+    }
+   },
+   "paired_vs_baseline_max_dbz": {
+    "logistic": {
+     "roc_auc": {
+      "metric": "roc_auc",
+      "mean_delta": -0.09642,
+      "ci_low": -0.2518,
+      "ci_high": -0.00317,
+      "n_valid_replicates": 1000,
+      "note": "delta = score_a - score_b, bootstrap per evento (paired)"
+     },
+     "pr_auc": {
+      "metric": "pr_auc",
+      "mean_delta": -0.15853,
+      "ci_low": -0.32384,
+      "ci_high": -0.03859,
+      "n_valid_replicates": 1000,
+      "note": "delta = score_a - score_b, bootstrap per evento (paired)"
+     }
+    },
+    "mlp": {
+     "roc_auc": {
+      "metric": "roc_auc",
+      "mean_delta": -0.0895,
+      "ci_low": -0.2648,
+      "ci_high": 0.00484,
+      "n_valid_replicates": 1000,
+      "note": "delta = score_a - score_b, bootstrap per evento (paired)"
+     },
+     "pr_auc": {
+      "metric": "pr_auc",
+      "mean_delta": -0.19141,
+      "ci_low": -0.37068,
+      "ci_high": -0.07115,
+      "n_valid_replicates": 1000,
+      "note": "delta = score_a - score_b, bootstrap per evento (paired)"
+     }
+    }
+   },
+   "models_vs_best_baseline": {
+    "best_model_roc_auc": 0.62145,
+    "best_model_pr_auc": 0.24833,
+    "best_baseline_roc_auc": 0.71813,
+    "best_baseline_pr_auc": 0.40757,
+    "models_beat_best_baseline_both_auc_pr": false
+   }
+  },
+  "dbzh_plus_doppler": {
+   "n_cells": 116,
+   "n_positive": 21,
+   "n_negative": 95,
+   "n_event_observations": 26,
+   "n_independent_events": 11,
+   "independent_event_ids": [
+    "indep-20261231T133500Z-mem-5dd532d6",
+    "indep-20261231T135000Z-eis-abdfa71d",
+    "indep-20261231T135500Z-eis-786933c9",
+    "indep-20261231T144000Z-ess-781382d9",
+    "indep-20261231T155500Z-hnr-34f0b444",
+    "indep-20261231T160500Z-pro-3abd8926",
+    "indep-20261231T163500Z-pro-55d28fd6",
+    "indep-20261231T170500Z-hnr-c641f4f2",
+    "indep-20261231T204500Z-fld-abd3369b",
+    "indep-20261231T212000Z-asb-ed98da62",
+    "indep-20261231T212000Z-umd-24920443"
+   ],
+   "excluded_uncertain_or_unknown": 58,
+   "excluded_unlabeled_legacy_rows": 19,
+   "excluded_missing_doppler": 4,
+   "verdict": {
+    "conclusive": true,
+    "verdict": null,
+    "reasons": [],
+    "thresholds": {
+     "min_independent_events": 5,
+     "min_positives": 10
+    },
+    "counts": {
+     "n_cells": 116,
+     "n_positives": 21,
+     "n_event_observations": 26,
+     "n_independent_events": 11
+    }
+   },
+   "evaluation": {
+    "evaluation": "leave_one_event_out",
+    "groups": [
+     "indep-20261231T133500Z-mem-5dd532d6",
+     "indep-20261231T135000Z-eis-abdfa71d",
+     "indep-20261231T135500Z-eis-786933c9",
+     "indep-20261231T144000Z-ess-781382d9",
+     "indep-20261231T155500Z-hnr-34f0b444",
+     "indep-20261231T160500Z-pro-3abd8926",
+     "indep-20261231T163500Z-pro-55d28fd6",
+     "indep-20261231T170500Z-hnr-c641f4f2",
+     "indep-20261231T204500Z-fld-abd3369b",
+     "indep-20261231T212000Z-asb-ed98da62",
+     "indep-20261231T212000Z-umd-24920443"
+    ],
+    "n_groups": 11,
+    "n_cells": 116,
+    "n_positives": 21,
+    "models": {
+     "logistic": {
+      "n": 116,
+      "n_positives": 21,
+      "n_negatives": 95,
+      "roc_auc": 0.97644,
+      "pr_auc": 0.83742,
+      "brier": 0.050653,
+      "ece_5bin": 0.06467,
+      "reliability_5bin": [
+       {
+        "bin": "0.0-0.2",
+        "n": 87,
+        "p_mean": 0.03812,
+        "obs_freq": 0.0
+       },
+       {
+        "bin": "0.2-0.4",
+        "n": 9,
+        "p_mean": 0.30372,
+        "obs_freq": 0.44444
+       },
+       {
+        "bin": "0.4-0.6",
+        "n": 7,
+        "p_mean": 0.55042,
+        "obs_freq": 0.85714
+       },
+       {
+        "bin": "0.6-0.8",
+        "n": 5,
+        "p_mean": 0.7175,
+        "obs_freq": 0.8
+       },
+       {
+        "bin": "0.8-1.0",
+        "n": 8,
+        "p_mean": 0.91998,
+        "obs_freq": 0.875
+       }
+      ],
+      "confusion_at_0.5": {
+       "threshold": 0.5,
+       "tp": 16,
+       "fp": 3,
+       "fn": 5,
+       "tn": 92,
+       "precision": 0.84211,
+       "recall": 0.7619,
+       "f1": 0.8,
+       "specificity": 0.96842,
+       "accuracy": 0.93103,
+       "note": "soglia 0.5 fissa a priori; con pochi positivi la matrice e' descrittiva"
+      },
+      "bootstrap_event_ci": {
+       "unit": "independent_event",
+       "n_events": 11,
+       "n_bootstrap": 1000,
+       "seed": 20261231,
+       "n_unique_event_multisets": 994,
+       "note": "con pochi eventi il bootstrap per evento ha pochi insiemi distinti: gli intervalli sono instabili e non vanno letti come precisione stimata",
+       "roc_auc": {
+        "ci_low": 0.95596,
+        "ci_high": 1.0,
+        "mean": 0.98247,
+        "n_valid_replicates": 1000
+       },
+       "pr_auc": {
+        "ci_low": 0.75879,
+        "ci_high": 1.0,
+        "mean": 0.88409,
+        "n_valid_replicates": 1000
+       }
+      }
+     },
+     "mlp": {
+      "n": 116,
+      "n_positives": 21,
+      "n_negatives": 95,
+      "roc_auc": 0.99198,
+      "pr_auc": 0.96461,
+      "brier": 0.028267,
+      "ece_5bin": 0.01811,
+      "reliability_5bin": [
+       {
+        "bin": "0.0-0.2",
+        "n": 90,
+        "p_mean": 0.00871,
+        "obs_freq": 0.0
+       },
+       {
+        "bin": "0.2-0.4",
+        "n": 2,
+        "p_mean": 0.35821,
+        "obs_freq": 0.5
+       },
+       {
+        "bin": "0.4-0.6",
+        "n": 4,
+        "p_mean": 0.51448,
+        "obs_freq": 0.5
+       },
+       {
+        "bin": "0.6-0.8",
+        "n": 4,
+        "p_mean": 0.65666,
+        "obs_freq": 0.75
+       },
+       {
+        "bin": "0.8-1.0",
+        "n": 16,
+        "p_mean": 0.97512,
+        "obs_freq": 0.9375
+       }
+      ],
+      "confusion_at_0.5": {
+       "threshold": 0.5,
+       "tp": 19,
+       "fp": 3,
+       "fn": 2,
+       "tn": 92,
+       "precision": 0.86364,
+       "recall": 0.90476,
+       "f1": 0.88372,
+       "specificity": 0.96842,
+       "accuracy": 0.9569,
+       "note": "soglia 0.5 fissa a priori; con pochi positivi la matrice e' descrittiva"
+      },
+      "bootstrap_event_ci": {
+       "unit": "independent_event",
+       "n_events": 11,
+       "n_bootstrap": 1000,
+       "seed": 20261231,
+       "n_unique_event_multisets": 994,
+       "note": "con pochi eventi il bootstrap per evento ha pochi insiemi distinti: gli intervalli sono instabili e non vanno letti come precisione stimata",
+       "roc_auc": {
+        "ci_low": 0.98285,
+        "ci_high": 1.0,
+        "mean": 0.99264,
+        "n_valid_replicates": 1000
+       },
+       "pr_auc": {
+        "ci_low": 0.925,
+        "ci_high": 1.0,
+        "mean": 0.9692,
+        "n_valid_replicates": 1000
+       }
+      }
+     }
+    },
+    "baselines": {
+     "baseline_max_dbz": {
+      "n": 116,
+      "n_positives": 21,
+      "n_negatives": 95,
+      "roc_auc": 0.70551,
+      "pr_auc": 0.41075,
+      "brier": null,
+      "ece_5bin": null,
+      "note": "baseline a singola feature grezza: solo metriche di ranking",
+      "source_feature": "maxZ",
+      "bootstrap_event_ci": {
+       "unit": "independent_event",
+       "n_events": 11,
+       "n_bootstrap": 1000,
+       "seed": 20261231,
+       "n_unique_event_multisets": 994,
+       "note": "con pochi eventi il bootstrap per evento ha pochi insiemi distinti: gli intervalli sono instabili e non vanno letti come precisione stimata",
+       "roc_auc": {
+        "ci_low": 0.55654,
+        "ci_high": 0.79265,
+        "mean": 0.70053,
+        "n_valid_replicates": 1000
+       },
+       "pr_auc": {
+        "ci_low": 0.2073,
+        "ci_high": 0.70331,
+        "mean": 0.44721,
+        "n_valid_replicates": 1000
+       }
+      }
+     },
+     "baseline_p95_dbz": {
+      "n": 116,
+      "n_positives": 21,
+      "n_negatives": 95,
+      "roc_auc": 0.71779,
+      "pr_auc": 0.40199,
+      "brier": null,
+      "ece_5bin": null,
+      "note": "baseline a singola feature grezza: solo metriche di ranking",
+      "source_feature": "p95Z",
+      "bootstrap_event_ci": {
+       "unit": "independent_event",
+       "n_events": 11,
+       "n_bootstrap": 1000,
+       "seed": 20261231,
+       "n_unique_event_multisets": 994,
+       "note": "con pochi eventi il bootstrap per evento ha pochi insiemi distinti: gli intervalli sono instabili e non vanno letti come precisione stimata",
+       "roc_auc": {
+        "ci_low": 0.54013,
+        "ci_high": 0.8165,
+        "mean": 0.70938,
+        "n_valid_replicates": 1000
+       },
+       "pr_auc": {
+        "ci_low": 0.13184,
+        "ci_high": 0.72783,
+        "mean": 0.42522,
+        "n_valid_replicates": 1000
+       }
+      }
+     },
+     "baseline_area_km2": {
+      "n": 116,
+      "n_positives": 21,
+      "n_negatives": 95,
+      "roc_auc": 0.68271,
+      "pr_auc": 0.36265,
+      "brier": null,
+      "ece_5bin": null,
+      "note": "baseline a singola feature grezza: solo metriche di ranking",
+      "source_feature": "log_area",
+      "bootstrap_event_ci": {
+       "unit": "independent_event",
+       "n_events": 11,
+       "n_bootstrap": 1000,
+       "seed": 20261231,
+       "n_unique_event_multisets": 994,
+       "note": "con pochi eventi il bootstrap per evento ha pochi insiemi distinti: gli intervalli sono instabili e non vanno letti come precisione stimata",
+       "roc_auc": {
+        "ci_low": 0.55162,
+        "ci_high": 0.80678,
+        "mean": 0.6819,
+        "n_valid_replicates": 1000
+       },
+       "pr_auc": {
+        "ci_low": 0.19663,
+        "ci_high": 0.668,
+        "mean": 0.40406,
+        "n_valid_replicates": 1000
+       }
+      }
+     },
+     "baseline_area45_km2": {
+      "n": 116,
+      "n_positives": 21,
+      "n_negatives": 95,
+      "roc_auc": 0.6594,
+      "pr_auc": 0.39201,
+      "brier": null,
+      "ece_5bin": null,
+      "note": "baseline a singola feature grezza: solo metriche di ranking",
+      "source_feature": "log1p_a45",
+      "bootstrap_event_ci": {
+       "unit": "independent_event",
+       "n_events": 11,
+       "n_bootstrap": 1000,
+       "seed": 20261231,
+       "n_unique_event_multisets": 994,
+       "note": "con pochi eventi il bootstrap per evento ha pochi insiemi distinti: gli intervalli sono instabili e non vanno letti come precisione stimata",
+       "roc_auc": {
+        "ci_low": 0.48527,
+        "ci_high": 0.72256,
+        "mean": 0.64593,
+        "n_valid_replicates": 1000
+       },
+       "pr_auc": {
+        "ci_low": 0.09372,
+        "ci_high": 0.62195,
+        "mean": 0.38264,
+        "n_valid_replicates": 1000
+       }
+      }
+     }
+    },
+    "paired_vs_baseline_max_dbz": {
+     "logistic": {
+      "roc_auc": {
+       "metric": "roc_auc",
+       "mean_delta": 0.28194,
+       "ci_low": 0.20231,
+       "ci_high": 0.43549,
+       "n_valid_replicates": 1000,
+       "note": "delta = score_a - score_b, bootstrap per evento (paired)"
+      },
+      "pr_auc": {
+       "metric": "pr_auc",
+       "mean_delta": 0.43688,
+       "ci_low": 0.29088,
+       "ci_high": 0.78026,
+       "n_valid_replicates": 1000,
+       "note": "delta = score_a - score_b, bootstrap per evento (paired)"
+      }
+     },
+     "mlp": {
+      "roc_auc": {
+       "metric": "roc_auc",
+       "mean_delta": 0.29211,
+       "ci_low": 0.20478,
+       "ci_high": 0.44049,
+       "n_valid_replicates": 1000,
+       "note": "delta = score_a - score_b, bootstrap per evento (paired)"
+      },
+      "pr_auc": {
+       "metric": "pr_auc",
+       "mean_delta": 0.52199,
+       "ci_low": 0.28883,
+       "ci_high": 0.78026,
+       "n_valid_replicates": 1000,
+       "note": "delta = score_a - score_b, bootstrap per evento (paired)"
+      }
+     }
+    },
+    "folds": [
+     {
+      "group": "indep-20261231T133500Z-mem-5dd532d6",
+      "n_test": 4,
+      "positives_test": 0,
+      "n_train": 112,
+      "positives_train": 21,
+      "logistic_max_score_test": 0.1538,
+      "mlp_max_score_test": 0.05243
+     },
+     {
+      "group": "indep-20261231T135000Z-eis-abdfa71d",
+      "n_test": 4,
+      "positives_test": 2,
+      "n_train": 112,
+      "positives_train": 19,
+      "logistic_max_score_test": 0.7593,
+      "mlp_max_score_test": 0.99832
+     },
+     {
+      "group": "indep-20261231T135500Z-eis-786933c9",
+      "n_test": 4,
+      "positives_test": 1,
+      "n_train": 112,
+      "positives_train": 20,
+      "logistic_max_score_test": 0.89008,
+      "mlp_max_score_test": 0.99782
+     },
+     {
+      "group": "indep-20261231T144000Z-ess-781382d9",
+      "n_test": 21,
+      "positives_test": 9,
+      "n_train": 95,
+      "positives_train": 12,
+      "logistic_max_score_test": 0.77374,
+      "mlp_max_score_test": 0.99223
+     },
+     {
+      "group": "indep-20261231T155500Z-hnr-34f0b444",
+      "n_test": 6,
+      "positives_test": 4,
+      "n_train": 110,
+      "positives_train": 17,
+      "logistic_max_score_test": 0.95046,
+      "mlp_max_score_test": 0.99869
+     },
+     {
+      "group": "indep-20261231T160500Z-pro-3abd8926",
+      "n_test": 4,
+      "positives_test": 0,
+      "n_train": 112,
+      "positives_train": 21,
+      "logistic_max_score_test": 0.007,
+      "mlp_max_score_test": 0.00088
+     },
+     {
+      "group": "indep-20261231T163500Z-pro-55d28fd6",
+      "n_test": 5,
+      "positives_test": 1,
+      "n_train": 111,
+      "positives_train": 20,
+      "logistic_max_score_test": 0.83949,
+      "mlp_max_score_test": 0.99798
+     },
+     {
+      "group": "indep-20261231T170500Z-hnr-c641f4f2",
+      "n_test": 35,
+      "positives_test": 4,
+      "n_train": 81,
+      "positives_train": 17,
+      "logistic_max_score_test": 0.97172,
+      "mlp_max_score_test": 0.9974
+     },
+     {
+      "group": "indep-20261231T204500Z-fld-abd3369b",
+      "n_test": 2,
+      "positives_test": 0,
+      "n_train": 114,
+      "positives_train": 21,
+      "logistic_max_score_test": 0.03862,
+      "mlp_max_score_test": 0.00112
+     },
+     {
+      "group": "indep-20261231T212000Z-asb-ed98da62",
+      "n_test": 27,
+      "positives_test": 0,
+      "n_train": 89,
+      "positives_train": 21,
+      "logistic_max_score_test": 0.19506,
+      "mlp_max_score_test": 0.00751
+     },
+     {
+      "group": "indep-20261231T212000Z-umd-24920443",
+      "n_test": 4,
+      "positives_test": 0,
+      "n_train": 112,
+      "positives_train": 21,
+      "logistic_max_score_test": 0.1093,
+      "mlp_max_score_test": 0.01217
+     }
+    ]
+   },
+   "models": {
+    "logistic": {
+     "n": 116,
+     "n_positives": 21,
+     "n_negatives": 95,
+     "roc_auc": 0.97644,
+     "pr_auc": 0.83742,
+     "brier": 0.050653,
+     "ece_5bin": 0.06467,
+     "reliability_5bin": [
+      {
+       "bin": "0.0-0.2",
+       "n": 87,
+       "p_mean": 0.03812,
+       "obs_freq": 0.0
+      },
+      {
+       "bin": "0.2-0.4",
+       "n": 9,
+       "p_mean": 0.30372,
+       "obs_freq": 0.44444
+      },
+      {
+       "bin": "0.4-0.6",
+       "n": 7,
+       "p_mean": 0.55042,
+       "obs_freq": 0.85714
+      },
+      {
+       "bin": "0.6-0.8",
+       "n": 5,
+       "p_mean": 0.7175,
+       "obs_freq": 0.8
+      },
+      {
+       "bin": "0.8-1.0",
+       "n": 8,
+       "p_mean": 0.91998,
+       "obs_freq": 0.875
+      }
+     ],
+     "confusion_at_0.5": {
+      "threshold": 0.5,
+      "tp": 16,
+      "fp": 3,
+      "fn": 5,
+      "tn": 92,
+      "precision": 0.84211,
+      "recall": 0.7619,
+      "f1": 0.8,
+      "specificity": 0.96842,
+      "accuracy": 0.93103,
+      "note": "soglia 0.5 fissa a priori; con pochi positivi la matrice e' descrittiva"
+     },
+     "bootstrap_event_ci": {
+      "unit": "independent_event",
+      "n_events": 11,
+      "n_bootstrap": 1000,
+      "seed": 20261231,
+      "n_unique_event_multisets": 994,
+      "note": "con pochi eventi il bootstrap per evento ha pochi insiemi distinti: gli intervalli sono instabili e non vanno letti come precisione stimata",
+      "roc_auc": {
+       "ci_low": 0.95596,
+       "ci_high": 1.0,
+       "mean": 0.98247,
+       "n_valid_replicates": 1000
+      },
+      "pr_auc": {
+       "ci_low": 0.75879,
+       "ci_high": 1.0,
+       "mean": 0.88409,
+       "n_valid_replicates": 1000
+      }
+     }
+    },
+    "mlp": {
+     "n": 116,
+     "n_positives": 21,
+     "n_negatives": 95,
+     "roc_auc": 0.99198,
+     "pr_auc": 0.96461,
+     "brier": 0.028267,
+     "ece_5bin": 0.01811,
+     "reliability_5bin": [
+      {
+       "bin": "0.0-0.2",
+       "n": 90,
+       "p_mean": 0.00871,
+       "obs_freq": 0.0
+      },
+      {
+       "bin": "0.2-0.4",
+       "n": 2,
+       "p_mean": 0.35821,
+       "obs_freq": 0.5
+      },
+      {
+       "bin": "0.4-0.6",
+       "n": 4,
+       "p_mean": 0.51448,
+       "obs_freq": 0.5
+      },
+      {
+       "bin": "0.6-0.8",
+       "n": 4,
+       "p_mean": 0.65666,
+       "obs_freq": 0.75
+      },
+      {
+       "bin": "0.8-1.0",
+       "n": 16,
+       "p_mean": 0.97512,
+       "obs_freq": 0.9375
+      }
+     ],
+     "confusion_at_0.5": {
+      "threshold": 0.5,
+      "tp": 19,
+      "fp": 3,
+      "fn": 2,
+      "tn": 92,
+      "precision": 0.86364,
+      "recall": 0.90476,
+      "f1": 0.88372,
+      "specificity": 0.96842,
+      "accuracy": 0.9569,
+      "note": "soglia 0.5 fissa a priori; con pochi positivi la matrice e' descrittiva"
+     },
+     "bootstrap_event_ci": {
+      "unit": "independent_event",
+      "n_events": 11,
+      "n_bootstrap": 1000,
+      "seed": 20261231,
+      "n_unique_event_multisets": 994,
+      "note": "con pochi eventi il bootstrap per evento ha pochi insiemi distinti: gli intervalli sono instabili e non vanno letti come precisione stimata",
+      "roc_auc": {
+       "ci_low": 0.98285,
+       "ci_high": 1.0,
+       "mean": 0.99264,
+       "n_valid_replicates": 1000
+      },
+      "pr_auc": {
+       "ci_low": 0.925,
+       "ci_high": 1.0,
+       "mean": 0.9692,
+       "n_valid_replicates": 1000
+      }
+     }
+    }
+   },
+   "baselines": {
+    "baseline_max_dbz": {
+     "n": 116,
+     "n_positives": 21,
+     "n_negatives": 95,
+     "roc_auc": 0.70551,
+     "pr_auc": 0.41075,
+     "brier": null,
+     "ece_5bin": null,
+     "note": "baseline a singola feature grezza: solo metriche di ranking",
+     "source_feature": "maxZ",
+     "bootstrap_event_ci": {
+      "unit": "independent_event",
+      "n_events": 11,
+      "n_bootstrap": 1000,
+      "seed": 20261231,
+      "n_unique_event_multisets": 994,
+      "note": "con pochi eventi il bootstrap per evento ha pochi insiemi distinti: gli intervalli sono instabili e non vanno letti come precisione stimata",
+      "roc_auc": {
+       "ci_low": 0.55654,
+       "ci_high": 0.79265,
+       "mean": 0.70053,
+       "n_valid_replicates": 1000
+      },
+      "pr_auc": {
+       "ci_low": 0.2073,
+       "ci_high": 0.70331,
+       "mean": 0.44721,
+       "n_valid_replicates": 1000
+      }
+     }
+    },
+    "baseline_p95_dbz": {
+     "n": 116,
+     "n_positives": 21,
+     "n_negatives": 95,
+     "roc_auc": 0.71779,
+     "pr_auc": 0.40199,
+     "brier": null,
+     "ece_5bin": null,
+     "note": "baseline a singola feature grezza: solo metriche di ranking",
+     "source_feature": "p95Z",
+     "bootstrap_event_ci": {
+      "unit": "independent_event",
+      "n_events": 11,
+      "n_bootstrap": 1000,
+      "seed": 20261231,
+      "n_unique_event_multisets": 994,
+      "note": "con pochi eventi il bootstrap per evento ha pochi insiemi distinti: gli intervalli sono instabili e non vanno letti come precisione stimata",
+      "roc_auc": {
+       "ci_low": 0.54013,
+       "ci_high": 0.8165,
+       "mean": 0.70938,
+       "n_valid_replicates": 1000
+      },
+      "pr_auc": {
+       "ci_low": 0.13184,
+       "ci_high": 0.72783,
+       "mean": 0.42522,
+       "n_valid_replicates": 1000
+      }
+     }
+    },
+    "baseline_area_km2": {
+     "n": 116,
+     "n_positives": 21,
+     "n_negatives": 95,
+     "roc_auc": 0.68271,
+     "pr_auc": 0.36265,
+     "brier": null,
+     "ece_5bin": null,
+     "note": "baseline a singola feature grezza: solo metriche di ranking",
+     "source_feature": "log_area",
+     "bootstrap_event_ci": {
+      "unit": "independent_event",
+      "n_events": 11,
+      "n_bootstrap": 1000,
+      "seed": 20261231,
+      "n_unique_event_multisets": 994,
+      "note": "con pochi eventi il bootstrap per evento ha pochi insiemi distinti: gli intervalli sono instabili e non vanno letti come precisione stimata",
+      "roc_auc": {
+       "ci_low": 0.55162,
+       "ci_high": 0.80678,
+       "mean": 0.6819,
+       "n_valid_replicates": 1000
+      },
+      "pr_auc": {
+       "ci_low": 0.19663,
+       "ci_high": 0.668,
+       "mean": 0.40406,
+       "n_valid_replicates": 1000
+      }
+     }
+    },
+    "baseline_area45_km2": {
+     "n": 116,
+     "n_positives": 21,
+     "n_negatives": 95,
+     "roc_auc": 0.6594,
+     "pr_auc": 0.39201,
+     "brier": null,
+     "ece_5bin": null,
+     "note": "baseline a singola feature grezza: solo metriche di ranking",
+     "source_feature": "log1p_a45",
+     "bootstrap_event_ci": {
+      "unit": "independent_event",
+      "n_events": 11,
+      "n_bootstrap": 1000,
+      "seed": 20261231,
+      "n_unique_event_multisets": 994,
+      "note": "con pochi eventi il bootstrap per evento ha pochi insiemi distinti: gli intervalli sono instabili e non vanno letti come precisione stimata",
+      "roc_auc": {
+       "ci_low": 0.48527,
+       "ci_high": 0.72256,
+       "mean": 0.64593,
+       "n_valid_replicates": 1000
+      },
+      "pr_auc": {
+       "ci_low": 0.09372,
+       "ci_high": 0.62195,
+       "mean": 0.38264,
+       "n_valid_replicates": 1000
+      }
+     }
+    }
+   },
+   "paired_vs_baseline_max_dbz": {
+    "logistic": {
+     "roc_auc": {
+      "metric": "roc_auc",
+      "mean_delta": 0.28194,
+      "ci_low": 0.20231,
+      "ci_high": 0.43549,
+      "n_valid_replicates": 1000,
+      "note": "delta = score_a - score_b, bootstrap per evento (paired)"
+     },
+     "pr_auc": {
+      "metric": "pr_auc",
+      "mean_delta": 0.43688,
+      "ci_low": 0.29088,
+      "ci_high": 0.78026,
+      "n_valid_replicates": 1000,
+      "note": "delta = score_a - score_b, bootstrap per evento (paired)"
+     }
+    },
+    "mlp": {
+     "roc_auc": {
+      "metric": "roc_auc",
+      "mean_delta": 0.29211,
+      "ci_low": 0.20478,
+      "ci_high": 0.44049,
+      "n_valid_replicates": 1000,
+      "note": "delta = score_a - score_b, bootstrap per evento (paired)"
+     },
+     "pr_auc": {
+      "metric": "pr_auc",
+      "mean_delta": 0.52199,
+      "ci_low": 0.28883,
+      "ci_high": 0.78026,
+      "n_valid_replicates": 1000,
+      "note": "delta = score_a - score_b, bootstrap per evento (paired)"
+     }
+    }
+   },
+   "models_vs_best_baseline": {
+    "best_model_roc_auc": 0.99198,
+    "best_model_pr_auc": 0.96461,
+    "best_baseline_roc_auc": 0.71779,
+    "best_baseline_pr_auc": 0.41075,
+    "models_beat_best_baseline_both_auc_pr": true
+   }
+  }
+ },
+ "verdict": {
+  "conclusive": true,
+  "sample_size_gate_passed": true,
+  "verdict": null,
+  "finding": "DBZH-only: modelli NON battono le baseline (AUC 0.621/PR 0.248 vs baseline 0.718/0.408); DBZH+Doppler: AUC 0.992 / PR 0.965 ma le feature Doppler SONO le stesse grandezze che definiscono l'etichetta weak -> accuratezza costitutivamente tautologica, NON evidenza predittiva indipendente",
+  "dbzh_only_models_beat_baseline": false,
+  "doppler_target_leakage": true,
+  "reasons": [],
+  "thresholds": {
+   "min_independent_events": 5,
+   "min_positives": 10
+  },
+  "counts": {
+   "n_cells": 120,
+   "n_positives": 21,
+   "n_event_observations": 26,
+   "n_independent_events": 11
+  },
+  "note": "Nessuna promozione. Il gate campioni e' quello F3B pre-dichiarato (>=5 eventi indipendenti, >=10 positivi); il confronto con le baseline e il fatto che le feature Doppler definiscono l'etichetta sono riportati esplicitamente (leggi i campi finding/dbzh_only_models_beat_baseline)."
+ },
+ "dataset_path": "data/structure_ml/datasets/structure_ml_revival_20270101T0256Z.json",
+ "metrics_path": "metrics/structure_ml/experiments_revival_20270101T0256Z.json"
+}
