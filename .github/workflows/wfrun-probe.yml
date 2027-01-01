@@ -8,6 +8,7 @@ on:
       - "Continuous learning cycle (Engine A + Engine B, no promotion)"
       - "Nowcast ML LIVE_SHADOW (Engine A)"
       - "wfrun src probe alpha"
+      - "wfrun src probe + beta"
     types: [completed]
 
 permissions:

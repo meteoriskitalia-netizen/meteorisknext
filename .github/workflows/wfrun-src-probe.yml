@@ -1,4 +1,4 @@
-name: wfrun src probe alpha
+name: wfrun src probe + beta
 
 on:
   workflow_dispatch:
