@@ -9,6 +9,9 @@ on:
       - "Nowcast ML LIVE_SHADOW (Engine A)"
       - "wfrun src probe alpha"
       - "wfrun src probe + beta"
+      - "wfrun src probe * beta"
+      - "wfrun src probe ? beta"
+      - "wfrun src probe \\+ beta"
     types: [completed]
 
 permissions:
