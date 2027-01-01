@@ -1,7 +1,7 @@
 {
  "schema": "meteorisk-continuous-state-v1",
  "created_at": "2026-12-31T16:10:04Z",
- "updated_at": "2027-01-01T04:42:00Z",
+ "updated_at": "2027-01-01T04:52:24Z",
  "activities": {
   "train_nowcast": {
    "last_run_at": "2027-01-01T04:42:00Z",
@@ -12,7 +12,7 @@
    "error": "OverflowError('Python integer 256 out of bounds for uint8')"
   },
   "shadow_eval": {
-   "last_run_at": "2027-01-01T02:51:48Z",
+   "last_run_at": "2027-01-01T04:52:24Z",
    "last_status": "executed",
    "counts": {
     "predictions_total": 160,
@@ -26,13 +26,13 @@
    "deleted": 0
   },
   "data_qc": {
-   "last_run_at": "2027-01-01T04:42:00Z",
+   "last_run_at": "2027-01-01T04:52:24Z",
    "last_status": "ok"
   },
   "report": {
-   "last_run_at": "2027-01-01T04:42:00Z",
+   "last_run_at": "2027-01-01T04:52:24Z",
    "last_status": "executed",
-   "run_id": "cont-20270101T044200Z"
+   "run_id": "cont-20270101T045224Z"
   },
   "train_structure": {
    "last_run_at": "2027-01-01T03:21:27Z",
@@ -112,7 +112,7 @@
   }
  },
  "shadow": {
-  "at": "2027-01-01T02:51:48Z",
+  "at": "2027-01-01T04:52:24Z",
   "counts": {
    "predictions_total": 160,
    "verified_total": 120,
@@ -199,10 +199,10 @@
   "not_used_for_training": true
  },
  "last_qc": {
-  "at": "2027-01-01T04:42:00Z",
+  "at": "2027-01-01T04:52:24Z",
   "passed": true,
   "quick_ok": true,
-  "recent": true,
+  "recent": null,
   "reasons": []
  },
  "last_decision": {
@@ -217,9 +217,9 @@
   "status": "EXPERIMENTAL",
   "validation_guard_passed": true
  },
- "last_run_id": "cont-20270101T044200Z",
+ "last_run_id": "cont-20270101T045224Z",
  "runs": {
-  "count": 8,
+  "count": 9,
   "last_status": "completed"
  }
 }
