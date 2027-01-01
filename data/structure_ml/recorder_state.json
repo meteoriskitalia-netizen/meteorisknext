@@ -1,6 +1,6 @@
 {
  "schema": "structure_ml_recorder_state_v2",
- "last_meso_file": "meso_20270101_2105.xml",
+ "last_meso_file": "meso_20270101_2115.xml",
  "processed_events": [
   "dwd-asb-20261231T212000Z-8a7e28",
   "dwd-boo-20261231T171000Z-c7b519",
@@ -37,32 +37,34 @@
   "dwd-tur-20270101T185000Z-d470dc",
   "dwd-tur-20270101T201000Z-fbbfb6",
   "dwd-tur-20270101T202000Z-42144b",
+  "dwd-tur-20270101T211000Z-587f2e",
+  "dwd-tur-20270101T211500Z-4f0179",
   "dwd-umd-20261231T212000Z-5aa802"
  ],
  "failed_events": [],
  "event_attempts": {},
  "file_attempts": {},
  "failed_files": [],
- "updated_at": "2027-01-01T21:11:20Z",
+ "updated_at": "2027-01-01T21:21:42Z",
  "last_run": {
   "listing_files": 576,
   "new_files": 2,
   "fetched_ok": 2,
   "fetch_failed": 0,
-  "xml_empty": 2,
-  "xml_with_events": 0,
+  "xml_empty": 0,
+  "xml_with_events": 2,
   "xml_parse_errors": 0,
-  "raw_xml_saved": 0,
-  "events_found": 0,
-  "events_new": 0,
-  "events_processed": 0,
+  "raw_xml_saved": 2,
+  "events_found": 2,
+  "events_new": 2,
+  "events_processed": 2,
   "events_no_cells": 0,
   "events_retryable_failed": 0,
   "events_permanently_failed": 0,
   "errors": 0,
-  "finished_at": "2027-01-01T21:11:20Z",
-  "started_at": "2027-01-01T21:11:19Z",
-  "state_last_meso_file": "meso_20270101_2105.xml",
-  "independent_events": 17
+  "finished_at": "2027-01-01T21:21:42Z",
+  "started_at": "2027-01-01T21:21:18Z",
+  "state_last_meso_file": "meso_20270101_2115.xml",
+  "independent_events": 18
  }
 }
