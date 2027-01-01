@@ -1,6 +1,6 @@
 # MeteoRisk Next — Continuous Learning — Report ciclo
 
-**Run:** `cont-20270101T004129Z` · **Generato:** 2027-01-01T00:41:29Z · **Stato:** `completed` · **Durata:** 0.5s
+**Run:** `cont-20270101T025148Z` · **Generato:** 2027-01-01T02:51:48Z · **Stato:** `completed` · **Durata:** 0.4s
 
 > Tutti i modelli prodotti restano **EXPERIMENTAL (livello 1)**: `active=false`, `promoted=false`. Nessuna promozione automatica; il test congelato non e' usato per la decisione.
 
@@ -9,15 +9,15 @@
 | Attivita' | Due | Eseguita | Stato | Motivo |
 |---|---|---|---|---|
 | `data_qc` | True | True | ok | interval_zero_always_when_cycle_runs |
-| `train_nowcast` | False | False | skipped_not_due | cooldown (7780s < 21600s) |
+| `train_nowcast` | False | False | skipped_not_due | cooldown (15599s < 21600s) |
 | `train_structure` | True | False | skipped_no_new_data | no_new_structure_data_since_last_cycle |
-| `shadow_eval` | True | True | executed | interval_elapsed (7780s >= 7200s) |
-| `report` | False | True | executed | cooldown (7780s < 21600s) |
-| `cleanup_retention` | False | False | skipped_not_due | cooldown (30685s < 86400s) |
+| `shadow_eval` | True | True | executed | interval_elapsed (7819s >= 7200s) |
+| `report` | False | True | executed | cooldown (7819s < 21600s) |
+| `cleanup_retention` | False | False | skipped_not_due | cooldown (38504s < 86400s) |
 
 ## Rilevamento dati
 
-- Archivio radar: ultimo slot valido `2027-01-01T00:30:00Z`, frame ok 402, nuovo rispetto all'ultimo processato: **True** (new_slots_since_last_processed)
+- Archivio radar: ultimo slot valido `2027-01-01T02:40:00Z`, frame ok 428, nuovo rispetto all'ultimo processato: **True** (new_slots_since_last_processed)
 - Motore B struttura: nuovo: **False** (no_new_structure_data_since_last_cycle), celle reali 19, eventi 2
 
 ## QC
@@ -31,8 +31,8 @@
 
 ## LIVE_SHADOW (sola lettura)
 
-- Previsioni 120 · verificate 80 · pending 40
-- Verificati: MSE modello 148.6822 vs persistenza 125.3702 (Δ 23.312 q²), skill -0.185945; issue distinte 2
+- Previsioni 160 · verificate 120 · pending 40
+- Verificati: MSE modello 106.0467 vs persistenza 83.5801 (Δ 22.4666 q²), skill -0.268803; issue distinte 3
 - I record verificati non entrano nel training automatico.
 
 ## 8 protezioni da regressione
