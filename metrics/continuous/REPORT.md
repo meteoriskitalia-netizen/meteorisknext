@@ -1,6 +1,6 @@
 # MeteoRisk Next — Continuous Learning — Report ciclo
 
-**Run:** `cont-20270101T045224Z` · **Generato:** 2027-01-01T04:52:24Z · **Stato:** `completed` · **Durata:** 0.3s
+**Run:** `cont-20270101T070314Z` · **Generato:** 2027-01-01T07:03:14Z · **Stato:** `completed` · **Durata:** 0.5s
 
 > Tutti i modelli prodotti restano **EXPERIMENTAL (livello 1)**: `active=false`, `promoted=false`. Nessuna promozione automatica; il test congelato non e' usato per la decisione.
 
@@ -9,15 +9,15 @@
 | Attivita' | Due | Eseguita | Stato | Motivo |
 |---|---|---|---|---|
 | `data_qc` | True | True | ok | interval_zero_always_when_cycle_runs |
-| `train_nowcast` | False | False | skipped_not_due | cooldown (624s < 21600s) |
-| `train_structure` | False | False | skipped_not_due | cooldown (5457s < 86400s) |
-| `shadow_eval` | True | True | executed | interval_elapsed (7236s >= 7200s) |
-| `report` | False | True | executed | cooldown (624s < 21600s) |
-| `cleanup_retention` | False | False | skipped_not_due | cooldown (45740s < 86400s) |
+| `train_nowcast` | False | False | skipped_not_due | cooldown (8474s < 21600s) |
+| `train_structure` | False | False | skipped_not_due | cooldown (13307s < 86400s) |
+| `shadow_eval` | True | True | executed | interval_elapsed (7850s >= 7200s) |
+| `report` | False | True | executed | cooldown (7850s < 21600s) |
+| `cleanup_retention` | False | False | skipped_not_due | cooldown (53590s < 86400s) |
 
 ## Rilevamento dati
 
-- Archivio radar: ultimo slot valido `2027-01-01T04:40:00Z`, frame ok 452, nuovo rispetto all'ultimo processato: **True** (new_slots_since_last_processed)
+- Archivio radar: ultimo slot valido `2027-01-01T06:50:00Z`, frame ok 478, nuovo rispetto all'ultimo processato: **True** (new_slots_since_last_processed)
 - Motore B struttura: nuovo: **False** (no_new_structure_data_since_last_cycle), celle reali 197, eventi 29
 
 ## QC
