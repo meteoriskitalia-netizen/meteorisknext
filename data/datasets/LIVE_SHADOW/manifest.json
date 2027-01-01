@@ -36,17 +36,17 @@
   "nowcast_ml_real-20261231T152909Z"
  ],
  "retention_days": 30,
- "updated_at": "2027-01-01T11:05:59Z",
+ "updated_at": "2027-01-01T11:09:15Z",
  "last_run": {
-  "at": "2027-01-01T11:05:59Z",
+  "at": "2027-01-01T11:09:15Z",
   "model_version": "nowcast_ml_real-20261231T152909Z",
   "record": {
    "slot_ms": 1798800600000,
    "slot_iso": "2027-01-01T10:50:00Z",
-   "recorded_at_ms": 1798801559394,
+   "recorded_at_ms": 1798801755415,
    "status": "ok",
-   "added": 40,
-   "duplicates": 0,
+   "added": 0,
+   "duplicates": 40,
    "skipped_target_observed": 0,
    "leads_target_after_record_time": 7,
    "leads_target_time_passed_but_frame_not_observed": 3,
@@ -72,8 +72,8 @@
   },
   "verify": {
    "predictions_total": 240,
-   "already_verified": 158,
-   "verified_new": 40,
+   "already_verified": 198,
+   "verified_new": 0,
    "pending_missing_target": 40,
    "pending_no_valid_pixels": 2,
    "verified_total": 198,
