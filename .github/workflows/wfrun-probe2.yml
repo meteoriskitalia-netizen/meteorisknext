@@ -1,0 +1,18 @@
+name: wfrun probe qmark
+
+on:
+  workflow_run:
+    workflows:
+      - "wfrun src probe ? beta"
+    types: [completed]
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Report
+        run: echo "triggered_by=${{ github.event.workflow_run.name }} run=${{ github.event.workflow_run.id }}"

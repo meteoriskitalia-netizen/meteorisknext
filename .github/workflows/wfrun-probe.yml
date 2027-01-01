@@ -1,17 +1,9 @@
-name: wfrun probe
+name: wfrun probe star
 
-# Probe temporaneo (da rimuovere): verifica quali workflow_run arrivano davvero.
 on:
   workflow_run:
     workflows:
-      - "RainViewer + radar SRI recorder"
-      - "Continuous learning cycle (Engine A + Engine B, no promotion)"
-      - "Nowcast ML LIVE_SHADOW (Engine A)"
-      - "wfrun src probe alpha"
-      - "wfrun src probe + beta"
       - "wfrun src probe * beta"
-      - "wfrun src probe ? beta"
-      - "wfrun src probe \\+ beta"
     types: [completed]
 
 permissions:
@@ -22,10 +14,5 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - name: Report triggering workflow
-        run: |
-          echo "triggered_by=${{ github.event.workflow_run.name }}"
-          echo "run_id=${{ github.event.workflow_run.id }}"
-          echo "conclusion=${{ github.event.workflow_run.conclusion }}"
-          echo "head_sha=${{ github.event.workflow_run.head_sha }}"
-          echo "event=${{ github.event.workflow_run.event }}"
+      - name: Report
+        run: echo "triggered_by=${{ github.event.workflow_run.name }} run=${{ github.event.workflow_run.id }}"
