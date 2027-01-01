@@ -1,0 +1,1469 @@
+{
+ "schema": "structure_ml_event_archive_manifests_v1",
+ "event_key": "dwd-tur-20270101T213000Z-bb0e8a",
+ "event_time_utc": "2027-01-01T21:30:00",
+ "site": "tur",
+ "source": "Deutscher Wetterdienst (DWD) Open Data, CC BY 4.0",
+ "observations": [
+  {
+   "schema_version": "motore_b_archive_manifest_v1",
+   "observation_id": "dwd:tur:20270101T212535Z:DBZH:el5.50",
+   "timestamp_utc": "2027-01-01T21:25:35Z",
+   "timestamp_end_utc": "2027-01-01T21:25:57Z",
+   "source": "dwd",
+   "source_detail": "DWD Open Data sweep_vol_z/sweep_vol_v",
+   "radar": {
+    "radar_id": "tur",
+    "wmo": "10832",
+    "node": "detur",
+    "lat": 48.585379,
+    "lon": 9.782675,
+    "height_m": 767.62
+   },
+   "quantity": "DBZH",
+   "quality": {
+    "gain": 0.002929821616590115,
+    "offset": -64.00292982161659,
+    "nodata": 65535.0,
+    "undetect": 0.0,
+    "nyquist": 32.110987203838846,
+    "nyquist_source": "dataset1/how/NI",
+    "wavelength_cm": 5.351831200639808,
+    "prf_hz": 800.0,
+    "n_valid": 51577,
+    "n_total": 259200,
+    "valid_fraction": 0.198985,
+    "value_min": -21.424,
+    "value_max": 41.922,
+    "raw_sha256": "467395429baa2d79222c5d6d71a1141c49f5f1ea5be32b0f2bfe3529bd651746",
+    "raw_bytes": 143617
+   },
+   "geometry": {
+    "product": "SCAN",
+    "elevation_deg": 5.4987,
+    "nrays": 360,
+    "nbins": 720,
+    "rstart_m": 0.0,
+    "rscale_m": 250.0,
+    "a1gate": 50,
+    "azimuth_reference": "startazA (legacy) / center(startazA,stopazA) available in processed arrays",
+    "max_range_km": 180.0
+   },
+   "validity_mask": {
+    "definition": "True where raw != nodata and raw != undetect",
+    "shape": [
+     360,
+     720
+    ],
+    "n_valid": 51577,
+    "n_total": 259200,
+    "valid_fraction": 0.198985,
+    "packbits_sha256": "c39a6e1f0670256617c149a0b35e856c78f77d615fcb8497b170c45eb84a1f06",
+    "storage_ref": "radar_archive/processed/dwd/tur/2027/01/01/dwd_tur_20270101T212535Z_DBZH_el5.50.npz"
+   },
+   "files": {
+    "raw_ref": "radar_archive/raw/dwd/tur/2027/01/01/ras07-stqual-vol5minng01_sweeph5onem_dbzh_00-2027010121255700-tur-10832-hd5",
+    "raw_url": null,
+    "processed_ref": "radar_archive/processed/dwd/tur/2027/01/01/dwd_tur_20270101T212535Z_DBZH_el5.50.npz",
+    "raw_sha256": "467395429baa2d79222c5d6d71a1141c49f5f1ea5be32b0f2bfe3529bd651746",
+    "raw_bytes": 143617
+   },
+   "license": {
+    "name": "CC BY 4.0 (DWD spatial data services; free open access)",
+    "attribution": "Deutscher Wetterdienst (DWD) Open Data - radar",
+    "source_url": "https://opendata.dwd.de/weather/radar/",
+    "retrieved_at_utc": "2027-01-01T21:42:41Z",
+    "terms_verified_at_utc": "2026-12-31T14:30:00Z"
+   },
+   "created_at": "2027-01-01T21:42:41Z",
+   "event_key": "dwd-tur-20270101T213000Z-bb0e8a"
+  },
+  {
+   "schema_version": "motore_b_archive_manifest_v1",
+   "observation_id": "dwd:tur:20270101T212558Z:DBZH:el4.50",
+   "timestamp_utc": "2027-01-01T21:25:58Z",
+   "timestamp_end_utc": "2027-01-01T21:26:20Z",
+   "source": "dwd",
+   "source_detail": "DWD Open Data sweep_vol_z/sweep_vol_v",
+   "radar": {
+    "radar_id": "tur",
+    "wmo": "10832",
+    "node": "detur",
+    "lat": 48.585379,
+    "lon": 9.782675,
+    "height_m": 767.62
+   },
+   "quantity": "DBZH",
+   "quality": {
+    "gain": 0.002929821616590115,
+    "offset": -64.00292982161659,
+    "nodata": 65535.0,
+    "undetect": 0.0,
+    "nyquist": 32.110987203838846,
+    "nyquist_source": "dataset1/how/NI",
+    "wavelength_cm": 5.351831200639808,
+    "prf_hz": 800.0,
+    "n_valid": 60037,
+    "n_total": 259200,
+    "valid_fraction": 0.231624,
+    "value_min": -24.694,
+    "value_max": 41.852,
+    "raw_sha256": "62c2374e5e9b09002ca1d4c503e63b1c1b6f550c628aba994d1fb5166a7e2bcd",
+    "raw_bytes": 159668
+   },
+   "geometry": {
+    "product": "SCAN",
+    "elevation_deg": 4.4989,
+    "nrays": 360,
+    "nbins": 720,
+    "rstart_m": 0.0,
+    "rscale_m": 250.0,
+    "a1gate": 60,
+    "azimuth_reference": "startazA (legacy) / center(startazA,stopazA) available in processed arrays",
+    "max_range_km": 180.0
+   },
+   "validity_mask": {
+    "definition": "True where raw != nodata and raw != undetect",
+    "shape": [
+     360,
+     720
+    ],
+    "n_valid": 60037,
+    "n_total": 259200,
+    "valid_fraction": 0.231624,
+    "packbits_sha256": "b75116bb05b6872344e5a2dd924a6424b4151e1eeaad971eaf82fe319d991aa8",
+    "storage_ref": "radar_archive/processed/dwd/tur/2027/01/01/dwd_tur_20270101T212558Z_DBZH_el4.50.npz"
+   },
+   "files": {
+    "raw_ref": "radar_archive/raw/dwd/tur/2027/01/01/ras07-stqual-vol5minng01_sweeph5onem_dbzh_01-2027010121262000-tur-10832-hd5",
+    "raw_url": null,
+    "processed_ref": "radar_archive/processed/dwd/tur/2027/01/01/dwd_tur_20270101T212558Z_DBZH_el4.50.npz",
+    "raw_sha256": "62c2374e5e9b09002ca1d4c503e63b1c1b6f550c628aba994d1fb5166a7e2bcd",
+    "raw_bytes": 159668
+   },
+   "license": {
+    "name": "CC BY 4.0 (DWD spatial data services; free open access)",
+    "attribution": "Deutscher Wetterdienst (DWD) Open Data - radar",
+    "source_url": "https://opendata.dwd.de/weather/radar/",
+    "retrieved_at_utc": "2027-01-01T21:42:41Z",
+    "terms_verified_at_utc": "2026-12-31T14:30:00Z"
+   },
+   "created_at": "2027-01-01T21:42:41Z",
+   "event_key": "dwd-tur-20270101T213000Z-bb0e8a"
+  },
+  {
+   "schema_version": "motore_b_archive_manifest_v1",
+   "observation_id": "dwd:tur:20270101T212621Z:DBZH:el3.50",
+   "timestamp_utc": "2027-01-01T21:26:21Z",
+   "timestamp_end_utc": "2027-01-01T21:26:44Z",
+   "source": "dwd",
+   "source_detail": "DWD Open Data sweep_vol_z/sweep_vol_v",
+   "radar": {
+    "radar_id": "tur",
+    "wmo": "10832",
+    "node": "detur",
+    "lat": 48.585379,
+    "lon": 9.782675,
+    "height_m": 767.62
+   },
+   "quantity": "DBZH",
+   "quality": {
+    "gain": 0.002929821616590115,
+    "offset": -64.00292982161659,
+    "nodata": 65535.0,
+    "undetect": 0.0,
+    "nyquist": 32.110987203838846,
+    "nyquist_source": "dataset1/how/NI",
+    "wavelength_cm": 5.351831200639808,
+    "prf_hz": 800.0,
+    "n_valid": 70842,
+    "n_total": 259200,
+    "valid_fraction": 0.27331,
+    "value_min": -27.292,
+    "value_max": 43.041,
+    "raw_sha256": "444dd9b4346ba57c468cf56a5155333757e7e922c1c8ba398d35fad6d3eb03d0",
+    "raw_bytes": 180310
+   },
+   "geometry": {
+    "product": "SCAN",
+    "elevation_deg": 3.4991,
+    "nrays": 360,
+    "nbins": 720,
+    "rstart_m": 0.0,
+    "rscale_m": 250.0,
+    "a1gate": 70,
+    "azimuth_reference": "startazA (legacy) / center(startazA,stopazA) available in processed arrays",
+    "max_range_km": 180.0
+   },
+   "validity_mask": {
+    "definition": "True where raw != nodata and raw != undetect",
+    "shape": [
+     360,
+     720
+    ],
+    "n_valid": 70842,
+    "n_total": 259200,
+    "valid_fraction": 0.27331,
+    "packbits_sha256": "ad0fc6d3dac99d7a8ae272b6fb34b642cec35542cea7cc486cb996717e61ab47",
+    "storage_ref": "radar_archive/processed/dwd/tur/2027/01/01/dwd_tur_20270101T212621Z_DBZH_el3.50.npz"
+   },
+   "files": {
+    "raw_ref": "radar_archive/raw/dwd/tur/2027/01/01/ras07-stqual-vol5minng01_sweeph5onem_dbzh_02-2027010121264400-tur-10832-hd5",
+    "raw_url": null,
+    "processed_ref": "radar_archive/processed/dwd/tur/2027/01/01/dwd_tur_20270101T212621Z_DBZH_el3.50.npz",
+    "raw_sha256": "444dd9b4346ba57c468cf56a5155333757e7e922c1c8ba398d35fad6d3eb03d0",
+    "raw_bytes": 180310
+   },
+   "license": {
+    "name": "CC BY 4.0 (DWD spatial data services; free open access)",
+    "attribution": "Deutscher Wetterdienst (DWD) Open Data - radar",
+    "source_url": "https://opendata.dwd.de/weather/radar/",
+    "retrieved_at_utc": "2027-01-01T21:42:41Z",
+    "terms_verified_at_utc": "2026-12-31T14:30:00Z"
+   },
+   "created_at": "2027-01-01T21:42:41Z",
+   "event_key": "dwd-tur-20270101T213000Z-bb0e8a"
+  },
+  {
+   "schema_version": "motore_b_archive_manifest_v1",
+   "observation_id": "dwd:tur:20270101T212644Z:DBZH:el2.50",
+   "timestamp_utc": "2027-01-01T21:26:44Z",
+   "timestamp_end_utc": "2027-01-01T21:27:07Z",
+   "source": "dwd",
+   "source_detail": "DWD Open Data sweep_vol_z/sweep_vol_v",
+   "radar": {
+    "radar_id": "tur",
+    "wmo": "10832",
+    "node": "detur",
+    "lat": 48.585379,
+    "lon": 9.782675,
+    "height_m": 767.62
+   },
+   "quantity": "DBZH",
+   "quality": {
+    "gain": 0.002929821616590115,
+    "offset": -64.00292982161659,
+    "nodata": 65535.0,
+    "undetect": 0.0,
+    "nyquist": 32.110987203838846,
+    "nyquist_source": "dataset1/how/NI",
+    "wavelength_cm": 5.351831200639808,
+    "prf_hz": 800.0,
+    "n_valid": 83031,
+    "n_total": 259200,
+    "valid_fraction": 0.320336,
+    "value_min": -23.009,
+    "value_max": 56.63,
+    "raw_sha256": "246f9a5b101e4f95ce413c55d123c364e661aa275595a5ed2f5f452d7c6923d9",
+    "raw_bytes": 204463
+   },
+   "geometry": {
+    "product": "SCAN",
+    "elevation_deg": 2.4994,
+    "nrays": 360,
+    "nbins": 720,
+    "rstart_m": 0.0,
+    "rscale_m": 250.0,
+    "a1gate": 80,
+    "azimuth_reference": "startazA (legacy) / center(startazA,stopazA) available in processed arrays",
+    "max_range_km": 180.0
+   },
+   "validity_mask": {
+    "definition": "True where raw != nodata and raw != undetect",
+    "shape": [
+     360,
+     720
+    ],
+    "n_valid": 83031,
+    "n_total": 259200,
+    "valid_fraction": 0.320336,
+    "packbits_sha256": "79bba588b9fce1e3323502f7315dbd2f58998a41b6f264506ee58433bf176839",
+    "storage_ref": "radar_archive/processed/dwd/tur/2027/01/01/dwd_tur_20270101T212644Z_DBZH_el2.50.npz"
+   },
+   "files": {
+    "raw_ref": "radar_archive/raw/dwd/tur/2027/01/01/ras07-stqual-vol5minng01_sweeph5onem_dbzh_03-2027010121270700-tur-10832-hd5",
+    "raw_url": null,
+    "processed_ref": "radar_archive/processed/dwd/tur/2027/01/01/dwd_tur_20270101T212644Z_DBZH_el2.50.npz",
+    "raw_sha256": "246f9a5b101e4f95ce413c55d123c364e661aa275595a5ed2f5f452d7c6923d9",
+    "raw_bytes": 204463
+   },
+   "license": {
+    "name": "CC BY 4.0 (DWD spatial data services; free open access)",
+    "attribution": "Deutscher Wetterdienst (DWD) Open Data - radar",
+    "source_url": "https://opendata.dwd.de/weather/radar/",
+    "retrieved_at_utc": "2027-01-01T21:42:41Z",
+    "terms_verified_at_utc": "2026-12-31T14:30:00Z"
+   },
+   "created_at": "2027-01-01T21:42:41Z",
+   "event_key": "dwd-tur-20270101T213000Z-bb0e8a"
+  },
+  {
+   "schema_version": "motore_b_archive_manifest_v1",
+   "observation_id": "dwd:tur:20270101T212707Z:DBZH:el1.50",
+   "timestamp_utc": "2027-01-01T21:27:07Z",
+   "timestamp_end_utc": "2027-01-01T21:27:30Z",
+   "source": "dwd",
+   "source_detail": "DWD Open Data sweep_vol_z/sweep_vol_v",
+   "radar": {
+    "radar_id": "tur",
+    "wmo": "10832",
+    "node": "detur",
+    "lat": 48.585379,
+    "lon": 9.782675,
+    "height_m": 767.62
+   },
+   "quantity": "DBZH",
+   "quality": {
+    "gain": 0.002929821616590115,
+    "offset": -64.00292982161659,
+    "nodata": 65535.0,
+    "undetect": 0.0,
+    "nyquist": 32.110987203838846,
+    "nyquist_source": "dataset1/how/NI",
+    "wavelength_cm": 5.351831200639808,
+    "prf_hz": 800.0,
+    "n_valid": 108900,
+    "n_total": 259200,
+    "valid_fraction": 0.420139,
+    "value_min": -25.482,
+    "value_max": 69.603,
+    "raw_sha256": "3bc1134bfe9147a35e1ca8b58348ff830fdb51a3f40791dfe0885f402aac7e98",
+    "raw_bytes": 255471
+   },
+   "geometry": {
+    "product": "SCAN",
+    "elevation_deg": 1.4996,
+    "nrays": 360,
+    "nbins": 720,
+    "rstart_m": 0.0,
+    "rscale_m": 250.0,
+    "a1gate": 90,
+    "azimuth_reference": "startazA (legacy) / center(startazA,stopazA) available in processed arrays",
+    "max_range_km": 180.0
+   },
+   "validity_mask": {
+    "definition": "True where raw != nodata and raw != undetect",
+    "shape": [
+     360,
+     720
+    ],
+    "n_valid": 108900,
+    "n_total": 259200,
+    "valid_fraction": 0.420139,
+    "packbits_sha256": "b6aced938c92c3cd3ccc08b2f8771d097315d95e832c8e0c09b762c175af7d32",
+    "storage_ref": "radar_archive/processed/dwd/tur/2027/01/01/dwd_tur_20270101T212707Z_DBZH_el1.50.npz"
+   },
+   "files": {
+    "raw_ref": "radar_archive/raw/dwd/tur/2027/01/01/ras07-stqual-vol5minng01_sweeph5onem_dbzh_04-2027010121273000-tur-10832-hd5",
+    "raw_url": null,
+    "processed_ref": "radar_archive/processed/dwd/tur/2027/01/01/dwd_tur_20270101T212707Z_DBZH_el1.50.npz",
+    "raw_sha256": "3bc1134bfe9147a35e1ca8b58348ff830fdb51a3f40791dfe0885f402aac7e98",
+    "raw_bytes": 255471
+   },
+   "license": {
+    "name": "CC BY 4.0 (DWD spatial data services; free open access)",
+    "attribution": "Deutscher Wetterdienst (DWD) Open Data - radar",
+    "source_url": "https://opendata.dwd.de/weather/radar/",
+    "retrieved_at_utc": "2027-01-01T21:42:41Z",
+    "terms_verified_at_utc": "2026-12-31T14:30:00Z"
+   },
+   "created_at": "2027-01-01T21:42:41Z",
+   "event_key": "dwd-tur-20270101T213000Z-bb0e8a"
+  },
+  {
+   "schema_version": "motore_b_archive_manifest_v1",
+   "observation_id": "dwd:tur:20270101T212730Z:DBZH:el0.50",
+   "timestamp_utc": "2027-01-01T21:27:30Z",
+   "timestamp_end_utc": "2027-01-01T21:28:00Z",
+   "source": "dwd",
+   "source_detail": "DWD Open Data sweep_vol_z/sweep_vol_v",
+   "radar": {
+    "radar_id": "tur",
+    "wmo": "10832",
+    "node": "detur",
+    "lat": 48.585379,
+    "lon": 9.782675,
+    "height_m": 767.62
+   },
+   "quantity": "DBZH",
+   "quality": {
+    "gain": 0.002929821616590115,
+    "offset": -64.00292982161659,
+    "nodata": 65535.0,
+    "undetect": 0.0,
+    "nyquist": 32.110987203838846,
+    "nyquist_source": "dataset1/how/NI",
+    "wavelength_cm": 5.351831200639808,
+    "prf_hz": 800.0,
+    "n_valid": 144215,
+    "n_total": 259200,
+    "valid_fraction": 0.556385,
+    "value_min": -18.743,
+    "value_max": 71.156,
+    "raw_sha256": "1b1fdeed11ddbb84d1bac3f86f4c96d419c19239fd2361da231999910e319b03",
+    "raw_bytes": 324329
+   },
+   "geometry": {
+    "product": "SCAN",
+    "elevation_deg": 0.4999,
+    "nrays": 360,
+    "nbins": 720,
+    "rstart_m": 0.0,
+    "rscale_m": 250.0,
+    "a1gate": 100,
+    "azimuth_reference": "startazA (legacy) / center(startazA,stopazA) available in processed arrays",
+    "max_range_km": 180.0
+   },
+   "validity_mask": {
+    "definition": "True where raw != nodata and raw != undetect",
+    "shape": [
+     360,
+     720
+    ],
+    "n_valid": 144215,
+    "n_total": 259200,
+    "valid_fraction": 0.556385,
+    "packbits_sha256": "de312d4ea80b1d98b837943ccd9a08d40dc73bf09141c923c3fadc6d797ded9e",
+    "storage_ref": "radar_archive/processed/dwd/tur/2027/01/01/dwd_tur_20270101T212730Z_DBZH_el0.50.npz"
+   },
+   "files": {
+    "raw_ref": "radar_archive/raw/dwd/tur/2027/01/01/ras07-stqual-vol5minng01_sweeph5onem_dbzh_05-2027010121280000-tur-10832-hd5",
+    "raw_url": null,
+    "processed_ref": "radar_archive/processed/dwd/tur/2027/01/01/dwd_tur_20270101T212730Z_DBZH_el0.50.npz",
+    "raw_sha256": "1b1fdeed11ddbb84d1bac3f86f4c96d419c19239fd2361da231999910e319b03",
+    "raw_bytes": 324329
+   },
+   "license": {
+    "name": "CC BY 4.0 (DWD spatial data services; free open access)",
+    "attribution": "Deutscher Wetterdienst (DWD) Open Data - radar",
+    "source_url": "https://opendata.dwd.de/weather/radar/",
+    "retrieved_at_utc": "2027-01-01T21:42:41Z",
+    "terms_verified_at_utc": "2026-12-31T14:30:00Z"
+   },
+   "created_at": "2027-01-01T21:42:41Z",
+   "event_key": "dwd-tur-20270101T213000Z-bb0e8a"
+  },
+  {
+   "schema_version": "motore_b_archive_manifest_v1",
+   "observation_id": "dwd:tur:20270101T212802Z:DBZH:el8.00",
+   "timestamp_utc": "2027-01-01T21:28:02Z",
+   "timestamp_end_utc": "2027-01-01T21:28:22Z",
+   "source": "dwd",
+   "source_detail": "DWD Open Data sweep_vol_z/sweep_vol_v",
+   "radar": {
+    "radar_id": "tur",
+    "wmo": "10832",
+    "node": "detur",
+    "lat": 48.585379,
+    "lon": 9.782675,
+    "height_m": 767.62
+   },
+   "quantity": "DBZH",
+   "quality": {
+    "gain": 0.002929821616590115,
+    "offset": -64.00292982161659,
+    "nodata": 65535.0,
+    "undetect": 0.0,
+    "nyquist": 32.110987203838846,
+    "nyquist_source": "dataset1/how/NI",
+    "wavelength_cm": 5.351831200639808,
+    "prf_hz": 1200.0,
+    "n_valid": 39689,
+    "n_total": 178560,
+    "valid_fraction": 0.222273,
+    "value_min": -28.523,
+    "value_max": 40.53,
+    "raw_sha256": "04a0fc0c93781a9732f0c437aa81945984dfb52878fe0bc61669a9012f5038c8",
+    "raw_bytes": 121162
+   },
+   "geometry": {
+    "product": "SCAN",
+    "elevation_deg": 7.998,
+    "nrays": 360,
+    "nbins": 496,
+    "rstart_m": 0.0,
+    "rscale_m": 250.0,
+    "a1gate": 126,
+    "azimuth_reference": "startazA (legacy) / center(startazA,stopazA) available in processed arrays",
+    "max_range_km": 124.0
+   },
+   "validity_mask": {
+    "definition": "True where raw != nodata and raw != undetect",
+    "shape": [
+     360,
+     496
+    ],
+    "n_valid": 39689,
+    "n_total": 178560,
+    "valid_fraction": 0.222273,
+    "packbits_sha256": "8c35b9c605fbd18e2b3267e10661ed2f9ac7c7fd1ded65492ab35992c8fb61d9",
+    "storage_ref": "radar_archive/processed/dwd/tur/2027/01/01/dwd_tur_20270101T212802Z_DBZH_el8.00.npz"
+   },
+   "files": {
+    "raw_ref": "radar_archive/raw/dwd/tur/2027/01/01/ras07-stqual-vol5minng01_sweeph5onem_dbzh_06-2027010121282200-tur-10832-hd5",
+    "raw_url": null,
+    "processed_ref": "radar_archive/processed/dwd/tur/2027/01/01/dwd_tur_20270101T212802Z_DBZH_el8.00.npz",
+    "raw_sha256": "04a0fc0c93781a9732f0c437aa81945984dfb52878fe0bc61669a9012f5038c8",
+    "raw_bytes": 121162
+   },
+   "license": {
+    "name": "CC BY 4.0 (DWD spatial data services; free open access)",
+    "attribution": "Deutscher Wetterdienst (DWD) Open Data - radar",
+    "source_url": "https://opendata.dwd.de/weather/radar/",
+    "retrieved_at_utc": "2027-01-01T21:42:42Z",
+    "terms_verified_at_utc": "2026-12-31T14:30:00Z"
+   },
+   "created_at": "2027-01-01T21:42:42Z",
+   "event_key": "dwd-tur-20270101T213000Z-bb0e8a"
+  },
+  {
+   "schema_version": "motore_b_archive_manifest_v1",
+   "observation_id": "dwd:tur:20270101T212824Z:DBZH:el12.00",
+   "timestamp_utc": "2027-01-01T21:28:24Z",
+   "timestamp_end_utc": "2027-01-01T21:28:36Z",
+   "source": "dwd",
+   "source_detail": "DWD Open Data sweep_vol_z/sweep_vol_v",
+   "radar": {
+    "radar_id": "tur",
+    "wmo": "10832",
+    "node": "detur",
+    "lat": 48.585379,
+    "lon": 9.782675,
+    "height_m": 767.62
+   },
+   "quantity": "DBZH",
+   "quality": {
+    "gain": 0.002929821616590115,
+    "offset": -64.00292982161659,
+    "nodata": 65535.0,
+    "undetect": 0.0,
+    "nyquist": 32.24478298385484,
+    "nyquist_source": "dataset1/how/NI",
+    "wavelength_cm": 5.351831200639808,
+    "prf_hz": 2410.0,
+    "n_valid": 27192,
+    "n_total": 86400,
+    "valid_fraction": 0.314722,
+    "value_min": -23.779,
+    "value_max": 41.128,
+    "raw_sha256": "4cd5fce21aa16d8c04a757caad5a1747e9cc504103bff5c27528ebc9ec31af31",
+    "raw_bytes": 96941
+   },
+   "geometry": {
+    "product": "SCAN",
+    "elevation_deg": 12.0026,
+    "nrays": 360,
+    "nbins": 240,
+    "rstart_m": 0.0,
+    "rscale_m": 250.0,
+    "a1gate": 162,
+    "azimuth_reference": "startazA (legacy) / center(startazA,stopazA) available in processed arrays",
+    "max_range_km": 60.0
+   },
+   "validity_mask": {
+    "definition": "True where raw != nodata and raw != undetect",
+    "shape": [
+     360,
+     240
+    ],
+    "n_valid": 27192,
+    "n_total": 86400,
+    "valid_fraction": 0.314722,
+    "packbits_sha256": "fd13ba70b74da7a7c41899ff244326dbfd81c1692bf5fee31da47406e22364c6",
+    "storage_ref": "radar_archive/processed/dwd/tur/2027/01/01/dwd_tur_20270101T212824Z_DBZH_el12.00.npz"
+   },
+   "files": {
+    "raw_ref": "radar_archive/raw/dwd/tur/2027/01/01/ras07-stqual-vol5minng01_sweeph5onem_dbzh_07-2027010121283600-tur-10832-hd5",
+    "raw_url": null,
+    "processed_ref": "radar_archive/processed/dwd/tur/2027/01/01/dwd_tur_20270101T212824Z_DBZH_el12.00.npz",
+    "raw_sha256": "4cd5fce21aa16d8c04a757caad5a1747e9cc504103bff5c27528ebc9ec31af31",
+    "raw_bytes": 96941
+   },
+   "license": {
+    "name": "CC BY 4.0 (DWD spatial data services; free open access)",
+    "attribution": "Deutscher Wetterdienst (DWD) Open Data - radar",
+    "source_url": "https://opendata.dwd.de/weather/radar/",
+    "retrieved_at_utc": "2027-01-01T21:42:42Z",
+    "terms_verified_at_utc": "2026-12-31T14:30:00Z"
+   },
+   "created_at": "2027-01-01T21:42:42Z",
+   "event_key": "dwd-tur-20270101T213000Z-bb0e8a"
+  },
+  {
+   "schema_version": "motore_b_archive_manifest_v1",
+   "observation_id": "dwd:tur:20270101T212837Z:DBZH:el17.00",
+   "timestamp_utc": "2027-01-01T21:28:37Z",
+   "timestamp_end_utc": "2027-01-01T21:28:49Z",
+   "source": "dwd",
+   "source_detail": "DWD Open Data sweep_vol_z/sweep_vol_v",
+   "radar": {
+    "radar_id": "tur",
+    "wmo": "10832",
+    "node": "detur",
+    "lat": 48.585379,
+    "lon": 9.782675,
+    "height_m": 767.62
+   },
+   "quantity": "DBZH",
+   "quality": {
+    "gain": 0.002929821616590115,
+    "offset": -64.00292982161659,
+    "nodata": 65535.0,
+    "undetect": 0.0,
+    "nyquist": 32.24478298385484,
+    "nyquist_source": "dataset1/how/NI",
+    "wavelength_cm": 5.351831200639808,
+    "prf_hz": 2410.0,
+    "n_valid": 21182,
+    "n_total": 86400,
+    "valid_fraction": 0.245162,
+    "value_min": -26.674,
+    "value_max": 40.331,
+    "raw_sha256": "9ad5a51ca772ed5e9a3394d546b54bfda98ee9dc1164a1aac28a19cf7520db2b",
+    "raw_bytes": 85775
+   },
+   "geometry": {
+    "product": "SCAN",
+    "elevation_deg": 17.0013,
+    "nrays": 360,
+    "nbins": 240,
+    "rstart_m": 0.0,
+    "rscale_m": 250.0,
+    "a1gate": 199,
+    "azimuth_reference": "startazA (legacy) / center(startazA,stopazA) available in processed arrays",
+    "max_range_km": 60.0
+   },
+   "validity_mask": {
+    "definition": "True where raw != nodata and raw != undetect",
+    "shape": [
+     360,
+     240
+    ],
+    "n_valid": 21182,
+    "n_total": 86400,
+    "valid_fraction": 0.245162,
+    "packbits_sha256": "12b94c59b260cd5b405666f1fb2ef26190660d94b7f506c55ddc51ba035e45f6",
+    "storage_ref": "radar_archive/processed/dwd/tur/2027/01/01/dwd_tur_20270101T212837Z_DBZH_el17.00.npz"
+   },
+   "files": {
+    "raw_ref": "radar_archive/raw/dwd/tur/2027/01/01/ras07-stqual-vol5minng01_sweeph5onem_dbzh_08-2027010121284900-tur-10832-hd5",
+    "raw_url": null,
+    "processed_ref": "radar_archive/processed/dwd/tur/2027/01/01/dwd_tur_20270101T212837Z_DBZH_el17.00.npz",
+    "raw_sha256": "9ad5a51ca772ed5e9a3394d546b54bfda98ee9dc1164a1aac28a19cf7520db2b",
+    "raw_bytes": 85775
+   },
+   "license": {
+    "name": "CC BY 4.0 (DWD spatial data services; free open access)",
+    "attribution": "Deutscher Wetterdienst (DWD) Open Data - radar",
+    "source_url": "https://opendata.dwd.de/weather/radar/",
+    "retrieved_at_utc": "2027-01-01T21:42:42Z",
+    "terms_verified_at_utc": "2026-12-31T14:30:00Z"
+   },
+   "created_at": "2027-01-01T21:42:42Z",
+   "event_key": "dwd-tur-20270101T213000Z-bb0e8a"
+  },
+  {
+   "schema_version": "motore_b_archive_manifest_v1",
+   "observation_id": "dwd:tur:20270101T212850Z:DBZH:el25.00",
+   "timestamp_utc": "2027-01-01T21:28:50Z",
+   "timestamp_end_utc": "2027-01-01T21:29:02Z",
+   "source": "dwd",
+   "source_detail": "DWD Open Data sweep_vol_z/sweep_vol_v",
+   "radar": {
+    "radar_id": "tur",
+    "wmo": "10832",
+    "node": "detur",
+    "lat": 48.585379,
+    "lon": 9.782675,
+    "height_m": 767.62
+   },
+   "quantity": "DBZH",
+   "quality": {
+    "gain": 0.002929821616590115,
+    "offset": -64.00292982161659,
+    "nodata": 65535.0,
+    "undetect": 0.0,
+    "nyquist": 32.24478298385484,
+    "nyquist_source": "dataset1/how/NI",
+    "wavelength_cm": 5.351831200639808,
+    "prf_hz": 2410.0,
+    "n_valid": 15374,
+    "n_total": 86400,
+    "valid_fraction": 0.17794,
+    "value_min": -30.459,
+    "value_max": 39.739,
+    "raw_sha256": "654a6a81feaf2a0d97e73abd8e1e6ac983cad0d0204c47c869e7e21d95b7bf3e",
+    "raw_bytes": 74953
+   },
+   "geometry": {
+    "product": "SCAN",
+    "elevation_deg": 24.9994,
+    "nrays": 360,
+    "nbins": 240,
+    "rstart_m": 0.0,
+    "rscale_m": 250.0,
+    "a1gate": 246,
+    "azimuth_reference": "startazA (legacy) / center(startazA,stopazA) available in processed arrays",
+    "max_range_km": 60.0
+   },
+   "validity_mask": {
+    "definition": "True where raw != nodata and raw != undetect",
+    "shape": [
+     360,
+     240
+    ],
+    "n_valid": 15374,
+    "n_total": 86400,
+    "valid_fraction": 0.17794,
+    "packbits_sha256": "c2fcf69ce916b702cdba87d759655cc036f963e1322ccc9aa4b0e7f3ed3068b6",
+    "storage_ref": "radar_archive/processed/dwd/tur/2027/01/01/dwd_tur_20270101T212850Z_DBZH_el25.00.npz"
+   },
+   "files": {
+    "raw_ref": "radar_archive/raw/dwd/tur/2027/01/01/ras07-stqual-vol5minng01_sweeph5onem_dbzh_09-2027010121290200-tur-10832-hd5",
+    "raw_url": null,
+    "processed_ref": "radar_archive/processed/dwd/tur/2027/01/01/dwd_tur_20270101T212850Z_DBZH_el25.00.npz",
+    "raw_sha256": "654a6a81feaf2a0d97e73abd8e1e6ac983cad0d0204c47c869e7e21d95b7bf3e",
+    "raw_bytes": 74953
+   },
+   "license": {
+    "name": "CC BY 4.0 (DWD spatial data services; free open access)",
+    "attribution": "Deutscher Wetterdienst (DWD) Open Data - radar",
+    "source_url": "https://opendata.dwd.de/weather/radar/",
+    "retrieved_at_utc": "2027-01-01T21:42:42Z",
+    "terms_verified_at_utc": "2026-12-31T14:30:00Z"
+   },
+   "created_at": "2027-01-01T21:42:42Z",
+   "event_key": "dwd-tur-20270101T213000Z-bb0e8a"
+  },
+  {
+   "schema_version": "motore_b_archive_manifest_v1",
+   "observation_id": "dwd:tur:20270101T212535Z:VRADH:el5.50",
+   "timestamp_utc": "2027-01-01T21:25:35Z",
+   "timestamp_end_utc": "2027-01-01T21:25:57Z",
+   "source": "dwd",
+   "source_detail": "DWD Open Data sweep_vol_z/sweep_vol_v",
+   "radar": {
+    "radar_id": "tur",
+    "wmo": "10832",
+    "node": "detur",
+    "lat": 48.585379,
+    "lon": 9.782675,
+    "height_m": 767.62
+   },
+   "quantity": "VRADH",
+   "quality": {
+    "gain": 0.003906369212927641,
+    "offset": -128.0,
+    "nodata": 65535.0,
+    "undetect": 0.0,
+    "nyquist": 32.110987203838846,
+    "nyquist_source": "dataset1/how/NI",
+    "wavelength_cm": 5.351831200639808,
+    "prf_hz": 800.0,
+    "n_valid": 52723,
+    "n_total": 259200,
+    "valid_fraction": 0.203407,
+    "value_min": -32.122,
+    "value_max": 32.118,
+    "raw_sha256": "86870accedeab5385e07c3b3973e8c0cc239a4e29ba67eb2fb4394fbed5ced46",
+    "raw_bytes": 143904
+   },
+   "geometry": {
+    "product": "SCAN",
+    "elevation_deg": 5.4987,
+    "nrays": 360,
+    "nbins": 720,
+    "rstart_m": 0.0,
+    "rscale_m": 250.0,
+    "a1gate": 50,
+    "azimuth_reference": "startazA (legacy) / center(startazA,stopazA) available in processed arrays",
+    "max_range_km": 180.0
+   },
+   "validity_mask": {
+    "definition": "True where raw != nodata and raw != undetect",
+    "shape": [
+     360,
+     720
+    ],
+    "n_valid": 52723,
+    "n_total": 259200,
+    "valid_fraction": 0.203407,
+    "packbits_sha256": "65c6d760c773a9500dca63de7e04678de719b3692f7ac34e8c2847d87ee1aa47",
+    "storage_ref": "radar_archive/processed/dwd/tur/2027/01/01/dwd_tur_20270101T212535Z_VRADH_el5.50.npz"
+   },
+   "files": {
+    "raw_ref": "radar_archive/raw/dwd/tur/2027/01/01/ras07-stqual-vol5minng01_sweeph5onem_vradh_00-2027010121255700-tur-10832-hd5",
+    "raw_url": null,
+    "processed_ref": "radar_archive/processed/dwd/tur/2027/01/01/dwd_tur_20270101T212535Z_VRADH_el5.50.npz",
+    "raw_sha256": "86870accedeab5385e07c3b3973e8c0cc239a4e29ba67eb2fb4394fbed5ced46",
+    "raw_bytes": 143904
+   },
+   "license": {
+    "name": "CC BY 4.0 (DWD spatial data services; free open access)",
+    "attribution": "Deutscher Wetterdienst (DWD) Open Data - radar",
+    "source_url": "https://opendata.dwd.de/weather/radar/",
+    "retrieved_at_utc": "2027-01-01T21:42:42Z",
+    "terms_verified_at_utc": "2026-12-31T14:30:00Z"
+   },
+   "created_at": "2027-01-01T21:42:42Z",
+   "event_key": "dwd-tur-20270101T213000Z-bb0e8a"
+  },
+  {
+   "schema_version": "motore_b_archive_manifest_v1",
+   "observation_id": "dwd:tur:20270101T212558Z:VRADH:el4.50",
+   "timestamp_utc": "2027-01-01T21:25:58Z",
+   "timestamp_end_utc": "2027-01-01T21:26:20Z",
+   "source": "dwd",
+   "source_detail": "DWD Open Data sweep_vol_z/sweep_vol_v",
+   "radar": {
+    "radar_id": "tur",
+    "wmo": "10832",
+    "node": "detur",
+    "lat": 48.585379,
+    "lon": 9.782675,
+    "height_m": 767.62
+   },
+   "quantity": "VRADH",
+   "quality": {
+    "gain": 0.003906369212927641,
+    "offset": -128.0,
+    "nodata": 65535.0,
+    "undetect": 0.0,
+    "nyquist": 32.110987203838846,
+    "nyquist_source": "dataset1/how/NI",
+    "wavelength_cm": 5.351831200639808,
+    "prf_hz": 800.0,
+    "n_valid": 61527,
+    "n_total": 259200,
+    "valid_fraction": 0.237373,
+    "value_min": -32.118,
+    "value_max": 32.118,
+    "raw_sha256": "9ecdc6f21e57fea9d1c438cbaa66a22dbdb61bbc9926977c7d720d768ac3ea3b",
+    "raw_bytes": 159341
+   },
+   "geometry": {
+    "product": "SCAN",
+    "elevation_deg": 4.4989,
+    "nrays": 360,
+    "nbins": 720,
+    "rstart_m": 0.0,
+    "rscale_m": 250.0,
+    "a1gate": 60,
+    "azimuth_reference": "startazA (legacy) / center(startazA,stopazA) available in processed arrays",
+    "max_range_km": 180.0
+   },
+   "validity_mask": {
+    "definition": "True where raw != nodata and raw != undetect",
+    "shape": [
+     360,
+     720
+    ],
+    "n_valid": 61527,
+    "n_total": 259200,
+    "valid_fraction": 0.237373,
+    "packbits_sha256": "77503fab43a5c476df4917be47a777adfc8e5454177dae5da38b7265cbd2d8a7",
+    "storage_ref": "radar_archive/processed/dwd/tur/2027/01/01/dwd_tur_20270101T212558Z_VRADH_el4.50.npz"
+   },
+   "files": {
+    "raw_ref": "radar_archive/raw/dwd/tur/2027/01/01/ras07-stqual-vol5minng01_sweeph5onem_vradh_01-2027010121262000-tur-10832-hd5",
+    "raw_url": null,
+    "processed_ref": "radar_archive/processed/dwd/tur/2027/01/01/dwd_tur_20270101T212558Z_VRADH_el4.50.npz",
+    "raw_sha256": "9ecdc6f21e57fea9d1c438cbaa66a22dbdb61bbc9926977c7d720d768ac3ea3b",
+    "raw_bytes": 159341
+   },
+   "license": {
+    "name": "CC BY 4.0 (DWD spatial data services; free open access)",
+    "attribution": "Deutscher Wetterdienst (DWD) Open Data - radar",
+    "source_url": "https://opendata.dwd.de/weather/radar/",
+    "retrieved_at_utc": "2027-01-01T21:42:42Z",
+    "terms_verified_at_utc": "2026-12-31T14:30:00Z"
+   },
+   "created_at": "2027-01-01T21:42:42Z",
+   "event_key": "dwd-tur-20270101T213000Z-bb0e8a"
+  },
+  {
+   "schema_version": "motore_b_archive_manifest_v1",
+   "observation_id": "dwd:tur:20270101T212621Z:VRADH:el3.50",
+   "timestamp_utc": "2027-01-01T21:26:21Z",
+   "timestamp_end_utc": "2027-01-01T21:26:44Z",
+   "source": "dwd",
+   "source_detail": "DWD Open Data sweep_vol_z/sweep_vol_v",
+   "radar": {
+    "radar_id": "tur",
+    "wmo": "10832",
+    "node": "detur",
+    "lat": 48.585379,
+    "lon": 9.782675,
+    "height_m": 767.62
+   },
+   "quantity": "VRADH",
+   "quality": {
+    "gain": 0.003906369212927641,
+    "offset": -128.0,
+    "nodata": 65535.0,
+    "undetect": 0.0,
+    "nyquist": 32.110987203838846,
+    "nyquist_source": "dataset1/how/NI",
+    "wavelength_cm": 5.351831200639808,
+    "prf_hz": 800.0,
+    "n_valid": 72687,
+    "n_total": 259200,
+    "valid_fraction": 0.280428,
+    "value_min": -32.122,
+    "value_max": 32.122,
+    "raw_sha256": "682a37d9ebc897e4d2b61cc54c82d44683dbb9d37b8d9131e86864bf544dbd48",
+    "raw_bytes": 179259
+   },
+   "geometry": {
+    "product": "SCAN",
+    "elevation_deg": 3.4991,
+    "nrays": 360,
+    "nbins": 720,
+    "rstart_m": 0.0,
+    "rscale_m": 250.0,
+    "a1gate": 70,
+    "azimuth_reference": "startazA (legacy) / center(startazA,stopazA) available in processed arrays",
+    "max_range_km": 180.0
+   },
+   "validity_mask": {
+    "definition": "True where raw != nodata and raw != undetect",
+    "shape": [
+     360,
+     720
+    ],
+    "n_valid": 72687,
+    "n_total": 259200,
+    "valid_fraction": 0.280428,
+    "packbits_sha256": "f49d661a935b9c1dadbfb4a7e950704e571859787970f69cc423cf6024fac5f9",
+    "storage_ref": "radar_archive/processed/dwd/tur/2027/01/01/dwd_tur_20270101T212621Z_VRADH_el3.50.npz"
+   },
+   "files": {
+    "raw_ref": "radar_archive/raw/dwd/tur/2027/01/01/ras07-stqual-vol5minng01_sweeph5onem_vradh_02-2027010121264400-tur-10832-hd5",
+    "raw_url": null,
+    "processed_ref": "radar_archive/processed/dwd/tur/2027/01/01/dwd_tur_20270101T212621Z_VRADH_el3.50.npz",
+    "raw_sha256": "682a37d9ebc897e4d2b61cc54c82d44683dbb9d37b8d9131e86864bf544dbd48",
+    "raw_bytes": 179259
+   },
+   "license": {
+    "name": "CC BY 4.0 (DWD spatial data services; free open access)",
+    "attribution": "Deutscher Wetterdienst (DWD) Open Data - radar",
+    "source_url": "https://opendata.dwd.de/weather/radar/",
+    "retrieved_at_utc": "2027-01-01T21:42:42Z",
+    "terms_verified_at_utc": "2026-12-31T14:30:00Z"
+   },
+   "created_at": "2027-01-01T21:42:42Z",
+   "event_key": "dwd-tur-20270101T213000Z-bb0e8a"
+  },
+  {
+   "schema_version": "motore_b_archive_manifest_v1",
+   "observation_id": "dwd:tur:20270101T212644Z:VRADH:el2.50",
+   "timestamp_utc": "2027-01-01T21:26:44Z",
+   "timestamp_end_utc": "2027-01-01T21:27:07Z",
+   "source": "dwd",
+   "source_detail": "DWD Open Data sweep_vol_z/sweep_vol_v",
+   "radar": {
+    "radar_id": "tur",
+    "wmo": "10832",
+    "node": "detur",
+    "lat": 48.585379,
+    "lon": 9.782675,
+    "height_m": 767.62
+   },
+   "quantity": "VRADH",
+   "quality": {
+    "gain": 0.003906369212927641,
+    "offset": -128.0,
+    "nodata": 65535.0,
+    "undetect": 0.0,
+    "nyquist": 32.110987203838846,
+    "nyquist_source": "dataset1/how/NI",
+    "wavelength_cm": 5.351831200639808,
+    "prf_hz": 800.0,
+    "n_valid": 85439,
+    "n_total": 259200,
+    "valid_fraction": 0.329626,
+    "value_min": -32.118,
+    "value_max": 32.122,
+    "raw_sha256": "5c1cb62cd8dd497a26b814197525590e93c249c4c4923aaa3be4e036ab2dc552",
+    "raw_bytes": 202857
+   },
+   "geometry": {
+    "product": "SCAN",
+    "elevation_deg": 2.4994,
+    "nrays": 360,
+    "nbins": 720,
+    "rstart_m": 0.0,
+    "rscale_m": 250.0,
+    "a1gate": 80,
+    "azimuth_reference": "startazA (legacy) / center(startazA,stopazA) available in processed arrays",
+    "max_range_km": 180.0
+   },
+   "validity_mask": {
+    "definition": "True where raw != nodata and raw != undetect",
+    "shape": [
+     360,
+     720
+    ],
+    "n_valid": 85439,
+    "n_total": 259200,
+    "valid_fraction": 0.329626,
+    "packbits_sha256": "6d095d67ccdb4bc042e9965a4914746f7229aa061c4d720a955ee5229e2bf997",
+    "storage_ref": "radar_archive/processed/dwd/tur/2027/01/01/dwd_tur_20270101T212644Z_VRADH_el2.50.npz"
+   },
+   "files": {
+    "raw_ref": "radar_archive/raw/dwd/tur/2027/01/01/ras07-stqual-vol5minng01_sweeph5onem_vradh_03-2027010121270700-tur-10832-hd5",
+    "raw_url": null,
+    "processed_ref": "radar_archive/processed/dwd/tur/2027/01/01/dwd_tur_20270101T212644Z_VRADH_el2.50.npz",
+    "raw_sha256": "5c1cb62cd8dd497a26b814197525590e93c249c4c4923aaa3be4e036ab2dc552",
+    "raw_bytes": 202857
+   },
+   "license": {
+    "name": "CC BY 4.0 (DWD spatial data services; free open access)",
+    "attribution": "Deutscher Wetterdienst (DWD) Open Data - radar",
+    "source_url": "https://opendata.dwd.de/weather/radar/",
+    "retrieved_at_utc": "2027-01-01T21:42:42Z",
+    "terms_verified_at_utc": "2026-12-31T14:30:00Z"
+   },
+   "created_at": "2027-01-01T21:42:42Z",
+   "event_key": "dwd-tur-20270101T213000Z-bb0e8a"
+  },
+  {
+   "schema_version": "motore_b_archive_manifest_v1",
+   "observation_id": "dwd:tur:20270101T212707Z:VRADH:el1.50",
+   "timestamp_utc": "2027-01-01T21:27:07Z",
+   "timestamp_end_utc": "2027-01-01T21:27:30Z",
+   "source": "dwd",
+   "source_detail": "DWD Open Data sweep_vol_z/sweep_vol_v",
+   "radar": {
+    "radar_id": "tur",
+    "wmo": "10832",
+    "node": "detur",
+    "lat": 48.585379,
+    "lon": 9.782675,
+    "height_m": 767.62
+   },
+   "quantity": "VRADH",
+   "quality": {
+    "gain": 0.003906369212927641,
+    "offset": -128.0,
+    "nodata": 65535.0,
+    "undetect": 0.0,
+    "nyquist": 32.110987203838846,
+    "nyquist_source": "dataset1/how/NI",
+    "wavelength_cm": 5.351831200639808,
+    "prf_hz": 800.0,
+    "n_valid": 110891,
+    "n_total": 259200,
+    "valid_fraction": 0.42782,
+    "value_min": -32.122,
+    "value_max": 32.122,
+    "raw_sha256": "4caa7df9d38965ed279fe6d147024e3e1ab894de5f82e9f05f9b32bd9bb9220a",
+    "raw_bytes": 250786
+   },
+   "geometry": {
+    "product": "SCAN",
+    "elevation_deg": 1.4996,
+    "nrays": 360,
+    "nbins": 720,
+    "rstart_m": 0.0,
+    "rscale_m": 250.0,
+    "a1gate": 90,
+    "azimuth_reference": "startazA (legacy) / center(startazA,stopazA) available in processed arrays",
+    "max_range_km": 180.0
+   },
+   "validity_mask": {
+    "definition": "True where raw != nodata and raw != undetect",
+    "shape": [
+     360,
+     720
+    ],
+    "n_valid": 110891,
+    "n_total": 259200,
+    "valid_fraction": 0.42782,
+    "packbits_sha256": "d170e0c68b857b12511a75ab5536e6e64f0d7ce1b0161ab25431fb13ae457f7e",
+    "storage_ref": "radar_archive/processed/dwd/tur/2027/01/01/dwd_tur_20270101T212707Z_VRADH_el1.50.npz"
+   },
+   "files": {
+    "raw_ref": "radar_archive/raw/dwd/tur/2027/01/01/ras07-stqual-vol5minng01_sweeph5onem_vradh_04-2027010121273000-tur-10832-hd5",
+    "raw_url": null,
+    "processed_ref": "radar_archive/processed/dwd/tur/2027/01/01/dwd_tur_20270101T212707Z_VRADH_el1.50.npz",
+    "raw_sha256": "4caa7df9d38965ed279fe6d147024e3e1ab894de5f82e9f05f9b32bd9bb9220a",
+    "raw_bytes": 250786
+   },
+   "license": {
+    "name": "CC BY 4.0 (DWD spatial data services; free open access)",
+    "attribution": "Deutscher Wetterdienst (DWD) Open Data - radar",
+    "source_url": "https://opendata.dwd.de/weather/radar/",
+    "retrieved_at_utc": "2027-01-01T21:42:42Z",
+    "terms_verified_at_utc": "2026-12-31T14:30:00Z"
+   },
+   "created_at": "2027-01-01T21:42:42Z",
+   "event_key": "dwd-tur-20270101T213000Z-bb0e8a"
+  },
+  {
+   "schema_version": "motore_b_archive_manifest_v1",
+   "observation_id": "dwd:tur:20270101T212730Z:VRADH:el0.50",
+   "timestamp_utc": "2027-01-01T21:27:30Z",
+   "timestamp_end_utc": "2027-01-01T21:28:00Z",
+   "source": "dwd",
+   "source_detail": "DWD Open Data sweep_vol_z/sweep_vol_v",
+   "radar": {
+    "radar_id": "tur",
+    "wmo": "10832",
+    "node": "detur",
+    "lat": 48.585379,
+    "lon": 9.782675,
+    "height_m": 767.62
+   },
+   "quantity": "VRADH",
+   "quality": {
+    "gain": 0.003906369212927641,
+    "offset": -128.0,
+    "nodata": 65535.0,
+    "undetect": 0.0,
+    "nyquist": 32.110987203838846,
+    "nyquist_source": "dataset1/how/NI",
+    "wavelength_cm": 5.351831200639808,
+    "prf_hz": 800.0,
+    "n_valid": 138517,
+    "n_total": 259200,
+    "valid_fraction": 0.534402,
+    "value_min": -32.122,
+    "value_max": 32.122,
+    "raw_sha256": "848cedda8732e387f67a910b15b432d58001008579df8cea8e7187b5112977c2",
+    "raw_bytes": 304913
+   },
+   "geometry": {
+    "product": "SCAN",
+    "elevation_deg": 0.4999,
+    "nrays": 360,
+    "nbins": 720,
+    "rstart_m": 0.0,
+    "rscale_m": 250.0,
+    "a1gate": 100,
+    "azimuth_reference": "startazA (legacy) / center(startazA,stopazA) available in processed arrays",
+    "max_range_km": 180.0
+   },
+   "validity_mask": {
+    "definition": "True where raw != nodata and raw != undetect",
+    "shape": [
+     360,
+     720
+    ],
+    "n_valid": 138517,
+    "n_total": 259200,
+    "valid_fraction": 0.534402,
+    "packbits_sha256": "09f0a83495e5a0f74c3b48a687a36263e28efbade62b4074214774773b7ebea1",
+    "storage_ref": "radar_archive/processed/dwd/tur/2027/01/01/dwd_tur_20270101T212730Z_VRADH_el0.50.npz"
+   },
+   "files": {
+    "raw_ref": "radar_archive/raw/dwd/tur/2027/01/01/ras07-stqual-vol5minng01_sweeph5onem_vradh_05-2027010121280000-tur-10832-hd5",
+    "raw_url": null,
+    "processed_ref": "radar_archive/processed/dwd/tur/2027/01/01/dwd_tur_20270101T212730Z_VRADH_el0.50.npz",
+    "raw_sha256": "848cedda8732e387f67a910b15b432d58001008579df8cea8e7187b5112977c2",
+    "raw_bytes": 304913
+   },
+   "license": {
+    "name": "CC BY 4.0 (DWD spatial data services; free open access)",
+    "attribution": "Deutscher Wetterdienst (DWD) Open Data - radar",
+    "source_url": "https://opendata.dwd.de/weather/radar/",
+    "retrieved_at_utc": "2027-01-01T21:42:42Z",
+    "terms_verified_at_utc": "2026-12-31T14:30:00Z"
+   },
+   "created_at": "2027-01-01T21:42:42Z",
+   "event_key": "dwd-tur-20270101T213000Z-bb0e8a"
+  },
+  {
+   "schema_version": "motore_b_archive_manifest_v1",
+   "observation_id": "dwd:tur:20270101T212802Z:VRADH:el8.00",
+   "timestamp_utc": "2027-01-01T21:28:02Z",
+   "timestamp_end_utc": "2027-01-01T21:28:22Z",
+   "source": "dwd",
+   "source_detail": "DWD Open Data sweep_vol_z/sweep_vol_v",
+   "radar": {
+    "radar_id": "tur",
+    "wmo": "10832",
+    "node": "detur",
+    "lat": 48.585379,
+    "lon": 9.782675,
+    "height_m": 767.62
+   },
+   "quantity": "VRADH",
+   "quality": {
+    "gain": 0.003906369212927641,
+    "offset": -128.0,
+    "nodata": 65535.0,
+    "undetect": 0.0,
+    "nyquist": 32.110987203838846,
+    "nyquist_source": "dataset1/how/NI",
+    "wavelength_cm": 5.351831200639808,
+    "prf_hz": 1200.0,
+    "n_valid": 40441,
+    "n_total": 178560,
+    "valid_fraction": 0.226484,
+    "value_min": -32.122,
+    "value_max": 32.118,
+    "raw_sha256": "ac33979df0b8a91c6cbe48b83869fb0f3dc9113d125d63243b5a6af360ac1a21",
+    "raw_bytes": 120849
+   },
+   "geometry": {
+    "product": "SCAN",
+    "elevation_deg": 7.998,
+    "nrays": 360,
+    "nbins": 496,
+    "rstart_m": 0.0,
+    "rscale_m": 250.0,
+    "a1gate": 126,
+    "azimuth_reference": "startazA (legacy) / center(startazA,stopazA) available in processed arrays",
+    "max_range_km": 124.0
+   },
+   "validity_mask": {
+    "definition": "True where raw != nodata and raw != undetect",
+    "shape": [
+     360,
+     496
+    ],
+    "n_valid": 40441,
+    "n_total": 178560,
+    "valid_fraction": 0.226484,
+    "packbits_sha256": "bdd762ee4199f14434acbe8ad89dfd4e8d6fb3a93238d6ce31424cd6b2c4b907",
+    "storage_ref": "radar_archive/processed/dwd/tur/2027/01/01/dwd_tur_20270101T212802Z_VRADH_el8.00.npz"
+   },
+   "files": {
+    "raw_ref": "radar_archive/raw/dwd/tur/2027/01/01/ras07-stqual-vol5minng01_sweeph5onem_vradh_06-2027010121282200-tur-10832-hd5",
+    "raw_url": null,
+    "processed_ref": "radar_archive/processed/dwd/tur/2027/01/01/dwd_tur_20270101T212802Z_VRADH_el8.00.npz",
+    "raw_sha256": "ac33979df0b8a91c6cbe48b83869fb0f3dc9113d125d63243b5a6af360ac1a21",
+    "raw_bytes": 120849
+   },
+   "license": {
+    "name": "CC BY 4.0 (DWD spatial data services; free open access)",
+    "attribution": "Deutscher Wetterdienst (DWD) Open Data - radar",
+    "source_url": "https://opendata.dwd.de/weather/radar/",
+    "retrieved_at_utc": "2027-01-01T21:42:42Z",
+    "terms_verified_at_utc": "2026-12-31T14:30:00Z"
+   },
+   "created_at": "2027-01-01T21:42:42Z",
+   "event_key": "dwd-tur-20270101T213000Z-bb0e8a"
+  },
+  {
+   "schema_version": "motore_b_archive_manifest_v1",
+   "observation_id": "dwd:tur:20270101T212824Z:VRADH:el12.00",
+   "timestamp_utc": "2027-01-01T21:28:24Z",
+   "timestamp_end_utc": "2027-01-01T21:28:36Z",
+   "source": "dwd",
+   "source_detail": "DWD Open Data sweep_vol_z/sweep_vol_v",
+   "radar": {
+    "radar_id": "tur",
+    "wmo": "10832",
+    "node": "detur",
+    "lat": 48.585379,
+    "lon": 9.782675,
+    "height_m": 767.62
+   },
+   "quantity": "VRADH",
+   "quality": {
+    "gain": 0.003906369212927641,
+    "offset": -128.0,
+    "nodata": 65535.0,
+    "undetect": 0.0,
+    "nyquist": 32.24478298385484,
+    "nyquist_source": "dataset1/how/NI",
+    "wavelength_cm": 5.351831200639808,
+    "prf_hz": 2410.0,
+    "n_valid": 27954,
+    "n_total": 86400,
+    "valid_fraction": 0.323542,
+    "value_min": -32.255,
+    "value_max": 32.255,
+    "raw_sha256": "d80d43b33b408179ea082b358200a1a6a71bfdcf589fd4776c9625d3e7a022d6",
+    "raw_bytes": 97647
+   },
+   "geometry": {
+    "product": "SCAN",
+    "elevation_deg": 12.0026,
+    "nrays": 360,
+    "nbins": 240,
+    "rstart_m": 0.0,
+    "rscale_m": 250.0,
+    "a1gate": 162,
+    "azimuth_reference": "startazA (legacy) / center(startazA,stopazA) available in processed arrays",
+    "max_range_km": 60.0
+   },
+   "validity_mask": {
+    "definition": "True where raw != nodata and raw != undetect",
+    "shape": [
+     360,
+     240
+    ],
+    "n_valid": 27954,
+    "n_total": 86400,
+    "valid_fraction": 0.323542,
+    "packbits_sha256": "17113bd857c58f89f5f7781b1469848c6ec29223400ed3265fe6a538f16fa825",
+    "storage_ref": "radar_archive/processed/dwd/tur/2027/01/01/dwd_tur_20270101T212824Z_VRADH_el12.00.npz"
+   },
+   "files": {
+    "raw_ref": "radar_archive/raw/dwd/tur/2027/01/01/ras07-stqual-vol5minng01_sweeph5onem_vradh_07-2027010121283600-tur-10832-hd5",
+    "raw_url": null,
+    "processed_ref": "radar_archive/processed/dwd/tur/2027/01/01/dwd_tur_20270101T212824Z_VRADH_el12.00.npz",
+    "raw_sha256": "d80d43b33b408179ea082b358200a1a6a71bfdcf589fd4776c9625d3e7a022d6",
+    "raw_bytes": 97647
+   },
+   "license": {
+    "name": "CC BY 4.0 (DWD spatial data services; free open access)",
+    "attribution": "Deutscher Wetterdienst (DWD) Open Data - radar",
+    "source_url": "https://opendata.dwd.de/weather/radar/",
+    "retrieved_at_utc": "2027-01-01T21:42:42Z",
+    "terms_verified_at_utc": "2026-12-31T14:30:00Z"
+   },
+   "created_at": "2027-01-01T21:42:42Z",
+   "event_key": "dwd-tur-20270101T213000Z-bb0e8a"
+  },
+  {
+   "schema_version": "motore_b_archive_manifest_v1",
+   "observation_id": "dwd:tur:20270101T212837Z:VRADH:el17.00",
+   "timestamp_utc": "2027-01-01T21:28:37Z",
+   "timestamp_end_utc": "2027-01-01T21:28:49Z",
+   "source": "dwd",
+   "source_detail": "DWD Open Data sweep_vol_z/sweep_vol_v",
+   "radar": {
+    "radar_id": "tur",
+    "wmo": "10832",
+    "node": "detur",
+    "lat": 48.585379,
+    "lon": 9.782675,
+    "height_m": 767.62
+   },
+   "quantity": "VRADH",
+   "quality": {
+    "gain": 0.003906369212927641,
+    "offset": -128.0,
+    "nodata": 65535.0,
+    "undetect": 0.0,
+    "nyquist": 32.24478298385484,
+    "nyquist_source": "dataset1/how/NI",
+    "wavelength_cm": 5.351831200639808,
+    "prf_hz": 2410.0,
+    "n_valid": 21418,
+    "n_total": 86400,
+    "valid_fraction": 0.247894,
+    "value_min": -32.251,
+    "value_max": 32.255,
+    "raw_sha256": "7b46ff3ef8d3587dbb2056f28804a40a14d97b90c8ace249bf29cfe787c3bacb",
+    "raw_bytes": 85397
+   },
+   "geometry": {
+    "product": "SCAN",
+    "elevation_deg": 17.0013,
+    "nrays": 360,
+    "nbins": 240,
+    "rstart_m": 0.0,
+    "rscale_m": 250.0,
+    "a1gate": 199,
+    "azimuth_reference": "startazA (legacy) / center(startazA,stopazA) available in processed arrays",
+    "max_range_km": 60.0
+   },
+   "validity_mask": {
+    "definition": "True where raw != nodata and raw != undetect",
+    "shape": [
+     360,
+     240
+    ],
+    "n_valid": 21418,
+    "n_total": 86400,
+    "valid_fraction": 0.247894,
+    "packbits_sha256": "6cc47670703f8f6fcede5dc517578dc074c5a04ed8fa522764c1f431f539511d",
+    "storage_ref": "radar_archive/processed/dwd/tur/2027/01/01/dwd_tur_20270101T212837Z_VRADH_el17.00.npz"
+   },
+   "files": {
+    "raw_ref": "radar_archive/raw/dwd/tur/2027/01/01/ras07-stqual-vol5minng01_sweeph5onem_vradh_08-2027010121284900-tur-10832-hd5",
+    "raw_url": null,
+    "processed_ref": "radar_archive/processed/dwd/tur/2027/01/01/dwd_tur_20270101T212837Z_VRADH_el17.00.npz",
+    "raw_sha256": "7b46ff3ef8d3587dbb2056f28804a40a14d97b90c8ace249bf29cfe787c3bacb",
+    "raw_bytes": 85397
+   },
+   "license": {
+    "name": "CC BY 4.0 (DWD spatial data services; free open access)",
+    "attribution": "Deutscher Wetterdienst (DWD) Open Data - radar",
+    "source_url": "https://opendata.dwd.de/weather/radar/",
+    "retrieved_at_utc": "2027-01-01T21:42:42Z",
+    "terms_verified_at_utc": "2026-12-31T14:30:00Z"
+   },
+   "created_at": "2027-01-01T21:42:42Z",
+   "event_key": "dwd-tur-20270101T213000Z-bb0e8a"
+  },
+  {
+   "schema_version": "motore_b_archive_manifest_v1",
+   "observation_id": "dwd:tur:20270101T212850Z:VRADH:el25.00",
+   "timestamp_utc": "2027-01-01T21:28:50Z",
+   "timestamp_end_utc": "2027-01-01T21:29:02Z",
+   "source": "dwd",
+   "source_detail": "DWD Open Data sweep_vol_z/sweep_vol_v",
+   "radar": {
+    "radar_id": "tur",
+    "wmo": "10832",
+    "node": "detur",
+    "lat": 48.585379,
+    "lon": 9.782675,
+    "height_m": 767.62
+   },
+   "quantity": "VRADH",
+   "quality": {
+    "gain": 0.003906369212927641,
+    "offset": -128.0,
+    "nodata": 65535.0,
+    "undetect": 0.0,
+    "nyquist": 32.24478298385484,
+    "nyquist_source": "dataset1/how/NI",
+    "wavelength_cm": 5.351831200639808,
+    "prf_hz": 2410.0,
+    "n_valid": 15781,
+    "n_total": 86400,
+    "valid_fraction": 0.18265,
+    "value_min": -32.251,
+    "value_max": 32.255,
+    "raw_sha256": "076c1174e761bd1daa5861be2891917ff2fc40461a68162edf899138fea60f05",
+    "raw_bytes": 75428
+   },
+   "geometry": {
+    "product": "SCAN",
+    "elevation_deg": 24.9994,
+    "nrays": 360,
+    "nbins": 240,
+    "rstart_m": 0.0,
+    "rscale_m": 250.0,
+    "a1gate": 246,
+    "azimuth_reference": "startazA (legacy) / center(startazA,stopazA) available in processed arrays",
+    "max_range_km": 60.0
+   },
+   "validity_mask": {
+    "definition": "True where raw != nodata and raw != undetect",
+    "shape": [
+     360,
+     240
+    ],
+    "n_valid": 15781,
+    "n_total": 86400,
+    "valid_fraction": 0.18265,
+    "packbits_sha256": "9ce3a262d30ffa849a4cb00526987a2fc00b4193461807d25fe092f7981e8ba4",
+    "storage_ref": "radar_archive/processed/dwd/tur/2027/01/01/dwd_tur_20270101T212850Z_VRADH_el25.00.npz"
+   },
+   "files": {
+    "raw_ref": "radar_archive/raw/dwd/tur/2027/01/01/ras07-stqual-vol5minng01_sweeph5onem_vradh_09-2027010121290200-tur-10832-hd5",
+    "raw_url": null,
+    "processed_ref": "radar_archive/processed/dwd/tur/2027/01/01/dwd_tur_20270101T212850Z_VRADH_el25.00.npz",
+    "raw_sha256": "076c1174e761bd1daa5861be2891917ff2fc40461a68162edf899138fea60f05",
+    "raw_bytes": 75428
+   },
+   "license": {
+    "name": "CC BY 4.0 (DWD spatial data services; free open access)",
+    "attribution": "Deutscher Wetterdienst (DWD) Open Data - radar",
+    "source_url": "https://opendata.dwd.de/weather/radar/",
+    "retrieved_at_utc": "2027-01-01T21:42:42Z",
+    "terms_verified_at_utc": "2026-12-31T14:30:00Z"
+   },
+   "created_at": "2027-01-01T21:42:42Z",
+   "event_key": "dwd-tur-20270101T213000Z-bb0e8a"
+  }
+ ]
+}
