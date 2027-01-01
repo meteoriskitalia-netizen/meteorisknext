@@ -51,6 +51,23 @@
    "selected_as_experimental_champion": false,
    "metadata_file": "models/continuous/nowcast/nowcast_cont-20270101T044200Z/metadata.json",
    "test_used_for_selection": false
+  },
+  {
+   "model_version": "nowcast_cont-20270101T105149Z",
+   "engine": "nowcast_ml",
+   "created_at": "2027-01-01T10:51:49Z",
+   "status": "EXPERIMENTAL",
+   "level": 1,
+   "active": false,
+   "promoted": false,
+   "checkpoint": "models/continuous/nowcast/nowcast_cont-20270101T105149Z/model.npz",
+   "checkpoint_sha256": "41c5075f929ac7f5a8b3360b75551410a1e7d4c980fc3d771f74df3a6ecfbb02",
+   "checkpoint_bytes": 306029,
+   "parent_version": "nowcast_ml_real-20261231T152909Z",
+   "decision": "keep_current_experimental",
+   "selected_as_experimental_champion": false,
+   "metadata_file": "models/continuous/nowcast/nowcast_cont-20270101T105149Z/metadata.json",
+   "test_used_for_selection": false
   }
  ]
 }
