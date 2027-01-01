@@ -753,9 +753,25 @@ def main(argv=None):
                     help="reset the evaluation state and re-evaluate requested days with the current checkpoint when stored days belong to another model version")
     ap.add_argument("--no-state-save", action="store_true")
     ap.add_argument("--quiet", action="store_true")
+    ap.add_argument("--full-shards", default="", help="REAL_RADAR_FULL day-shards dir: full-territory all-frames evaluation (full_grid, 6600 tiles)")
+    ap.add_argument("--full-splits", default="val,test,extra")
+    ap.add_argument("--full-stride", type=int, default=6)
+    ap.add_argument("--full-offset", type=int, default=0)
+    ap.add_argument("--full-chunk-tiles", type=int, default=512)
+    ap.add_argument("--full-max-issues-per-day", type=int, default=None)
     args = ap.parse_args(argv)
     root = Path(args.root).resolve()
     log = None if args.quiet else (lambda *a: print(*a, flush=True))
+    if args.full_shards:
+        # Full-territory (land+sea, 6600 tiles) + all-frames mode -> new output
+        # (metrics/nowcast_ml_italia_full.json); never overwrites the old
+        # land-only metrics/nowcast_ml_italia.json.
+        from engines.nowcast_ml import full_territory as FT
+        FT.run_eval_file(root, Path(args.full_shards).resolve(), args.grid, args.model, args.out,
+                         splits=args.full_splits, stride=args.full_stride, offset=args.full_offset,
+                         chunk_tiles=args.full_chunk_tiles, max_issues_per_day=args.full_max_issues_per_day,
+                         log=print if log is None else log)
+        return 0
 
     grid_path = root / args.grid
     grid = load_grid(grid_path)

@@ -1,0 +1,128 @@
+name: Nowcast ML FULL territory + all frames (Engine A, EXPERIMENTAL)
+
+# Mandato full-territory + tutti i frame + contesto RainViewer:
+# - copertura INTERA griglia SRI 1400x1200 (terra + mare): 6.600 tile 16x16 km
+#   (data/nowcast_ml/full_grid.npz), non solo i 2.610 tile di terra;
+# - tutti i frame SRI ogni 5 minuti (fino a 288/giorno) dagli shard giornalieri
+#   `full/YYYY-MM-DD.npz` sul branch orphan radar-archive (mai frame su main);
+# - training in streaming su tutti i giorni di train (53 split + 2 extra
+#   RainViewer): ogni issue (slot 5-min) usa un sottoinsieme uniforme casuale
+#   di tile da TUTTI i 6.600 (nessuna area esclusa); ogni frame e ogni tile
+#   partecipano; nessuna materializzazione del dataset (~1.5 TB evitati);
+# - checkpoint EXPERIMENTAL immutabile in
+#   models/nowcast_ml/experimental/full_territory/<versione>/ (nessuna
+#   promozione, nessuna modifica ai checkpoint esistenti);
+# - valutazione full-grid (terra/mare) -> metrics/nowcast_ml_italia_full.json.
+# Solo workflow_dispatch: nessun training pianificato.
+
+on:
+  workflow_dispatch:
+    inputs:
+      epochs:
+        description: "Epoche (una passata = tutti i frame di tutti i giorni di train)"
+        required: false
+        default: "1"
+      batch_tiles:
+        description: "Tile per issue (sottoinsieme uniforme da 6600)"
+        required: false
+        default: "128"
+      lr:
+        description: "Learning rate Adam"
+        required: false
+        default: "0.001"
+      stride:
+        description: "Valutazione: un issue ogni N slot da 5 min (12 = ogni 60 min)"
+        required: false
+        default: "12"
+      eval_splits:
+        description: "Split da valutare (val,test,extra)"
+        required: false
+        default: "val,test,extra"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ml-train-shared
+  cancel-in-progress: false
+
+jobs:
+  full-territory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: Run test suite (block commit on regressions)
+        run: python -m pytest tests -q
+
+      - name: Fetch full-territory day shards from orphan branch (never on main)
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth 1 origin refs/heads/radar-archive:refs/remotes/origin/radar-archive
+          rm -rf /tmp/radar_full
+          git worktree add --detach /tmp/radar_full origin/radar-archive
+          ls /tmp/radar_full/full/*.npz | wc -l
+          du -sh /tmp/radar_full/full
+
+      - name: Train FULL territory + all frames (EXPERIMENTAL, no promotion)
+        env:
+          EPOCHS: ${{ github.event.inputs.epochs || '1' }}
+          BATCH_TILES: ${{ github.event.inputs.batch_tiles || '128' }}
+          LR: ${{ github.event.inputs.lr || '0.001' }}
+        run: |
+          set -euo pipefail
+          python -m engines.nowcast_ml.full_territory train --root . \
+            --shards-dir /tmp/radar_full/full \
+            --grid data/nowcast_ml/full_grid.npz \
+            --epochs "${EPOCHS}" --batch-tiles "${BATCH_TILES}" --lr "${LR}" \
+            --init models/nowcast_ml/experimental/real_radar/nowcast_ml_real-20261231T152909Z/variants/arch_small_32_16.npz \
+            --include-extra-rv --save
+
+      - name: Evaluate FULL grid land+sea (eval_italia --full-shards)
+        env:
+          STRIDE: ${{ github.event.inputs.stride || '12' }}
+          SPLITS: ${{ github.event.inputs.eval_splits || 'val,test,extra' }}
+        run: |
+          set -euo pipefail
+          CKPT="$(ls -dt models/nowcast_ml/experimental/full_territory/nowcast_ml_full-*/ | head -1)model.npz"
+          echo "checkpoint: ${CKPT}"
+          python -m engines.nowcast_ml.eval_italia --root . \
+            --grid data/nowcast_ml/full_grid.npz \
+            --model "${CKPT}" \
+            --full-shards /tmp/radar_full/full \
+            --full-splits "${SPLITS}" --full-stride "${STRIDE}" \
+            --out metrics/nowcast_ml_italia_full.json
+
+      - name: Commit experimental checkpoint and metrics (no promotion)
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "actions@users.noreply.github.com"
+          git add models/nowcast_ml/experimental/full_territory metrics/nowcast_ml_full metrics/nowcast_ml_italia_full.json
+          if git diff --cached --quiet; then
+            echo "no changes"
+            exit 0
+          fi
+          git commit -m "train(nowcast_ml): FULL territory all-frames experimental $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3 4 5; do
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            git pull --rebase --autostash origin main
+          done
+          echo "push failed after retries" >&2
+          exit 1
