@@ -823,8 +823,13 @@ def build_production_comparison(prod_doc, verification_json_path, source_note=No
     slot_set = set(slot_counts.keys())
     our_leads = set()
     for r in prod_doc.get("leads", []):
-        if any((r.get("scopes") or {}).get(sc, {}).get("n_pixels", 0) > 0 for sc in SCOPES):
+        scopes = r.get("scopes") or {}
+        if any((scopes.get(sc) or {}).get("n_pixels", 0) > 0 or (scopes.get(sc) or {}).get("mse_model_q") is not None
+               for sc in SCOPES):
             our_leads.add(str(int(r["lead_min"])))
+    for scd in slot_counts.values():
+        if isinstance(scd, dict):
+            our_leads.update(str(k) for k in scd.keys())
     ours_thr = set(str(float(t)) for t in prod_doc.get("thresholds_mmh", []))
     variants = ("orog", "no_orog")
     agg = {(v, l, t): [0] * 6 for v in variants for l in our_leads for t in ours_thr}
