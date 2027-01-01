@@ -1,19 +1,27 @@
 name: Nowcast ML FULL territory + all frames (Engine A, EXPERIMENTAL)
 
-# Mandato full-territory + tutti i frame + contesto RainViewer:
+# Mandato full-territory + tutti i frame + contesto RainViewer + multi-epoca:
 # - copertura INTERA griglia SRI 1400x1200 (terra + mare): 6.600 tile 16x16 km
 #   (data/nowcast_ml/full_grid.npz), non solo i 2.610 tile di terra;
 # - tutti i frame SRI ogni 5 minuti (fino a 288/giorno) dagli shard giornalieri
-#   `full/YYYY-MM-DD.npz` sul branch orphan radar-archive (mai frame su main);
+#   `full/YYYY-MM-DD.npz` sul branch orphan radar-full-archive (mai frame su main);
 # - training in streaming su tutti i giorni di train (53 split + 2 extra
 #   RainViewer): ogni issue (slot 5-min) usa un sottoinsieme uniforme casuale
 #   di tile da TUTTI i 6.600 (nessuna area esclusa); ogni frame e ogni tile
 #   partecipano; nessuna materializzazione del dataset (~1.5 TB evitati);
+# - selezione su VALIDATION dopo ogni epoca (criterio pre-dichiarato:
+#   skill_mean_leads_all su tutti i 6600 tile); il TEST non e' mai usato per
+#   selezionare; il test viene valutato una sola volta alla fine;
 # - checkpoint EXPERIMENTAL immutabile in
 #   models/nowcast_ml/experimental/full_territory/<versione>/ (nessuna
 #   promozione, nessuna modifica ai checkpoint esistenti);
-# - valutazione full-grid (terra/mare) -> metrics/nowcast_ml_italia_full.json.
+# - valutazione completa full-grid (terra/mare, 6 soglie, FSS, bootstrap per
+#   giorno) -> metrics/nowcast_ml_italia_full_v2.json (il vecchio
+#   metrics/nowcast_ml_italia_full.json non viene sovrascritto).
 # Solo workflow_dispatch: nessun training pianificato.
+# Nota costi: 4 epoche in locale (20 thread) ~2h; su runner 4 vCPU puo'
+# avvicinarsi al timeout di 360 min. Il run registrato della 1.2 e' stato
+# eseguito in locale (vedi work_mnext_full_epochs/REPORT.md).
 
 on:
   workflow_dispatch:
@@ -21,23 +29,31 @@ on:
       epochs:
         description: "Epoche (una passata = tutti i frame di tutti i giorni di train)"
         required: false
-        default: "1"
+        default: "4"
       batch_tiles:
         description: "Tile per issue (sottoinsieme uniforme da 6600)"
         required: false
         default: "128"
       lr:
-        description: "Learning rate Adam"
+        description: "Learning rate Adam (costante, nessuno schedule)"
         required: false
         default: "0.001"
-      stride:
-        description: "Valutazione: un issue ogni N slot da 5 min (12 = ogni 60 min)"
+      val_stride:
+        description: "Selezione validation: un issue ogni N slot da 5 min (96 = 3/giorno)"
         required: false
-        default: "12"
-      eval_splits:
-        description: "Split da valutare (val,test,extra)"
+        default: "96"
+      test_stride:
+        description: "Valutazione test completa: un issue ogni N slot da 5 min (24 = 12/giorno)"
         required: false
-        default: "val,test,extra"
+        default: "24"
+      fss:
+        description: "Calcola FSS su 1 issue/giorno (true/false)"
+        required: false
+        default: "true"
+      commit_result:
+        description: "Commit/push checkpoint e metriche su main (true/false; false = solo misura)"
+        required: false
+        default: "true"
 
 permissions:
   contents: write
@@ -49,7 +65,7 @@ concurrency:
 jobs:
   full-territory:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 360
     steps:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -67,57 +83,98 @@ jobs:
         run: pip install -r requirements.txt -r requirements-dev.txt
 
       - name: Run test suite (block commit on regressions)
+        timeout-minutes: 15
         run: python -m pytest tests -q
 
       - name: Fetch full-territory day shards from orphan branch (never on main)
+        timeout-minutes: 25
         run: |
           set -euo pipefail
-          git fetch --no-tags --depth 1 origin refs/heads/radar-archive:refs/remotes/origin/radar-archive
+          echo "fetch_start_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          T0=$(date +%s)
+          git fetch --no-tags --depth 1 origin refs/heads/radar-full-archive:refs/remotes/origin/radar-full-archive
           rm -rf /tmp/radar_full
-          git worktree add --detach /tmp/radar_full origin/radar-archive
+          git worktree add --detach /tmp/radar_full origin/radar-full-archive
+          T1=$(date +%s)
+          echo "fetch_elapsed_s=$((T1-T0))"
           ls /tmp/radar_full/full/*.npz | wc -l
+          du -sb /tmp/radar_full/full
           du -sh /tmp/radar_full/full
+          du -sh .git
+          git count-objects -vH
+          echo "fetch_end_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
-      - name: Train FULL territory + all frames (EXPERIMENTAL, no promotion)
+      - name: Train FULL territory + all frames, select best epoch on validation (EXPERIMENTAL, no promotion)
+        timeout-minutes: 300
         env:
-          EPOCHS: ${{ github.event.inputs.epochs || '1' }}
+          EPOCHS: ${{ github.event.inputs.epochs || '4' }}
           BATCH_TILES: ${{ github.event.inputs.batch_tiles || '128' }}
           LR: ${{ github.event.inputs.lr || '0.001' }}
+          VAL_STRIDE: ${{ github.event.inputs.val_stride || '96' }}
         run: |
           set -euo pipefail
-          python -m engines.nowcast_ml.full_territory train --root . \
+          rm -rf /tmp/epoch_snapshots
+          TIME_BIN=""
+          if [ -x /usr/bin/time ]; then TIME_BIN="/usr/bin/time -v"; fi
+          echo "train_start_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          $TIME_BIN python -u -m engines.nowcast_ml.full_territory train --root . \
             --shards-dir /tmp/radar_full/full \
             --grid data/nowcast_ml/full_grid.npz \
-            --epochs "${EPOCHS}" --batch-tiles "${BATCH_TILES}" --lr "${LR}" \
+            --epochs "${EPOCHS}" --batch-tiles "${BATCH_TILES}" --lr "${LR}" --seed 20261230 \
             --init models/nowcast_ml/experimental/real_radar/nowcast_ml_real-20261231T152909Z/variants/arch_small_32_16.npz \
-            --include-extra-rv --save
+            --include-extra-rv --select-on-val --val-stride "${VAL_STRIDE}" --val-offset 0 \
+            --snapshot-dir /tmp/epoch_snapshots --save
+          echo "train_end_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
-      - name: Evaluate FULL grid land+sea (eval_italia --full-shards)
+      - name: Evaluate FULL grid land+sea, complete metrics v2 (6 thresholds, FSS, day bootstrap)
+        timeout-minutes: 45
         env:
-          STRIDE: ${{ github.event.inputs.stride || '12' }}
-          SPLITS: ${{ github.event.inputs.eval_splits || 'val,test,extra' }}
+          TEST_STRIDE: ${{ github.event.inputs.test_stride || '24' }}
+          FSS: ${{ github.event.inputs.fss || 'true' }}
         run: |
           set -euo pipefail
           CKPT="$(ls -dt models/nowcast_ml/experimental/full_territory/nowcast_ml_full-*/ | head -1)model.npz"
           echo "checkpoint: ${CKPT}"
-          python -m engines.nowcast_ml.eval_italia --root . \
-            --grid data/nowcast_ml/full_grid.npz \
-            --model "${CKPT}" \
-            --full-shards /tmp/radar_full/full \
-            --full-splits "${SPLITS}" --full-stride "${STRIDE}" \
-            --out metrics/nowcast_ml_italia_full.json
+          sha256sum "${CKPT}"
+          FSS_ARGS=""
+          if [ "${FSS}" = "true" ]; then FSS_ARGS="--fss --fss-issues-per-day 1 --fss-scales 5,20"; fi
+          TIME_BIN=""
+          if [ -x /usr/bin/time ]; then TIME_BIN="/usr/bin/time -v"; fi
+          echo "eval_start_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          $TIME_BIN python -u -m engines.nowcast_ml.full_metrics eval --root . \
+            --shards-dir /tmp/radar_full/full \
+            --grid data/nowcast_ml/full_grid.npz --model "${CKPT}" --splits test \
+            --stride "${TEST_STRIDE}" --offset 0 --workers 2 ${FSS_ARGS} \
+            --out metrics/nowcast_ml_italia_full_v2.json
+          echo "eval_end_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          python - <<'PY'
+          import json
+          d = json.load(open("metrics/nowcast_ml_italia_full_v2.json", encoding="utf-8"))
+          s = d["periods"]["selected"]
+          print("eval_summary model=", d["model"]["model_version"], "sha=", d["model"]["checkpoint_sha256"],
+                "days=", s.get("n_days"), "issues=", s.get("n_issues"), "elapsed_s=", s.get("elapsed_s"))
+          for sc in ("all", "land", "sea"):
+              a = s["aggregate"][sc]
+              print("eval_summary", sc, "skill_mean_leads=", a.get("skill_mean_leads"),
+                    "mse=", a.get("mse_model_q_mean_leads"), "pers=", a.get("mse_persistence_q_mean_leads"),
+                    "csi0.5=", a["thresholds"]["0.5"]["model"].get("csi_mean_leads"),
+                    "csi2=", a["thresholds"]["2.0"]["model"].get("csi_mean_leads"),
+                    "csi5=", a["thresholds"]["5.0"]["model"].get("csi_mean_leads"))
+          PY
 
       - name: Commit experimental checkpoint and metrics (no promotion)
+        if: ${{ github.event.inputs.commit_result != 'false' }}
+        timeout-minutes: 15
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "actions@users.noreply.github.com"
-          git add models/nowcast_ml/experimental/full_territory metrics/nowcast_ml_full metrics/nowcast_ml_italia_full.json
+          git add models/nowcast_ml/experimental/full_territory metrics/nowcast_ml_full metrics/nowcast_ml_italia_full_v2.json
           if git diff --cached --quiet; then
             echo "no changes"
             exit 0
           fi
-          git commit -m "train(nowcast_ml): FULL territory all-frames experimental $(date -u +%Y-%m-%dT%H:%MZ)"
+          git commit -m "train(nowcast_ml): FULL territory multi-epoch validation-selected experimental $(date -u +%Y-%m-%dT%H:%MZ)"
           for i in 1 2 3 4 5; do
             if git push origin HEAD:main; then
               exit 0

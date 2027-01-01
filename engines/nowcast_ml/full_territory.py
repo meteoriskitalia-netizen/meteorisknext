@@ -30,6 +30,7 @@ import bisect
 import datetime as dt
 import json
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -167,9 +168,68 @@ def load_init_model(init_path=None, seed=ML.DEFAULT_SEED, hidden=(32, 16)):
     return ML.MultiLeadMLP(seed=seed, hidden=tuple(hidden)), "he_init_%dx%d" % tuple(hidden), {}
 
 
+def save_epoch_snapshot(snapshot_dir, epoch, model, extra_meta=None):
+    """Save a local (not committed) per-epoch snapshot used for validation selection."""
+    d = Path(snapshot_dir)
+    d.mkdir(parents=True, exist_ok=True)
+    fn = "epoch_%02d.npz" % int(epoch)
+    p = d / fn
+    meta = {"epoch": int(epoch), "snapshot_role": "local_epoch_validation_selection"}
+    if extra_meta:
+        meta.update(extra_meta)
+    ML.save_weights(p, model, metadata=meta)
+    return {"file": fn, "sha256": sha256_file(p), "bytes": p.stat().st_size}
+
+
+def summarize_eval_compact(res):
+    """Compact validation digest from evaluate_days() output (used for epoch selection)."""
+    agg = res.get("aggregate") or {}
+    out = {"n_days": res.get("n_days"), "n_issues": res.get("n_issues"),
+           "elapsed_s": res.get("elapsed_s"), "scopes": {}}
+    for sc in SCOPES:
+        a = agg.get(sc) or {}
+        out["scopes"][sc] = {
+            "skill_mean_leads": a.get("skill_mean_leads"),
+            "mse_model_q_mean_leads": a.get("mse_model_q_mean_leads"),
+            "mse_persistence_q_mean_leads": a.get("mse_persistence_q_mean_leads"),
+            "mae_model_q_mean_leads": a.get("mae_model_q_mean_leads"),
+            "mae_persistence_q_mean_leads": a.get("mae_persistence_q_mean_leads"),
+            "csi_mean_leads": a.get("csi_mean_leads"),
+        }
+    out["skill_mean_leads_all"] = out["scopes"]["all"].get("skill_mean_leads")
+    out["skill_mean_leads_land"] = out["scopes"]["land"].get("skill_mean_leads")
+    out["skill_mean_leads_sea"] = out["scopes"]["sea"].get("skill_mean_leads")
+    for sc in SCOPES:
+        out["leads_skill_%s" % sc] = [
+            [int(l.get("lead_min")), (l.get(sc) or {}).get("skill_vs_persistence")]
+            for l in res.get("leads", [])
+        ]
+    return out
+
+
+def pick_best_epoch(epoch_records):
+    """Select the epoch with the highest pre-declared validation criterion.
+
+    Criterion (fixed before any test evaluation): validation skill_mean_leads on
+    ALL valid pixels (all 6600 tiles) = 1 - mean_leads(MSE_model_q) /
+    mean_leads(MSE_persistence_q). Ties -> earliest epoch.
+    """
+    best = None
+    best_val = None
+    for rec in epoch_records:
+        val = (rec.get("validation") or {}).get("skill_mean_leads_all")
+        if val is None:
+            continue
+        val = float(val)
+        if best is None or val > best_val:
+            best, best_val = rec, val
+    return best
+
+
 def train_full(root, shards_dir, grid_path, train_days, epochs=1, batch_tiles=256, lr=1e-3,
                seed=ML.DEFAULT_SEED, init_path=None, max_issues=None, pixel_alpha=0.0,
-               lead_weights=None, log=None, hidden=(32, 16)):
+               lead_weights=None, log=None, hidden=(32, 16), epoch_callback=None,
+               snapshot_dir=None):
     log = log or (lambda *a: None)
     root = Path(root)
     grid = FS.load_full_grid(grid_path)
@@ -269,6 +329,22 @@ def train_full(root, shards_dir, grid_path, train_days, epochs=1, batch_tiles=25
         log("epoch %d: issues=%d samples=%d loss=%.6f tiles_covered=%d/%d min_per_tile=%d frames_used=%d/%d time=%.1fs" % (
             ep + 1, ep_issues, ep_samples, ep_rec["mean_loss"], ep_rec["tiles_covered"], N_TILES,
             ep_rec["tiles_per_tile_min"], frames_any, frames_total, ep_rec["elapsed_s"]))
+        ep_rec["cumulative_s"] = round(time.time() - t_start, 1)
+        if snapshot_dir is not None:
+            snap = save_epoch_snapshot(snapshot_dir, ep + 1, model)
+            ep_rec["snapshot_file"] = snap["file"]
+            ep_rec["snapshot_sha256"] = snap["sha256"]
+            ep_rec["snapshot_bytes"] = snap["bytes"]
+        if epoch_callback is not None:
+            vinfo = epoch_callback(ep + 1, model, ep_rec)
+            if vinfo:
+                ep_rec["validation"] = vinfo
+                log("epoch %d validation: skill_all=%s skill_land=%s skill_sea=%s mse=%s pers=%s issues=%s time=%.1fs" % (
+                    ep + 1, vinfo.get("skill_mean_leads_all"), vinfo.get("skill_mean_leads_land"),
+                    vinfo.get("skill_mean_leads_sea"),
+                    (vinfo.get("scopes") or {}).get("all", {}).get("mse_model_q_mean_leads"),
+                    (vinfo.get("scopes") or {}).get("all", {}).get("mse_persistence_q_mean_leads"),
+                    vinfo.get("n_issues"), float(vinfo.get("eval_elapsed_s") or 0.0)))
     info = {"epochs": history, "total_issues": issue_counter,
             "total_samples": int(sum(e["samples"] for e in history)),
             "elapsed_s": round(time.time() - t_start, 1),
@@ -277,7 +353,13 @@ def train_full(root, shards_dir, grid_path, train_days, epochs=1, batch_tiles=25
             "pixel_alpha": float(pixel_alpha), "lead_weights": [float(x) for x in lw.ravel()],
             "tile_selection": "deterministic uniform random subset from ALL 6600 tiles per issue (no exclusion)",
             "issue_policy": "all 5-min slots T with T-10,T-5,T present and >=1 target T+5..T+60 (day-local)",
-            "grid_tiles": N_TILES}
+            "grid_tiles": N_TILES,
+            "val_selection_metric": "val_skill_mean_leads_all" if epoch_callback is not None else None}
+    if epoch_callback is not None:
+        best = pick_best_epoch(history)
+        info["val_selection_criterion"] = ("validation skill_mean_leads_all = 1 - mean_leads(MSE_model_q)/"
+                                           "mean_leads(MSE_persistence_q) over all 6600 tiles; ties -> earliest epoch")
+        info["best_validation_epoch"] = int(best["epoch"]) if best else None
     return model, info
 
 
@@ -666,10 +748,101 @@ def cmd_train(args):
     log("train days=%d (%d split train + %d extra_rv) epochs=%d batch_tiles=%d lr=%g init=%s" % (
         len(train_days), len(splits["train"]), len(train_days) - len(splits["train"]),
         args.epochs, args.batch_tiles, args.lr, args.init))
+    select_on_val = bool(getattr(args, "select_on_val", False))
+    epoch_callback = None
+    snapshot_dir = None
+    val_days = list(splits["val"])
+    if select_on_val:
+        if not val_days:
+            raise SystemExit("--select-on-val requires validation days with shards in %s" % shards_dir)
+        if getattr(args, "val_days", ""):
+            wanted = [d for d in args.val_days.split(",") if d in val_days]
+            if not wanted:
+                raise SystemExit("--val-days selected no validation day")
+            val_days = wanted
+        if getattr(args, "snapshot_dir", ""):
+            snapshot_dir = Path(args.snapshot_dir).resolve()
+        else:
+            snapshot_dir = Path(tempfile.mkdtemp(prefix="mnext_full_epochs_"))
+        snapshot_dir.mkdir(parents=True, exist_ok=True)
+        val_stride = int(getattr(args, "val_stride", 96))
+        val_offset = int(getattr(args, "val_offset", 0))
+        rv_val = prepare_rv(root)
+        log("validation selection: split=val days=%d stride=%d offset=%d snapshots=%s" % (
+            len(val_days), val_stride, val_offset, snapshot_dir))
+
+        def _val_cb(ep, _model, _ep_rec):
+            t0 = time.time()
+            res = evaluate_days(root, shards_dir, grid_path, _model, val_days, stride=val_stride,
+                                offset=val_offset, rv=rv_val, log=None)
+            comp = summarize_eval_compact(res)
+            comp["eval_elapsed_s"] = round(time.time() - t0, 1)
+            comp["stride"] = val_stride
+            comp["offset"] = val_offset
+            comp["n_days_expected"] = len(val_days)
+            return comp
+
+        epoch_callback = _val_cb
     model, info = train_full(
         root, shards_dir, grid_path, train_days, epochs=args.epochs, batch_tiles=args.batch_tiles,
         lr=args.lr, seed=args.seed, init_path=(root / args.init if args.init and not Path(args.init).is_absolute() else args.init),
-        max_issues=args.max_issues, pixel_alpha=args.pixel_alpha, log=log)
+        max_issues=args.max_issues, pixel_alpha=args.pixel_alpha, log=log,
+        epoch_callback=epoch_callback, snapshot_dir=snapshot_dir)
+    selection = None
+    if select_on_val:
+        best = pick_best_epoch(info["epochs"])
+        if best is None:
+            raise SystemExit("validation selection failed: no epoch has a validation score")
+        best_ep = int(best["epoch"])
+        snap_path = snapshot_dir / best["snapshot_file"]
+        best_model, _ = ML.load_weights(snap_path)
+        if tuple(best_model.hidden) != tuple(model.hidden):
+            raise SystemExit("snapshot hidden mismatch")
+        model.weights = best_model.weights
+        model.hidden = best_model.hidden
+        selection = {
+            "criterion": ("max validation skill_mean_leads_all = 1 - mean_leads(MSE_model_q)/"
+                          "mean_leads(MSE_persistence_q) over all 6600 tiles (all valid pixels); "
+                          "pre-declared before any test evaluation"),
+            "selection_split": "val",
+            "test_used_for_selection": False,
+            "test_never_evaluated_during_training": True,
+            "val_days": val_days,
+            "val_schedule": {"stride": int(getattr(args, "val_stride", 96)),
+                             "offset": int(getattr(args, "val_offset", 0)),
+                             "issues_per_day": None,
+                             "n_issues": (best.get("validation") or {}).get("n_issues")},
+            "selected_epoch": best_ep,
+            "selected_validation_skill_all": (best.get("validation") or {}).get("skill_mean_leads_all"),
+            "selected_validation_skill_land": (best.get("validation") or {}).get("skill_mean_leads_land"),
+            "selected_validation_skill_sea": (best.get("validation") or {}).get("skill_mean_leads_sea"),
+            "selected_snapshot_file": best.get("snapshot_file"),
+            "selected_snapshot_sha256": best.get("snapshot_sha256"),
+            "tie_break": "earliest epoch on exact tie",
+            "curve": [{
+                "epoch": int(e["epoch"]),
+                "val_skill_mean_leads_all": (e.get("validation") or {}).get("skill_mean_leads_all"),
+                "val_skill_mean_leads_land": (e.get("validation") or {}).get("skill_mean_leads_land"),
+                "val_skill_mean_leads_sea": (e.get("validation") or {}).get("skill_mean_leads_sea"),
+                "val_mse_model_q_mean_leads": ((e.get("validation") or {}).get("scopes") or {}).get("all", {}).get("mse_model_q_mean_leads"),
+                "val_mse_persistence_q_mean_leads": ((e.get("validation") or {}).get("scopes") or {}).get("all", {}).get("mse_persistence_q_mean_leads"),
+                "train_mean_loss": e.get("mean_loss"),
+                "epoch_elapsed_s": e.get("elapsed_s"),
+                "cumulative_s": e.get("cumulative_s"),
+                "val_elapsed_s": (e.get("validation") or {}).get("eval_elapsed_s"),
+                "snapshot_sha256": e.get("snapshot_sha256"),
+            } for e in info["epochs"]],
+            "snapshots_local_name": snapshot_dir.name,
+            "snapshot_files_committed": False,
+            "no_lr_schedule": True,
+            "no_early_stopping": True,
+        }
+        info["selection"] = selection
+        info["selected_epoch"] = best_ep
+        log("selected epoch %d (val skill all=%s land=%s sea=%s) snapshot_sha=%s" % (
+            best_ep, selection["selected_validation_skill_all"],
+            selection["selected_validation_skill_land"], selection["selected_validation_skill_sea"],
+            selection["selected_snapshot_sha256"]))
     created = now_iso()
     version = args.version or ("nowcast_ml_full-%s" % created.replace("-", "").replace(":", ""))
     meta = {
@@ -680,6 +853,8 @@ def cmd_train(args):
         "days_extra_rv": [d for d in train_days if d in splits["extra"]],
         "days_used": train_days,
         "training": info,
+        "selection": selection,
+        "test_used_for_selection": False,
         "dataset_manifest": "data/datasets/real_radar_full/manifest.json",
         "note": "EXPERIMENTAL level 1: not validated, not active, not promoted; no change to models/nowcast_ml/multilead.npz or 3A checkpoint.",
     }
@@ -689,7 +864,8 @@ def cmd_train(args):
         write_json(root / "metrics" / "nowcast_ml_full" / ("%s.json" % version), {
             "schema": "meteorisk-nowcast-ml-full-training-v1", "generated_at": created,
             "model_version": version, "checkpoint_sha256": saved["checkpoint_sha256"],
-            "status": "EXPERIMENTAL", "training": info, "days_used": train_days,
+            "status": "EXPERIMENTAL", "training": info, "selection": selection,
+            "days_used": train_days,
         })
     else:
         log("dry run (no --save):", json.dumps(info["epochs"], separators=(",", ":")))
@@ -824,6 +1000,14 @@ def main(argv=None):
     tp.add_argument("--include-extra-rv", action="store_true")
     tp.add_argument("--days", default="")
     tp.add_argument("--max-issues", type=int, default=None)
+    tp.add_argument("--select-on-val", action="store_true",
+                    help="evaluate validation after every epoch and keep the best epoch (test never used)")
+    tp.add_argument("--val-stride", type=int, default=96,
+                    help="validation selection schedule: one issue every N 5-min slots (96 -> 3/day)")
+    tp.add_argument("--val-offset", type=int, default=0)
+    tp.add_argument("--val-days", default="", help="optional comma-separated subset of validation days")
+    tp.add_argument("--snapshot-dir", default="",
+                    help="local directory for per-epoch snapshots (not committed)")
     tp.add_argument("--version", default="")
     tp.add_argument("--save", action="store_true")
     tp.set_defaults(func=cmd_train)
