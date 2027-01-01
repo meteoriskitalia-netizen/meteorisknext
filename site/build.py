@@ -983,15 +983,48 @@ def extract_recorder(root):
 # collect everything
 # ---------------------------------------------------------------------------
 
-def extract_italia(root):
-    """National Italy multi-lead evaluation (metrics/nowcast_ml_italia.json + case)."""
-    root = Path(root)
-    metrics = read_json(root / "metrics" / "nowcast_ml_italia.json")
-    case = read_json(root / "predictions" / "nowcast_ml" / "italia_case.json")
+ITALIA_MODEL_SPECS = (
+    {
+        "key": "seed",
+        "label": "Seed multi-lead (110156Z)",
+        "full_label": "Seed multi-lead - nowcast_ml_multi-20261231T110156Z",
+        "metrics": "metrics/nowcast_ml_italia.json",
+        "case": "predictions/nowcast_ml/italia_case.json",
+        "labels": {
+            "val": "Validazione 16 gg (fuori training)",
+            "all81": "Tutte le 81 gg seed (65 in training)",
+            "prod": "Produzione v2 · 24-30 dic (slot 08-13 UTC)",
+            "live": "Live accumulato",
+        },
+    },
+    {
+        "key": "real",
+        "label": "Real 3A (20261231T152909Z)",
+        "full_label": "Real 3A - nowcast_ml_real-20261231T152909Z (REAL_RADAR)",
+        "metrics": "metrics/nowcast_ml_italia_real.json",
+        "case": "predictions/nowcast_ml/italia_case_real.json",
+        "labels": {
+            "val": "Test 16 gg REAL_RADAR (fuori training)",
+            "all81": "Tutte le 81 gg REAL_RADAR (53 in training)",
+            "prod": "Produzione v2 · 24-30 dic (slot 08-13 UTC)",
+            "live": "Live 28-29 dic",
+        },
+    },
+)
+
+
+def _normalize_italia(root, metrics, case, spec):
+    key = spec["key"]
+    empty = {
+        "key": key, "label": spec["label"], "full_label": spec["full_label"], "available": False,
+        "generated_at": None, "limits": [], "periods": {}, "maps": {}, "days": [],
+        "case": case if isinstance(case, dict) else None, "production_comparison": None,
+        "grid": {}, "model": {}, "labels": {}, "excluded_leads": [], "context_mode": None,
+        "metrics_file": spec["metrics"], "case_file": spec["case"],
+        "current_model_version": None, "current_model_created_at": None,
+    }
     if not isinstance(metrics, dict) or not isinstance(metrics.get("periods"), dict) or not metrics["periods"]:
-        return {"available": False, "generated_at": None, "limits": [], "periods": {}, "maps": {}, "days": [],
-                "case": case if isinstance(case, dict) else None, "production_comparison": None,
-                "grid": {}, "model": {}, "labels": {}}
+        return empty
     periods = {}
     for k, v in metrics["periods"].items():
         if not isinstance(v, dict):
@@ -1015,30 +1048,73 @@ def extract_italia(root):
             "date": d.get("date"), "period": d.get("period"), "issue_times_utc": d.get("issue_times_utc") or [],
             "n_issues": d.get("n_issues"), "n_tiles": d.get("n_tiles"), "n_pixels": d.get("n_pixels"),
             "obs_mass": d.get("obs_mass"), "rv_matched_slots": d.get("rv_matched_slots"),
+            "training_split": d.get("training_split"),
             "leads": d.get("leads") or [],
         })
-    cur_model = read_json(root / "models" / "nowcast_ml" / "multilead.json")
-    cur_version = cur_model.get("model_version") if isinstance(cur_model, dict) else None
-    return {
+    labels = dict(spec.get("labels") or {})
+    for k, v in periods.items():
+        if v.get("label"):
+            labels.setdefault(k, v["label"])
+    cur_version = None
+    cur_created = None
+    if key == "seed":
+        cur_model = read_json(root / "models" / "nowcast_ml" / "multilead.json")
+        cur_version = cur_model.get("model_version") if isinstance(cur_model, dict) else None
+        cur_created = cur_model.get("created_at") if isinstance(cur_model, dict) else None
+    mdl = metrics.get("model") or {}
+    excluded = metrics.get("excluded_leads")
+    if excluded is None:
+        excluded = mdl.get("excluded_leads") or []
+    out = dict(empty)
+    out.update({
         "available": True,
         "generated_at": metrics.get("generated_at"),
         "schema": metrics.get("schema"),
         "current_model_version": cur_version,
-        "current_model_created_at": cur_model.get("created_at") if isinstance(cur_model, dict) else None,
-        "model": metrics.get("model") or {},
+        "current_model_created_at": cur_created,
+        "model": mdl,
         "grid": metrics.get("grid") or {},
         "periods": periods,
         "maps": maps,
         "days": days,
         "production_comparison": metrics.get("production_comparison"),
         "limits": metrics.get("limits") or [],
-        "labels": {
-            "val": "Validazione 16 gg (fuori training)",
-            "all81": "Tutte le 81 gg seed (65 in training)",
-            "prod": "Produzione v2 · 24-30 dic (slot 08-13 UTC)",
-            "live": "Live accumulato",
-        },
+        "labels": labels,
         "case": case if isinstance(case, dict) else None,
+        "excluded_leads": [int(x) for x in excluded if isinstance(x, (int, float, str)) and str(x).lstrip("-").isdigit()],
+        "context_mode": metrics.get("context_mode") or mdl.get("context_mode"),
+    })
+    return out
+
+
+def extract_italia(root):
+    """National Italy multi-lead evaluation for evaluated models (seed + real 3A).
+
+    Each model has its own metrics JSON + case JSON:
+      seed -> metrics/nowcast_ml_italia.json + predictions/nowcast_ml/italia_case.json
+      real -> metrics/nowcast_ml_italia_real.json + predictions/nowcast_ml/italia_case_real.json
+    The default model is the real 3A when its evaluation exists, otherwise the seed.
+    Top-level legacy fields mirror the default model (and generated_at is the latest).
+    """
+    root = Path(root)
+    models = []
+    for spec in ITALIA_MODEL_SPECS:
+        metrics = read_json(root / spec["metrics"])
+        case = read_json(root / spec["case"])
+        models.append(_normalize_italia(root, metrics, case, spec))
+    avail = [m for m in models if m.get("available")]
+    real_avail = any(m["key"] == "real" and m.get("available") for m in models)
+    seed_avail = any(m["key"] == "seed" and m.get("available") for m in models)
+    default = "real" if real_avail else ("seed" if seed_avail else None)
+    gens = [m.get("generated_at") for m in avail if m.get("generated_at")]
+    return {
+        "available": bool(avail),
+        "generated_at": max(gens) if gens else None,
+        "default_model": default,
+        "models": models,
+        "real_available": real_avail,
+        "seed_available": seed_avail,
+        "n_models_available": len(avail),
     }
 
 
@@ -1410,7 +1486,7 @@ def extract_extra_files(root):
     metrics = root / "metrics"
     if metrics.is_dir():
         for p in sorted(metrics.glob("*.json")):
-            if p.name.startswith(("nowcast_ml", "structure_ml")) and p.name != "nowcast_ml_italia.json":
+            if p.name.startswith(("nowcast_ml", "structure_ml")) and p.name not in ("nowcast_ml_italia.json", "nowcast_ml_italia_real.json"):
                 add(p)
         for name in ("nowcast_ml", "structure_ml"):
             d = metrics / name
@@ -1441,7 +1517,7 @@ def extract_extra_files(root):
         for d in sorted(preds.iterdir()):
             if d.is_dir():
                 for p in sorted(d.glob("*.json")):
-                    if p.name not in ("latest.json", "samples.json", "italia_case.json"):
+                    if p.name not in ("latest.json", "samples.json", "italia_case.json", "italia_case_real.json"):
                         add(p)
 
     def flatten(doc, limit=24):
@@ -2063,7 +2139,7 @@ def build_status(root, nowcast, structure, recorder, italia, lab, gate_doc):
                 "Non conclusivo" if b_latest.get("gate_passed") is False else "Sperimentale")
             ind.append(_indicator("last_validation", 6, "Ultima validazione", fmt_dt(max(tr_times) if tr_times else italia.get("generated_at")),
                                   vstate, "yellow", " · ".join(val_parts),
-                                  "metrics/nowcast_ml/; metrics/nowcast_ml_italia.json; metrics/structure_ml/",
+                                  "metrics/nowcast_ml/; metrics/nowcast_ml_italia.json; metrics/nowcast_ml_italia_real.json; metrics/structure_ml/",
                                   "Gate superato = candidato revisionabile, non attivazione. Validazione su 6 eventi = non conclusivo."))
         else:
             ind.append(_indicator("last_validation", 6, "Ultima validazione", "n.d.", "Non disponibile", "gray",
@@ -2427,6 +2503,16 @@ def render_page(data):
                  '<button type="button" class="btn" id="a-sample-prev" aria-label="Campione precedente">← Precedente</button>'
                  '<button type="button" class="btn" id="a-sample-next" aria-label="Campione successivo">Successivo →</button>'
                  '</div>\n')
+    _sdoc = ((data.get("nowcast_ml") or {}).get("samples") or {})
+    _smodel = _sdoc.get("model_version") or "nowcast_ml-20261231T110149Z"
+    parts.append(
+        '<p class="note small" id="a-sample-caption" role="note"><strong>Campioni di esempio (non l\'intero dataset):</strong> '
+        '4/giorno del seed (validazione, 16 gg) + 8/giorno live (2 gg) = 80 campioni mostrati. '
+        'Il dataset completo del training è <strong>1.944 campioni = 81 giorni × 4 emissioni × 6 patch da 16×16 km</strong>: '
+        'il modello lavora a patch, non sull\'intera Italia (24 patch/giorno su 2.610 tile, ≈ 0,9%). '
+        'I campioni qui mostrati vengono dal <strong>modello seed legacy +5 min</strong> <code>' + esc(_smodel) + '</code> e dai lotti live — '
+        '<strong>NON</strong> dal modello multi-lead né dal modello reale 3A <code>nowcast_ml_real-20261231T152909Z</code> '
+        '(valutato nella scheda <button type="button" class="linkbtn" data-goto="italia">Italia</button>, selettore «Modelli valutati»).</p>\n')
     parts.append('<p class="small muted" id="a-sample-info" role="status" aria-live="polite"></p>\n')
     parts.append('<div id="a-sample-empty" class="empty" hidden></div>\n')
     parts.append('<div class="panels" id="a-panels">\n')
@@ -2467,11 +2553,15 @@ def render_page(data):
     # --- Italia (Engine A multi-lead national evaluation)
     parts.append('<section class="tabpanel" role="tabpanel" id="panel-italia" aria-labelledby="tab-italia" tabindex="0" hidden>\n')
     parts.append('<h2>Italia — Motore A multi-lead (+5…+60 min)</h2>\n')
-    parts.append('<p class="sub">Valutazione nazionale su <strong>tutta la terra italiana</strong> (304.935 pixel a 1 km, 2.610 tile 16×16 km con passo 12 km) del modello ML multi-lead <code>nowcast_ml</code> fino a <strong>+60 min</strong>, contro <strong>persistenza</strong> a ogni lead e — dove disponibile — contro il nowcast di produzione <strong>MeteoRisk-Light-v2</strong> (serie ufficiale <code>nowcast_verification.json</code>, lead 15/30/60). Modello <code>shadow_candidate</code>, <code>active: false</code>: nessuna attivazione.</p>\n')
+    parts.append('<p class="sub">Valutazione nazionale su <strong>tutta la terra italiana</strong> (304.935 pixel a 1 km, 2.610 tile 16×16 km con passo 12 km) dei modelli ML multi-lead <code>nowcast_ml</code> fino a <strong>+60 min</strong>, contro <strong>persistenza</strong> a ogni lead e — dove disponibile — contro il nowcast di produzione <strong>MeteoRisk-Light-v2</strong> (serie ufficiale <code>nowcast_verification.json</code>, lead 15/30/60). Modelli sperimentali/<code>shadow_candidate</code>, <code>active: false</code>: nessuna attivazione.</p>\n')
     parts.append('<div id="it-empty" class="empty" hidden>Valutazione Italia non ancora disponibile: eseguire il workflow <code>eval-nowcast-ml</code> (metrics/nowcast_ml_italia.json assente).</div>\n')
     parts.append('<div id="it-body">\n')
+    parts.append('<div class="card" id="it-intro"><h3>A cosa serve questa scheda</h3>'
+                 '<p><strong>Risponde a:</strong> il modello batte la persistenza e il nowcast di produzione? Dove? Ogni tile da 16 km dell\'Italia (2.610) × 12 lead: verde = ML meglio della persistenza, rosso = peggio; sotto: confronto col nowcast di produzione (CSI).</p>'
+                 '<div class="controls"><label class="ctl">Modelli valutati <select id="it-model-select" aria-label="Modello valutato sulla scheda Italia"></select></label><span class="small muted" id="it-model-note" role="status" aria-live="polite"></span></div>'
+                 '<p class="small muted" id="it-model-line"></p></div>\n')
     parts.append('<div id="it-cards" class="cards" aria-label="Numeri chiave Italia"></div>\n')
-    parts.append('<div class="note" role="note"><strong>Onestà sui risultati</strong>: il modello è addestrato sul seed di 81 giorni (65 in training, 16 di validazione tenuti fuori) e aggiornato in warm-start con i lotti live; le mappe e le tabelle mostrano il periodo scelto. Dove il ML non batte la persistenza o la produzione il valore è negativo ed è mostrato così com\'è. Il confronto con v2 avviene su domini diversi (terra italiana vs dominio nowcast) e solo su CSI/POD/FAR (la serie v2 non pubblica MSE).</div>\n')
+    parts.append('<div class="note" role="note"><strong>Onestà sui risultati</strong>: ogni modello ha il proprio JSON (selettore «Modelli valutati») e i propri limiti (elencati in fondo). Il <strong>Seed multi-lead</strong> è addestrato sul seed di 81 giorni (65 in training, 16 di validazione tenuti fuori) e aggiornato in warm-start con i lotti live; il <strong>Real 3A</strong> è addestrato su REAL_RADAR (53 gg train, 12 gg validation, 16 gg test: il periodo «val» è il test indipendente, «all81» include 53 gg di training). Le mappe e le tabelle mostrano il modello e il periodo scelti. Dove il ML non batte la persistenza o la produzione il valore è negativo ed è mostrato così com\'è. Il confronto con v2 avviene su domini diversi (terra italiana vs dominio nowcast) e solo su CSI/POD/FAR (la serie v2 non pubblica MSE).</div>\n')
     parts.append('<div class="card">\n<div class="card-head"><h3>Mappa di skill per tile e lead</h3></div>\n')
     parts.append('<div class="controls">'
                  '<label class="ctl">Periodo <select id="it-period" aria-label="Periodo di valutazione"></select></label>'
@@ -2679,7 +2769,7 @@ def render_page(data):
                  '<li><strong>Motore A</strong>: <code>metrics/nowcast_ml/</code> (metriche e gate), <code>models/nowcast_ml/</code> (checkpoint), <code>data/nowcast_ml/seed_patches.npz</code> (seed 1458 patch, 81 giorni), <code>data/nowcast_ml/live/*.jsonl</code> (lotti live), <code>predictions/nowcast_ml/samples.json</code> (campioni reali per il viewer), <code>predictions/nowcast_ml/latest.json</code> (inferenza shadow).</li>'
                  '<li><strong>Motore B</strong>: <code>metrics/structure_ml/</code>, <code>models/structure_ml/</code>, <code>data/structure_ml/seed_cells_108.json</code>, <code>data/structure_ml/events/*.jsonl</code> (celle registrate dal recorder DWD), <code>predictions/structure_ml/latest.json</code> (probabilità out-of-fold per cella).</li>'
                  '<li><strong>Recorder</strong>: <code>data/rainviewer/*.jsonl</code> (frame e echo), <code>data/structure_ml/recorder_state.json</code>, <code>metrics/latest.json</code> e <code>metrics/gate.json</code>.</li>'
-                 '<li><strong>Italia (Motore A multi-lead)</strong>: <code>metrics/nowcast_ml_italia.json</code> (metriche per periodo/lead/giorno, mappe di skill, confronto v2), <code>predictions/nowcast_ml/italia_case.json</code> (caso esemplare), <code>models/nowcast_ml/multilead.npz</code> + <code>multilead.json</code>, <code>data/nowcast_ml/seed_multilead.npz</code>, <code>data/nowcast_ml/italia_grid.npz</code> (griglia tile + orografia), <code>data/nowcast_ml/nwp/nwp_context.npz</code> (contesto NWP archivio), <code>data/nowcast_ml/live_multilead/*.jsonl</code> (lotti live, retention 30 gg).</li>'
+                 '<li><strong>Italia (Motore A multi-lead)</strong>: <code>metrics/nowcast_ml_italia.json</code> + <code>predictions/nowcast_ml/italia_case.json</code> (modello seed multi-lead), <code>metrics/nowcast_ml_italia_real.json</code> + <code>predictions/nowcast_ml/italia_case_real.json</code> (modello sperimentale reale 3A su REAL_RADAR; stessi campi per periodo/lead/giorno, mappe di skill, confronto v2), <code>models/nowcast_ml/multilead.npz</code> + <code>multilead.json</code>, <code>models/nowcast_ml/experimental/real_radar/*/model.npz</code> + <code>metadata.json</code>, <code>data/nowcast_ml/seed_multilead.npz</code>, <code>data/nowcast_ml/italia_grid.npz</code> (griglia tile + orografia), <code>data/nowcast_ml/nwp/nwp_context.npz</code> (contesto NWP archivio), <code>data/nowcast_ml/live_multilead/*.jsonl</code> (lotti live, retention 30 gg).</li>'
                  '<li><strong>Stato, dataset e ML</strong>: <code>data/radar_archive/index.json</code> (freschezza e QC), <code>data/datasets/real_radar/manifest.json</code> (split REAL_RADAR, target mancanti), <code>data/datasets/LIVE_SHADOW/manifest.json</code>, <code>metrics/nowcast_ml_multilead/latest.json</code>, <code>models/nowcast_ml/multilead.json</code> + <code>models/nowcast_ml/checkpoints/**</code> + <code>promotions.jsonl</code>, <code>models/structure_ml/manifest.json</code> + <code>student_latest.json</code> + <code>teacher_latest.json</code>, <code>engines/structure_ml/schemas/ontology_v1.json</code>, <code>engines/structure_ml/schemas/doppler_params_v1.json</code>. Ogni altro file <code>metrics/nowcast_ml*</code>, <code>metrics/structure_ml*</code>, <code>models/*/manifest*.json</code>, <code>predictions/*</code> viene elencato in «File dati letti» in modo tollerante.</li>'
                  '</ul></div>\n')
     parts.append('<div class="card"><h3>Limiti e note</h3><ul class="limits">%s</ul></div>\n' % limits_html)

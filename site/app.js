@@ -122,7 +122,7 @@
       hiddenFrames: {}, hiddenCells: {}, tableSort: { key: 'date', dir: 'desc' }, tableFilter: ''
     },
     it: {
-      period: null, lead: 30, hiddenSkill: {}, hiddenMse: {}, zoom: null,
+      model: null, period: null, lead: 30, hiddenSkill: {}, hiddenMse: {}, zoom: null,
       pinnedSkill: null, pinnedMse: null, dayFilter: '', dayScope: 'period',
       pinnedTile: null, _tiles: null, _tilesRef: null, _mapCenters: null, _caseCenters: null
     }
@@ -1544,7 +1544,34 @@
   var IT_LEAD_NAMES = {};
   IT_LEADS.forEach(function (l) { IT_LEAD_NAMES[l] = '+' + l + ' min'; });
 
-  function itData() { return (DATA && DATA.italia) || {}; }
+  function itModels() {
+    var it = (DATA && DATA.italia) || {};
+    if (Array.isArray(it.models) && it.models.length) return it.models;
+    return it.available === false ? [] : [it];
+  }
+  function itData() {
+    var it = (DATA && DATA.italia) || {};
+    var models = itModels();
+    if (!models.length) return it;
+    var found = null, first = null, def = null;
+    models.forEach(function (m) {
+      if (!m || !m.available) return;
+      if (!first) first = m;
+      if (m.key === state.it.model) found = m;
+      if (m.key === it.default_model) def = m;
+    });
+    if (!found) found = def || first || models[0];
+    if (found && found.key) state.it.model = found.key;
+    return found || it;
+  }
+  function itExcluded(it) { return (it && it.excluded_leads) || []; }
+  function itSnapLead(lead, it) {
+    var ex = itExcluded(it), v = parseInt(lead, 10) || 30;
+    var l = Math.max(5, Math.min(60, Math.round(v / 5) * 5));
+    while (l >= 5 && ex.indexOf(l) >= 0) l -= 5;
+    if (l < 5) { l = 5; while (l <= 60 && ex.indexOf(l) >= 0) l += 5; }
+    return Math.min(60, l);
+  }
   function itB64Bytes(b64) {
     try {
       var bin = atob(b64 || '');
@@ -1623,38 +1650,82 @@
     if (!it.available) return it;
     var keys = itPeriodKeys(it);
     if (!state.it.period || keys.indexOf(state.it.period) < 0) state.it.period = keys.indexOf('val') >= 0 ? 'val' : keys[0];
-    if (IT_LEADS.indexOf(state.it.lead) < 0) state.it.lead = 30;
+    if (IT_LEADS.indexOf(state.it.lead) < 0 || itExcluded(it).indexOf(state.it.lead) >= 0) state.it.lead = itSnapLead(30, it);
     if (!state.it._tiles || state.it._tilesRef !== it) itTiles(it);
     return it;
+  }
+
+  function itInitPeriodOptions(it) {
+    var sel = $('#it-period');
+    if (!sel) return;
+    sel.innerHTML = itPeriodKeys(it).map(function (k) { return '<option value="' + esc(k) + '">' + esc(itPeriodLabel(it, k)) + '</option>'; }).join('');
+    sel.value = state.it.period;
+    sel.onchange = function () {
+      state.it.period = sel.value; state.it.zoom = null; state.it.pinnedSkill = null; state.it.pinnedMse = null; state.it.pinnedTile = null;
+      state.it.dayScope = 'period';
+      var dscope = $('#it-day-scope'); if (dscope) dscope.value = 'period';
+      renderItaliaDynamic();
+    };
+  }
+
+  function itInitLeadSlider(it) {
+    var lead = $('#it-lead');
+    if (!lead) return;
+    state.it.lead = IT_LEADS.indexOf(state.it.lead) < 0 || itExcluded(it).indexOf(state.it.lead) >= 0 ? itSnapLead(state.it.lead, it) : state.it.lead;
+    lead.value = String(state.it.lead);
+    var out = $('#it-lead-val'); if (out) out.textContent = IT_LEAD_NAMES[state.it.lead];
+    var timer = null;
+    lead.oninput = function () {
+      var snapped = itSnapLead(lead.value, it);
+      if (String(snapped) !== String(lead.value)) lead.value = String(snapped);
+      state.it.lead = snapped;
+      if (out) out.textContent = IT_LEAD_NAMES[state.it.lead];
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(renderItaliaDynamic, 35);
+    };
+  }
+
+  function itInitModelNote(it) {
+    var line = $('#it-model-line'), note = $('#it-model-note');
+    var m = it.model || {};
+    if (line) {
+      var ex = itExcluded(it);
+      line.innerHTML = 'Modello valutato: <strong>' + esc(it.label || m.model_version || 'n.d.') + '</strong> · <code>' + esc(m.model_version || 'n.d.') + '</code> · file <code>' + esc(it.metrics_file || 'n.d.') + '</code> · generato ' + esc(fmtDt(it.generated_at)) + (ex.length ? ' · lead non addestrati esclusi: ' + esc(ex.map(function (l) { return '+' + l; }).join(', ')) : '');
+    }
+    if (note) {
+      var top = (DATA && DATA.italia) || {};
+      if (top.real_available) note.textContent = (it.key === 'real') ? 'Stai vedendo il modello SPERIMENTALE reale 3A (REAL_RADAR): il periodo «val» è il test indipendente 1-16 dic.' : 'Stai vedendo il modello seed multi-lead; il modello reale 3A è disponibile in questo selettore.';
+      else note.textContent = 'Valutazione del solo modello seed multi-lead — il modello reale 3A non è ancora stato valutato su tutta l\'Italia.';
+    }
   }
 
   function initItaliaControls() {
     var it = itData();
     if (!it.available) return;
     itState();
-    var sel = $('#it-period');
-    if (sel) {
-      sel.innerHTML = itPeriodKeys(it).map(function (k) { return '<option value="' + esc(k) + '">' + esc(itPeriodLabel(it, k)) + '</option>'; }).join('');
-      sel.value = state.it.period;
-      sel.addEventListener('change', function () {
-        state.it.period = sel.value; state.it.zoom = null; state.it.pinnedSkill = null; state.it.pinnedMse = null; state.it.pinnedTile = null;
-        state.it.dayScope = 'period';
+    var msel = $('#it-model-select');
+    if (msel) {
+      var models = itModels();
+      msel.innerHTML = models.map(function (m) {
+        var ok = m.available === true;
+        return '<option value="' + esc(m.key || '') + '"' + (ok ? '' : ' disabled') + '>' +
+          esc((m.label || m.key || 'n.d.') + (ok ? '' : ' — non disponibile')) + '</option>';
+      }).join('');
+      msel.value = it.key || '';
+      msel.onchange = function () {
+        state.it.model = msel.value; state.it.period = null; state.it.lead = 30; state.it.zoom = null;
+        state.it.pinnedSkill = null; state.it.pinnedMse = null; state.it.pinnedTile = null;
+        state.it.dayScope = 'period'; state.it.dayFilter = '';
+        var df = $('#it-day-filter'); if (df) df.value = '';
         var dscope = $('#it-day-scope'); if (dscope) dscope.value = 'period';
-        renderItaliaDynamic();
-      });
+        var nit = itState();
+        itInitModelNote(nit); itInitPeriodOptions(nit); itInitLeadSlider(nit);
+        renderItaliaTab();
+      };
     }
-    var lead = $('#it-lead');
-    if (lead) {
-      lead.value = String(state.it.lead);
-      var out = $('#it-lead-val'); if (out) out.textContent = IT_LEAD_NAMES[state.it.lead];
-      var timer = null;
-      lead.addEventListener('input', function () {
-        state.it.lead = Math.max(5, Math.min(60, parseInt(lead.value, 10) || 30));
-        if (out) out.textContent = IT_LEAD_NAMES[state.it.lead];
-        if (timer) clearTimeout(timer);
-        timer = setTimeout(renderItaliaDynamic, 35);
-      });
-    }
+    itInitModelNote(it);
+    itInitPeriodOptions(it);
+    itInitLeadSlider(it);
     var df = $('#it-day-filter');
     if (df) df.addEventListener('input', function () { state.it.dayFilter = df.value; renderItDayTable(); });
     var ds = $('#it-day-scope');
@@ -1748,15 +1819,32 @@
     var lr = itLeadRec(pd, lead) || {};
     var m = it.model || {}, g = it.grid || {};
     var cards = [];
-    cards.push('<article class="card"><h3>Modello · nowcast_ml multi-lead</h3><div class="badges">' + statusBadge(m.status || 'shadow_candidate', false) + ' ' + badge('lead +5…+60', 'shadow') + '</div>' +
-      kv([
+    var isReal = it.key === 'real' || !!m.selected_variant || !!(m.dataset && m.dataset.n_train);
+    var modelRows;
+    if (isReal) {
+      var ds = m.dataset || {};
+      modelRows = [
+        ['Versione valutata', '<code>' + esc(m.model_version || 'n.d.') + '</code>'],
+        ['Stato', 'SPERIMENTALE (livello ' + esc(String(m.level != null ? m.level : 1)) + '), <strong>non attivo</strong> · variante <code>' + esc(m.selected_variant || 'n.d.') + '</code>'],
+        ['Contesto', 'radar 3 frame 16×16 + orografia + ora; RainViewer/NWP assenti (maschera 0), come nel training'],
+        ['Dataset training', 'REAL_RADAR: ' + fmtInt(ds.n_days_train) + ' gg train / ' + fmtInt(ds.n_days_validation) + ' val / ' + fmtInt(ds.n_days_test) + ' test · 1-16 dic = test indipendente'],
+        ['Lead', fmtInt((m.leads_min || IT_LEADS).length - itExcluded(it).length) + ' addestrati' + (itExcluded(it).length ? ' (+' + itExcluded(it).join(', +') + ' esclusi: n.d., nessun target in train/validation)' : '')],
+        ['File metriche', '<code>' + esc(it.metrics_file || 'n.d.') + '</code> · generato ' + esc(fmtDt(it.generated_at))],
+        ['Checkpoint', '<code>' + esc(m.checkpoint || 'n.d.') + '</code> · sha <code>' + esc(String(m.checkpoint_sha256 || '').slice(0, 12)) + '…</code>']
+      ];
+    } else {
+      modelRows = [
         ['Versione valutata', '<code>' + esc(m.model_version || 'n.d.') + '</code>'],
         ['Checkpoint corrente', (it.current_model_version && it.current_model_version !== m.model_version) ? ('<code>' + esc(it.current_model_version) + '</code> <span class="small muted">(più recente; le metriche storiche restano quelle del modello valutato)</span>') : '<span class="muted">coincide</span>'],
         ['Creato', esc(fmtDt(m.created_at))],
         ['Feature input', fmtInt((m.features || {}).in_dim) + ' dim (' + fmtInt(((m.features || {}).blocks || []).length) + ' blocchi)'],
         ['Lead', fmtInt((m.leads_min || IT_LEADS).length) + ' · +5 → +60 min'],
+        ['File metriche', '<code>' + esc(it.metrics_file || 'n.d.') + '</code> · generato ' + esc(fmtDt(it.generated_at))],
         ['Stato', 'candidato shadow, <strong>non attivo</strong>']
-      ]) + '</article>');
+      ];
+    }
+    cards.push('<article class="card"><h3>Modello valutato · nowcast_ml multi-lead</h3><div class="badges">' + (isReal ? badge('EXPERIMENTAL', 'warn') + ' ' + badge('Real 3A · ' + (m.selected_variant || 'seed'), 'shadow') : statusBadge(m.status || 'shadow_candidate', false) + ' ' + badge('lead +5…+60', 'shadow')) + '</div>' +
+      kv(modelRows) + '</article>');
     var best = null, worst = null;
     (pd.leads || []).forEach(function (l) { if (!isNum(l.skill_vs_persistence)) return; if (!best || l.skill_vs_persistence > best.skill_vs_persistence) best = l; if (!worst || l.skill_vs_persistence < worst.skill_vs_persistence) worst = l; });
     cards.push('<article class="card"><h3>Copertura nazionale</h3><div class="badges">' + badge(fmtInt(g.n_tiles) + ' tile', 'neutral') + ' ' + badge(fmtInt(g.land_pixels) + ' px terra', 'neutral') + '</div>' +
@@ -1775,6 +1863,7 @@
     }).join('');
     cards.push('<article class="card"><h3>Lead ' + esc(IT_LEAD_NAMES[lead]) + ' · periodo scelto</h3>' +
       kv([
+        ['Stato lead', lr.excluded ? '<strong>non addestrato</strong> (escluso dal modello; metriche n.d.)' : 'valutato'],
         ['MSE ML / persistenza', '<span class="big">' + fmtNum(lr.mse_model_q, 2) + '</span> vs ' + fmtNum(lr.mse_persistence_q, 2) + ' q²'],
         ['Skill vs persistenza', skillHtml(lr.skill_vs_persistence)],
         ['ΔMSE IC90', '[' + fmtNum((ci.ci90 || [])[0], 2) + '; ' + fmtNum((ci.ci90 || [])[1], 2) + '] q²'],
@@ -1809,6 +1898,12 @@
     var W = cv.width, H = cv.height, pad = 16;
     if (ctx) { ctx.clearRect(0, 0, W, H); ctx.fillStyle = '#0b1020'; ctx.fillRect(0, 0, W, H); }
     state.it._mapCenters = null;
+    if (itExcluded(it).indexOf(lead) >= 0) {
+      if (note) note.textContent = 'Lead ' + IT_LEAD_NAMES[lead] + ' non addestrato (escluso dal modello ' + ((it.model || {}).model_version || '') + '): nessuna mappa né metrica. Scegli un altro lead.';
+      if (ctx) { ctx.fillStyle = '#9fb0cc'; ctx.font = '16px system-ui,sans-serif'; ctx.fillText('Lead ' + IT_LEAD_NAMES[lead] + ' escluso (non addestrato)', 30, H / 2); }
+      itHideTip(tip);
+      return;
+    }
     if (!m || !m[String(lead)]) {
       if (note) note.textContent = 'Mappa di skill non disponibile per il periodo «' + itPeriodLabel(it, p) + '» (disponibile per validazione, produzione e live). La tabella per lead e i grafici giornalieri restano disponibili.';
       if (ctx) { ctx.fillStyle = '#9fb0cc'; ctx.font = '16px system-ui,sans-serif'; ctx.fillText('Mappa non disponibile per questo periodo', 30, H / 2); }
@@ -1889,14 +1984,19 @@
     if (!box) return;
     var p = state.it.period, pd = (it.periods || {})[p] || {};
     var rows = pd.leads || [];
+    var ex = itExcluded(it);
     if (!rows.length) { box.innerHTML = emptyHtml('Nessun lead disponibile per il periodo.'); return; }
     var body = rows.map(function (l) {
+      var sel = l.lead_min === state.it.lead;
+      if (l.excluded || ex.indexOf(l.lead_min) >= 0) {
+        return '<tr class="it-excluded"><th scope="row"><button type="button" class="btn ghost it-lead-pick" data-lead="' + l.lead_min + '" aria-pressed="false" disabled>' + esc(IT_LEAD_NAMES[l.lead_min]) + '</button></th>' +
+          '<td colspan="8" class="muted">non addestrato / escluso dal modello: nessun target osservato in train/validation → metriche n.d.</td></tr>';
+      }
       var ci = l.delta_mse_q_bootstrap || {}, th = l.thresholds || {};
       function csiCell(t) {
         var x = th[t] || {}, ml = x.ml || {}, pe = x.persistence || {};
         return fmtNum(ml.csi, 3) + ' <span class="muted">/ ' + fmtNum(pe.csi, 3) + '</span>';
       }
-      var sel = l.lead_min === state.it.lead;
       return '<tr' + (sel ? ' class="it-sel"' : '') + '><th scope="row"><button type="button" class="btn ghost it-lead-pick" data-lead="' + l.lead_min + '" aria-pressed="' + (sel ? 'true' : 'false') + '">' + esc(IT_LEAD_NAMES[l.lead_min]) + '</button></th>' +
         '<td>' + fmtNum(l.mse_model_q, 2) + '</td><td>' + fmtNum(l.mse_persistence_q, 2) + '</td>' +
         '<td>' + skillHtml(l.skill_vs_persistence) + '</td>' +
@@ -1904,9 +2004,11 @@
         '<td>[' + fmtNum((ci.ci95 || [])[0], 2) + '; ' + fmtNum((ci.ci95 || [])[1], 2) + ']</td>' +
         '<td>' + csiCell('0.5') + '</td><td>' + csiCell('2.0') + '</td><td>' + csiCell('5.0') + '</td></tr>';
     }).join('');
-    box.innerHTML = '<table><caption>Italia · ' + esc(itPeriodLabel(it, p)) + ' · ' + fmtInt(pd.n_days) + ' giorni · ' + fmtInt(pd.n_pixels) + ' pixel-giorno di terra · ' + fmtInt(pd.n_issues) + ' slot. CSI = ML / persistenza (stesse soglie).</caption>' +
+    var exTxt = ex.length ? ' Lead esclusi (non addestrati): ' + ex.map(function (l) { return '+' + l; }).join(', ') + '.' : '';
+    box.innerHTML = '<table><caption>Italia · ' + esc(it.label || '') + ' · ' + esc(itPeriodLabel(it, p)) + ' · ' + fmtInt(pd.n_days) + ' giorni · ' + fmtInt(pd.n_pixels) + ' pixel-giorno di terra · ' + fmtInt(pd.n_issues) + ' slot. CSI = ML / persistenza (stesse soglie).' + esc(exTxt) + ' Fonte: ' + esc(it.metrics_file || '') + '.</caption>' +
       '<thead><tr><th scope="col">Lead</th><th scope="col">MSE ML (q²)</th><th scope="col">MSE pers. (q²)</th><th scope="col">Skill</th><th scope="col">ΔMSE IC90</th><th scope="col">ΔMSE IC95</th><th scope="col">CSI 0,5 mm/h ML / pers</th><th scope="col">CSI 2 mm/h ML / pers</th><th scope="col">CSI 5 mm/h ML / pers</th></tr></thead><tbody>' + body + '</tbody></table>';
     $$('.it-lead-pick', box).forEach(function (b) {
+      if (b.disabled) return;
       b.addEventListener('click', function () {
         state.it.lead = parseInt(b.getAttribute('data-lead'), 10);
         var lead = $('#it-lead'); if (lead) lead.value = String(state.it.lead);
@@ -1958,12 +2060,20 @@
     }).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
     var body = rows.map(function (d) {
       var lr = itLeadRec({ leads: d.leads || [] }, lead) || {};
-      var perTxt = d.period === 'train' ? 'seed (in training)' : (d.period === 'val' ? 'seed validazione (fuori training)' : (d.period === 'prod' ? 'produzione v2' : (d.period === 'live' ? 'live' : d.period)));
+      var perTxt;
+      if (d.period === 'prod') perTxt = 'produzione v2';
+      else if (d.period === 'live') perTxt = 'live';
+      else if (d.period === 'val') perTxt = (it.key === 'real' ? 'REAL_RADAR test (fuori training)' : 'seed validazione (fuori training)');
+      else if (d.period === 'train') {
+        if (it.key === 'real' && d.training_split === 'validation') perTxt = 'REAL_RADAR validation (fuori training)';
+        else if (it.key === 'real') perTxt = 'REAL_RADAR train (in training)';
+        else perTxt = 'seed (in training)';
+      } else perTxt = d.period || 'n.d.';
       return '<tr><th scope="row">' + esc(d.date) + '</th><td>' + esc(perTxt) + '</td><td>' + esc((d.issue_times_utc || []).join(', ')) + '</td><td>' + fmtInt(d.n_pixels) + '</td>' +
         '<td>' + fmtNum(lr.mse_model_q, 2) + '</td><td>' + fmtNum(lr.mse_persistence_q, 2) + '</td><td>' + skillHtml(lr.skill_vs_persistence) + '</td></tr>';
     }).join('');
     if (!rows.length) body = '<tr class="row-empty"><td colspan="7">Nessun giorno corrisponde ai filtri.</td></tr>';
-    box.innerHTML = '<table><caption>Dettaglio giornaliero Italia · ' + esc(IT_LEAD_NAMES[lead]) + ' · ' + fmtInt(rows.length) + ' giorni mostrati (' + (scope === 'all' ? 'tutti i giorni valutati' : 'periodo: ' + itPeriodLabel(it, p)) + '). Fonte: metrics/nowcast_ml_italia.json.</caption>' +
+    box.innerHTML = '<table><caption>Dettaglio giornaliero Italia · ' + esc(it.label || '') + ' · ' + esc(IT_LEAD_NAMES[lead]) + ' · ' + fmtInt(rows.length) + ' giorni mostrati (' + (scope === 'all' ? 'tutti i giorni valutati' : 'periodo: ' + itPeriodLabel(it, p)) + '). Fonte: ' + esc(it.metrics_file || 'metrics/nowcast_ml_italia.json') + '.</caption>' +
       '<thead><tr><th scope="col">Data (UTC)</th><th scope="col">Periodo</th><th scope="col">Slot (UTC)</th><th scope="col">Pixel-giorno</th><th scope="col">MSE ML (q²)</th><th scope="col">MSE pers. (q²)</th><th scope="col">Skill</th></tr></thead><tbody>' + body + '</tbody></table>';
   }
 
@@ -1972,12 +2082,23 @@
     var c = it.case;
     var tiles = itTiles(it);
     if (!info) return;
+    var lead = state.it.lead;
+    if (itExcluded(it).indexOf(lead) >= 0) {
+      info.textContent = 'Lead ' + IT_LEAD_NAMES[lead] + ' non addestrato (escluso dal modello): nessun caso esemplare da mostrare.';
+      state.it._caseCenters = null;
+      ['pred', 'obs', 'pers'].forEach(function (k) {
+        var cv = $('#it-case-' + k), meta = $('#it-case-' + k + '-meta');
+        if (cv && cv.getContext) { var g = cv.getContext('2d'); if (g) { g.clearRect(0, 0, cv.width, cv.height); g.fillStyle = '#0b1020'; g.fillRect(0, 0, cv.width, cv.height); } }
+        if (meta) meta.textContent = 'lead escluso: n.d.';
+      });
+      return;
+    }
     if (!c || !c.pred_b64) {
-      info.textContent = 'Nessun caso esemplare disponibile (predictions/nowcast_ml/italia_case.json assente).';
+      info.textContent = 'Nessun caso esemplare disponibile (' + (it.case_file || 'predictions/nowcast_ml/italia_case.json') + ' assente).';
       state.it._caseCenters = null;
       return;
     }
-    var lead = state.it.lead, li = Math.round((lead - 5) / 5);
+    var li = Math.round((lead - 5) / 5);
     var W = 640, H = 560, pad = 10;
     var b = itMapBounds(tiles);
     var sx = (16 / (111.0 * Math.cos(42 * Math.PI / 180))) / (b.lonMax - b.lonMin) * (W - 2 * pad);
@@ -2039,6 +2160,9 @@
     }
     if (empty) empty.hidden = true;
     if (body) body.hidden = false;
+    var msel = $('#it-model-select');
+    if (msel) msel.value = it.key || '';
+    itInitModelNote(it);
     renderItaliaDynamic();
     renderItLimits(it);
   }
