@@ -1,6 +1,6 @@
 # MeteoRisk Next — Continuous Learning — Report ciclo
 
-**Run:** `cont-20270101T025148Z` · **Generato:** 2027-01-01T02:51:48Z · **Stato:** `completed` · **Durata:** 0.4s
+**Run:** `cont-20270101T032127Z` · **Generato:** 2027-01-01T03:21:27Z · **Stato:** `completed` · **Durata:** 5.3s
 
 > Tutti i modelli prodotti restano **EXPERIMENTAL (livello 1)**: `active=false`, `promoted=false`. Nessuna promozione automatica; il test congelato non e' usato per la decisione.
 
@@ -9,16 +9,16 @@
 | Attivita' | Due | Eseguita | Stato | Motivo |
 |---|---|---|---|---|
 | `data_qc` | True | True | ok | interval_zero_always_when_cycle_runs |
-| `train_nowcast` | False | False | skipped_not_due | cooldown (15599s < 21600s) |
-| `train_structure` | True | False | skipped_no_new_data | no_new_structure_data_since_last_cycle |
-| `shadow_eval` | True | True | executed | interval_elapsed (7819s >= 7200s) |
-| `report` | False | True | executed | cooldown (7819s < 21600s) |
-| `cleanup_retention` | False | False | skipped_not_due | cooldown (38504s < 86400s) |
+| `train_nowcast` | False | False | skipped_not_due | cooldown (17378s < 21600s) |
+| `train_structure` | True | True | executed | never_run |
+| `shadow_eval` | False | False | skipped_not_due | cooldown (1779s < 7200s) |
+| `report` | False | True | executed | cooldown (1779s < 21600s) |
+| `cleanup_retention` | False | False | skipped_not_due | cooldown (40283s < 86400s) |
 
 ## Rilevamento dati
 
-- Archivio radar: ultimo slot valido `2027-01-01T02:40:00Z`, frame ok 428, nuovo rispetto all'ultimo processato: **True** (new_slots_since_last_processed)
-- Motore B struttura: nuovo: **False** (no_new_structure_data_since_last_cycle), celle reali 19, eventi 2
+- Archivio radar: ultimo slot valido `2027-01-01T03:10:00Z`, frame ok 434, nuovo rispetto all'ultimo processato: **True** (new_slots_since_last_processed)
+- Motore B struttura: nuovo: **True** (new_structure_data), celle reali 197, eventi 29
 
 ## QC
 
@@ -27,7 +27,7 @@
 
 ## Motore B — struttura
 
-- Non eseguito: skipped_no_new_data (no_new_structure_data_since_last_cycle)
+- Candidato `structure_cont-20270101T032127Z`: 197 celle / 12 eventi indipendenti / 28 positivi; decisione **select_candidate_experimental** (beats_baseline_max_dbz_auc_and_pr_auc)
 
 ## LIVE_SHADOW (sola lettura)
 
@@ -40,7 +40,7 @@
 - `1_validation_test_congelati`: {'status': 'ok', 'detail': 'sha256 REAL_RADAR_TRAIN/VALIDATION/TEST verificati; validation/test mai usati in training; giorni recenti disgiunti da val/test', 'checks': {'frozen_datasets_sha256': True, 'archive_index_exists': True, 'archive_qc_failed_ok': True, 'archive_slot_mismatch_ok': True, 'archive_errors_ok': True, 'archive_has_frames': True, 'structure_events_parse_ok': True, 'live_shadow_manifest_readable': True}}
 - `2_replay_storico`: {'status': 'idle', 'detail': 'replay interi giorni dal solo REAL_RADAR_TRAIN congelato, quota 0.25, max 320 campioni'}
 - `3_guardia_non_regressione`: {'status': 'ok', 'detail': "guard rappresentativita' validation + margine 1.00% + CI95 bootstrap appaiato > 0; altrimenti tiene il corrente", 'decision': None}
-- `4_checkpoint_immutabili`: {'status': 'ok', 'detail': 'versioni nuove in models/continuous/<engine>/<version>/; se la versione esiste il salvataggio solleva errore; registry append-only con sha256', 'registry_entries': 1}
+- `4_checkpoint_immutabili`: {'status': 'ok', 'detail': 'versioni nuove in models/continuous/<engine>/<version>/; se la versione esiste il salvataggio solleva errore; registry append-only con sha256', 'registry_entries': 2}
 - `5_test_indipendente_intatto`: {'status': 'ok', 'detail': 'TEST congelato non usato per training/selezione (test_used_for_selection=false); valutato solo se il guard di validation passa, come diagnostica', 'test_used_for_decision': False}
 - `6_nessuna_promozione_automatica`: {'status': 'ok', 'detail': 'status=EXPERIMENTAL, level=1, active=false, promoted=false, production_ready=false; file seed/legacy/produzione non modificati', 'automatic_promotion': False}
 - `7_rollback`: {'status': 'ok', 'detail': 'python -m src.continuous_cycle --root . --rollback <version> [--set-champion]; ripristino via checkpoint_guard.rollback_checkpoint con verifica sha256 e log'}

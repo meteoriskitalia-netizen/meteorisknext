@@ -1,7 +1,7 @@
 {
  "schema": "meteorisk-continuous-state-v1",
  "created_at": "2026-12-31T16:10:04Z",
- "updated_at": "2027-01-01T02:51:48Z",
+ "updated_at": "2027-01-01T03:21:27Z",
  "activities": {
   "train_nowcast": {
    "last_run_at": "2026-12-31T22:31:49Z",
@@ -26,13 +26,19 @@
    "deleted": 0
   },
   "data_qc": {
-   "last_run_at": "2027-01-01T02:51:48Z",
+   "last_run_at": "2027-01-01T03:21:27Z",
    "last_status": "ok"
   },
   "report": {
-   "last_run_at": "2027-01-01T02:51:48Z",
+   "last_run_at": "2027-01-01T03:21:27Z",
    "last_status": "executed",
-   "run_id": "cont-20270101T025148Z"
+   "run_id": "cont-20270101T032127Z"
+  },
+  "train_structure": {
+   "last_run_at": "2027-01-01T03:21:27Z",
+   "last_status": "executed",
+   "version": "structure_cont-20270101T032127Z",
+   "decision": "select_candidate_experimental"
   }
  },
  "archive": {
@@ -49,15 +55,43 @@
   "last_processed_at": "2026-12-31T16:10:04Z"
  },
  "structure": {
-  "last_processed_fingerprint": "d281d933143ebacb7d8ea81bd7dd4f58caa8ba0fe5c9656c40eb9e9970140783",
-  "last_processed_n_cells": 19,
-  "last_processed_n_positives": 2,
+  "last_processed_fingerprint": "72f0653b9d710e5e3dc3272843f5ec174c52ff790d3a037f7a3973c7cad18b7e",
+  "last_processed_n_cells": 197,
+  "last_processed_n_positives": 28,
   "last_processed_events": [
+   "dwd-asb-20261231T212000Z-8a7e28",
+   "dwd-boo-20261231T171000Z-c7b519",
+   "dwd-boo-20261231T172500Z-ff9295",
+   "dwd-boo-20261231T173000Z-672eaa",
+   "dwd-boo-20261231T174000Z-57ab68",
    "dwd-eis-20261231T125000Z-d89a54",
-   "dwd-isn-20261231T124500Z-e48338"
+   "dwd-eis-20261231T135000Z-620310",
+   "dwd-eis-20261231T135500Z-9baf85",
+   "dwd-eis-20261231T140000Z-69ce99",
+   "dwd-eis-20261231T140000Z-6ec424",
+   "dwd-ess-20261231T144000Z-34ecf5",
+   "dwd-ess-20261231T144500Z-e6b616",
+   "dwd-ess-20261231T145000Z-936993",
+   "dwd-ess-20261231T150500Z-baaad6",
+   "dwd-fld-20261231T204500Z-da59c3",
+   "dwd-hnr-20261231T155500Z-f484b8",
+   "dwd-hnr-20261231T160000Z-517831",
+   "dwd-hnr-20261231T170500Z-ed9744",
+   "dwd-hnr-20261231T171500Z-254bf3",
+   "dwd-hnr-20261231T172000Z-d4fb62",
+   "dwd-hnr-20261231T173500Z-7ba281",
+   "dwd-hnr-20261231T174500Z-3ae852",
+   "dwd-hnr-20261231T175000Z-1d1b6f",
+   "dwd-isn-20261231T124500Z-e48338",
+   "dwd-mem-20261231T133500Z-07a590",
+   "dwd-mem-20261231T134000Z-28010c",
+   "dwd-pro-20261231T160500Z-7589ec",
+   "dwd-pro-20261231T163500Z-6826dc",
+   "dwd-umd-20261231T212000Z-5aa802"
   ],
   "baseline_initialized": true,
-  "baseline_source": "metrics/structure_ml/experiments_f3b.json"
+  "baseline_source": "metrics/structure_ml/experiments_f3b.json",
+  "last_processed_at": "2027-01-01T03:21:27Z"
  },
  "champions": {
   "nowcast": {
@@ -66,7 +100,16 @@
    "sha256": "10f0c32037150ffbf82579895e00dc319f7ae31fdc6d0cd2a98e430b52ea27cb",
    "source": "phase3a_experimental"
   },
-  "structure": null
+  "structure": {
+   "version": "structure_cont-20270101T032127Z",
+   "checkpoint": "models/continuous/structure/structure_cont-20270101T032127Z/checkpoint.json",
+   "sha256": "33f93962d2acd86694e4bb5a533583f61b2bcd3712873ece066127d3af7312e9",
+   "source": "continuous_cycle",
+   "selected_at": "2027-01-01T03:21:27Z",
+   "status": "EXPERIMENTAL",
+   "active": false,
+   "promoted": false
+  }
  },
  "shadow": {
   "at": "2027-01-01T02:51:48Z",
@@ -156,7 +199,7 @@
   "not_used_for_training": true
  },
  "last_qc": {
-  "at": "2027-01-01T02:51:48Z",
+  "at": "2027-01-01T03:21:27Z",
   "passed": true,
   "quick_ok": true,
   "recent": null,
@@ -174,9 +217,9 @@
   "status": "EXPERIMENTAL",
   "validation_guard_passed": true
  },
- "last_run_id": "cont-20270101T025148Z",
+ "last_run_id": "cont-20270101T032127Z",
  "runs": {
-  "count": 6,
+  "count": 7,
   "last_status": "completed"
  }
 }
