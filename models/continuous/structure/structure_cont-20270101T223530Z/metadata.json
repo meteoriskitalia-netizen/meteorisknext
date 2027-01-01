@@ -1,0 +1,837 @@
+{
+ "schema": "meteorisk-continuous-structure-candidate-v1",
+ "engine": "structure_ml",
+ "engine_id": "B",
+ "model_version": "structure_cont-20270101T223530Z",
+ "created_at": "2027-01-01T22:35:30Z",
+ "status": "EXPERIMENTAL",
+ "level": 1,
+ "active": false,
+ "promoted": false,
+ "dataset": {
+  "name": "real_recorded_continuous",
+  "n_cells": 265,
+  "n_positives": 38,
+  "n_event_observations": 39,
+  "n_independent_events": 16,
+  "groups": [
+   "dwd-asb-20261231T212000Z-8a7e28",
+   "dwd-boo-20261231T171000Z-c7b519",
+   "dwd-boo-20261231T172500Z-ff9295",
+   "dwd-boo-20261231T173000Z-672eaa",
+   "dwd-boo-20261231T174000Z-57ab68",
+   "dwd-eis-20261231T125000Z-d89a54",
+   "dwd-eis-20261231T135000Z-620310",
+   "dwd-eis-20261231T135500Z-9baf85",
+   "dwd-eis-20261231T140000Z-69ce99",
+   "dwd-eis-20261231T140000Z-6ec424",
+   "dwd-ess-20261231T144000Z-34ecf5",
+   "dwd-ess-20261231T144500Z-e6b616",
+   "dwd-ess-20261231T145000Z-936993",
+   "dwd-ess-20261231T150500Z-baaad6",
+   "dwd-fbg-20270101T204500Z-e4d760",
+   "dwd-fld-20261231T204500Z-da59c3",
+   "dwd-hnr-20261231T155500Z-f484b8",
+   "dwd-hnr-20261231T160000Z-517831",
+   "dwd-hnr-20261231T170500Z-ed9744",
+   "dwd-hnr-20261231T171500Z-254bf3",
+   "dwd-hnr-20261231T172000Z-d4fb62",
+   "dwd-hnr-20261231T173500Z-7ba281",
+   "dwd-hnr-20261231T174500Z-3ae852",
+   "dwd-hnr-20261231T175000Z-1d1b6f",
+   "dwd-isn-20261231T124500Z-e48338",
+   "dwd-mem-20261231T133500Z-07a590",
+   "dwd-mem-20261231T134000Z-28010c",
+   "dwd-mem-20270101T183500Z-873e16",
+   "dwd-pro-20261231T160500Z-7589ec",
+   "dwd-pro-20261231T163500Z-6826dc",
+   "dwd-tur-20270101T185000Z-d470dc",
+   "dwd-tur-20270101T201000Z-fbbfb6",
+   "dwd-tur-20270101T202000Z-42144b",
+   "dwd-tur-20270101T211000Z-587f2e",
+   "dwd-tur-20270101T211500Z-4f0179",
+   "dwd-tur-20270101T212000Z-15b101",
+   "dwd-tur-20270101T212500Z-ac4df5",
+   "dwd-tur-20270101T213000Z-bb0e8a",
+   "dwd-umd-20261231T212000Z-5aa802"
+  ],
+  "independent_groups": [
+   "indep-20261231T124500Z-isn-bd70b66b",
+   "indep-20261231T133500Z-mem-5dd532d6",
+   "indep-20261231T135000Z-eis-abdfa71d",
+   "indep-20261231T135500Z-eis-786933c9",
+   "indep-20261231T144000Z-ess-781382d9",
+   "indep-20261231T155500Z-hnr-34f0b444",
+   "indep-20261231T160500Z-pro-3abd8926",
+   "indep-20261231T163500Z-pro-55d28fd6",
+   "indep-20261231T170500Z-hnr-c641f4f2",
+   "indep-20261231T204500Z-fld-abd3369b",
+   "indep-20261231T212000Z-asb-ed98da62",
+   "indep-20261231T212000Z-umd-24920443",
+   "indep-20270101T183500Z-mem-e2885b76",
+   "indep-20270101T185000Z-tur-ef7d3e42",
+   "indep-20270101T201000Z-tur-5e07d559",
+   "indep-20270101T211000Z-tur-1f7cbba7"
+  ],
+  "seed_rows": 108,
+  "seed_and_real_mixed": false
+ },
+ "evaluation": {
+  "evaluation": "leave_one_event_out",
+  "groups": [
+   "dwd-asb-20261231T212000Z-8a7e28",
+   "dwd-boo-20261231T171000Z-c7b519",
+   "dwd-boo-20261231T172500Z-ff9295",
+   "dwd-boo-20261231T173000Z-672eaa",
+   "dwd-boo-20261231T174000Z-57ab68",
+   "dwd-eis-20261231T125000Z-d89a54",
+   "dwd-eis-20261231T135000Z-620310",
+   "dwd-eis-20261231T135500Z-9baf85",
+   "dwd-eis-20261231T140000Z-69ce99",
+   "dwd-eis-20261231T140000Z-6ec424",
+   "dwd-ess-20261231T144000Z-34ecf5",
+   "dwd-ess-20261231T144500Z-e6b616",
+   "dwd-ess-20261231T145000Z-936993",
+   "dwd-ess-20261231T150500Z-baaad6",
+   "dwd-fbg-20270101T204500Z-e4d760",
+   "dwd-fld-20261231T204500Z-da59c3",
+   "dwd-hnr-20261231T155500Z-f484b8",
+   "dwd-hnr-20261231T160000Z-517831",
+   "dwd-hnr-20261231T170500Z-ed9744",
+   "dwd-hnr-20261231T171500Z-254bf3",
+   "dwd-hnr-20261231T172000Z-d4fb62",
+   "dwd-hnr-20261231T173500Z-7ba281",
+   "dwd-hnr-20261231T174500Z-3ae852",
+   "dwd-hnr-20261231T175000Z-1d1b6f",
+   "dwd-isn-20261231T124500Z-e48338",
+   "dwd-mem-20261231T133500Z-07a590",
+   "dwd-mem-20261231T134000Z-28010c",
+   "dwd-mem-20270101T183500Z-873e16",
+   "dwd-pro-20261231T160500Z-7589ec",
+   "dwd-pro-20261231T163500Z-6826dc",
+   "dwd-tur-20270101T185000Z-d470dc",
+   "dwd-tur-20270101T201000Z-fbbfb6",
+   "dwd-tur-20270101T202000Z-42144b",
+   "dwd-tur-20270101T211000Z-587f2e",
+   "dwd-tur-20270101T211500Z-4f0179",
+   "dwd-tur-20270101T212000Z-15b101",
+   "dwd-tur-20270101T212500Z-ac4df5",
+   "dwd-tur-20270101T213000Z-bb0e8a",
+   "dwd-umd-20261231T212000Z-5aa802"
+  ],
+  "n_groups": 39,
+  "n_cells": 265,
+  "n_positives": 38,
+  "models": {
+   "logistic": {
+    "n": 265,
+    "n_positives": 38,
+    "n_negatives": 227,
+    "roc_auc": 0.90494,
+    "pr_auc": 0.65027,
+    "brier": 0.072279,
+    "ece_5bin": 0.01652,
+    "reliability_5bin": [
+     {
+      "bin": "0.0-0.2",
+      "n": 214,
+      "p_mean": 0.04643,
+      "obs_freq": 0.03738
+     },
+     {
+      "bin": "0.2-0.4",
+      "n": 11,
+      "p_mean": 0.28808,
+      "obs_freq": 0.36364
+     },
+     {
+      "bin": "0.4-0.6",
+      "n": 16,
+      "p_mean": 0.50312,
+      "obs_freq": 0.5625
+     },
+     {
+      "bin": "0.6-0.8",
+      "n": 19,
+      "p_mean": 0.70246,
+      "obs_freq": 0.68421
+     },
+     {
+      "bin": "0.8-1.0",
+      "n": 5,
+      "p_mean": 0.86241,
+      "obs_freq": 0.8
+     }
+    ],
+    "confusion_at_0.5": {
+     "threshold": 0.5,
+     "tp": 23,
+     "fp": 10,
+     "fn": 15,
+     "tn": 217,
+     "precision": 0.69697,
+     "recall": 0.60526,
+     "f1": 0.64789,
+     "specificity": 0.95595,
+     "accuracy": 0.90566,
+     "note": "soglia 0.5 fissa a priori; con pochi positivi la matrice e' descrittiva"
+    },
+    "bootstrap_event_ci": {
+     "unit": "independent_event",
+     "n_events": 39,
+     "n_bootstrap": 1000,
+     "seed": 20261231,
+     "n_unique_event_multisets": 1000,
+     "note": "con pochi eventi il bootstrap per evento ha pochi insiemi distinti: gli intervalli sono instabili e non vanno letti come precisione stimata",
+     "roc_auc": {
+      "ci_low": 0.83912,
+      "ci_high": 0.95342,
+      "mean": 0.90374,
+      "n_valid_replicates": 1000
+     },
+     "pr_auc": {
+      "ci_low": 0.54692,
+      "ci_high": 0.78671,
+      "mean": 0.66471,
+      "n_valid_replicates": 1000
+     }
+    }
+   },
+   "mlp": {
+    "n": 265,
+    "n_positives": 38,
+    "n_negatives": 227,
+    "roc_auc": 0.91375,
+    "pr_auc": 0.69699,
+    "brier": 0.066149,
+    "ece_5bin": 0.02243,
+    "reliability_5bin": [
+     {
+      "bin": "0.0-0.2",
+      "n": 209,
+      "p_mean": 0.02636,
+      "obs_freq": 0.03349
+     },
+     {
+      "bin": "0.2-0.4",
+      "n": 10,
+      "p_mean": 0.28651,
+      "obs_freq": 0.2
+     },
+     {
+      "bin": "0.4-0.6",
+      "n": 18,
+      "p_mean": 0.50473,
+      "obs_freq": 0.38889
+     },
+     {
+      "bin": "0.6-0.8",
+      "n": 16,
+      "p_mean": 0.70469,
+      "obs_freq": 0.75
+     },
+     {
+      "bin": "0.8-1.0",
+      "n": 12,
+      "p_mean": 0.89806,
+      "obs_freq": 0.83333
+     }
+    ],
+    "confusion_at_0.5": {
+     "threshold": 0.5,
+     "tp": 25,
+     "fp": 12,
+     "fn": 13,
+     "tn": 215,
+     "precision": 0.67568,
+     "recall": 0.65789,
+     "f1": 0.66667,
+     "specificity": 0.94714,
+     "accuracy": 0.90566,
+     "note": "soglia 0.5 fissa a priori; con pochi positivi la matrice e' descrittiva"
+    },
+    "bootstrap_event_ci": {
+     "unit": "independent_event",
+     "n_events": 39,
+     "n_bootstrap": 1000,
+     "seed": 20261231,
+     "n_unique_event_multisets": 1000,
+     "note": "con pochi eventi il bootstrap per evento ha pochi insiemi distinti: gli intervalli sono instabili e non vanno letti come precisione stimata",
+     "roc_auc": {
+      "ci_low": 0.85438,
+      "ci_high": 0.95814,
+      "mean": 0.91269,
+      "n_valid_replicates": 1000
+     },
+     "pr_auc": {
+      "ci_low": 0.58389,
+      "ci_high": 0.8409,
+      "mean": 0.71361,
+      "n_valid_replicates": 1000
+     }
+    }
+   }
+  },
+  "baselines": {
+   "baseline_max_dbz": {
+    "n": 265,
+    "n_positives": 38,
+    "n_negatives": 227,
+    "roc_auc": 0.87451,
+    "pr_auc": 0.44568,
+    "brier": null,
+    "ece_5bin": null,
+    "note": "baseline a singola feature grezza: solo metriche di ranking",
+    "source_feature": "maxZ",
+    "bootstrap_event_ci": {
+     "unit": "independent_event",
+     "n_events": 39,
+     "n_bootstrap": 1000,
+     "seed": 20261231,
+     "n_unique_event_multisets": 1000,
+     "note": "con pochi eventi il bootstrap per evento ha pochi insiemi distinti: gli intervalli sono instabili e non vanno letti come precisione stimata",
+     "roc_auc": {
+      "ci_low": 0.81595,
+      "ci_high": 0.92455,
+      "mean": 0.87296,
+      "n_valid_replicates": 1000
+     },
+     "pr_auc": {
+      "ci_low": 0.3504,
+      "ci_high": 0.62459,
+      "mean": 0.46878,
+      "n_valid_replicates": 1000
+     }
+    }
+   },
+   "baseline_p95_dbz": {
+    "n": 265,
+    "n_positives": 38,
+    "n_negatives": 227,
+    "roc_auc": 0.85173,
+    "pr_auc": 0.3895,
+    "brier": null,
+    "ece_5bin": null,
+    "note": "baseline a singola feature grezza: solo metriche di ranking",
+    "source_feature": "p95Z",
+    "bootstrap_event_ci": {
+     "unit": "independent_event",
+     "n_events": 39,
+     "n_bootstrap": 1000,
+     "seed": 20261231,
+     "n_unique_event_multisets": 1000,
+     "note": "con pochi eventi il bootstrap per evento ha pochi insiemi distinti: gli intervalli sono instabili e non vanno letti come precisione stimata",
+     "roc_auc": {
+      "ci_low": 0.80437,
+      "ci_high": 0.89796,
+      "mean": 0.85152,
+      "n_valid_replicates": 1000
+     },
+     "pr_auc": {
+      "ci_low": 0.31323,
+      "ci_high": 0.54557,
+      "mean": 0.41227,
+      "n_valid_replicates": 1000
+     }
+    }
+   },
+   "baseline_area_km2": {
+    "n": 265,
+    "n_positives": 38,
+    "n_negatives": 227,
+    "roc_auc": 0.90146,
+    "pr_auc": 0.59438,
+    "brier": null,
+    "ece_5bin": null,
+    "note": "baseline a singola feature grezza: solo metriche di ranking",
+    "source_feature": "log_area",
+    "bootstrap_event_ci": {
+     "unit": "independent_event",
+     "n_events": 39,
+     "n_bootstrap": 1000,
+     "seed": 20261231,
+     "n_unique_event_multisets": 1000,
+     "note": "con pochi eventi il bootstrap per evento ha pochi insiemi distinti: gli intervalli sono instabili e non vanno letti come precisione stimata",
+     "roc_auc": {
+      "ci_low": 0.84113,
+      "ci_high": 0.94699,
+      "mean": 0.90003,
+      "n_valid_replicates": 1000
+     },
+     "pr_auc": {
+      "ci_low": 0.46529,
+      "ci_high": 0.77155,
+      "mean": 0.61235,
+      "n_valid_replicates": 1000
+     }
+    }
+   },
+   "baseline_area45_km2": {
+    "n": 265,
+    "n_positives": 38,
+    "n_negatives": 227,
+    "roc_auc": 0.80663,
+    "pr_auc": 0.58406,
+    "brier": null,
+    "ece_5bin": null,
+    "note": "baseline a singola feature grezza: solo metriche di ranking",
+    "source_feature": "log1p_a45",
+    "bootstrap_event_ci": {
+     "unit": "independent_event",
+     "n_events": 39,
+     "n_bootstrap": 1000,
+     "seed": 20261231,
+     "n_unique_event_multisets": 1000,
+     "note": "con pochi eventi il bootstrap per evento ha pochi insiemi distinti: gli intervalli sono instabili e non vanno letti come precisione stimata",
+     "roc_auc": {
+      "ci_low": 0.72261,
+      "ci_high": 0.88281,
+      "mean": 0.80496,
+      "n_valid_replicates": 1000
+     },
+     "pr_auc": {
+      "ci_low": 0.4689,
+      "ci_high": 0.71613,
+      "mean": 0.59105,
+      "n_valid_replicates": 1000
+     }
+    }
+   }
+  },
+  "paired_vs_baseline_max_dbz": {
+   "logistic": {
+    "roc_auc": {
+     "metric": "roc_auc",
+     "mean_delta": 0.03078,
+     "ci_low": -0.01241,
+     "ci_high": 0.07241,
+     "n_valid_replicates": 1000,
+     "note": "delta = score_a - score_b, bootstrap per evento (paired)"
+    },
+    "pr_auc": {
+     "metric": "pr_auc",
+     "mean_delta": 0.19594,
+     "ci_low": 0.04349,
+     "ci_high": 0.32588,
+     "n_valid_replicates": 1000,
+     "note": "delta = score_a - score_b, bootstrap per evento (paired)"
+    }
+   },
+   "mlp": {
+    "roc_auc": {
+     "metric": "roc_auc",
+     "mean_delta": 0.03973,
+     "ci_low": -0.00366,
+     "ci_high": 0.0864,
+     "n_valid_replicates": 1000,
+     "note": "delta = score_a - score_b, bootstrap per evento (paired)"
+    },
+    "pr_auc": {
+     "metric": "pr_auc",
+     "mean_delta": 0.24484,
+     "ci_low": 0.07399,
+     "ci_high": 0.39929,
+     "n_valid_replicates": 1000,
+     "note": "delta = score_a - score_b, bootstrap per evento (paired)"
+    }
+   }
+  },
+  "folds": [
+   {
+    "group": "dwd-asb-20261231T212000Z-8a7e28",
+    "n_test": 33,
+    "positives_test": 1,
+    "n_train": 232,
+    "positives_train": 37,
+    "logistic_max_score_test": 0.21565,
+    "mlp_max_score_test": 0.28748
+   },
+   {
+    "group": "dwd-boo-20261231T171000Z-c7b519",
+    "n_test": 2,
+    "positives_test": 1,
+    "n_train": 263,
+    "positives_train": 37,
+    "logistic_max_score_test": 0.76067,
+    "mlp_max_score_test": 0.68915
+   },
+   {
+    "group": "dwd-boo-20261231T172500Z-ff9295",
+    "n_test": 3,
+    "positives_test": 1,
+    "n_train": 262,
+    "positives_train": 37,
+    "logistic_max_score_test": 0.6267,
+    "mlp_max_score_test": 0.67757
+   },
+   {
+    "group": "dwd-boo-20261231T173000Z-672eaa",
+    "n_test": 4,
+    "positives_test": 1,
+    "n_train": 261,
+    "positives_train": 37,
+    "logistic_max_score_test": 0.60833,
+    "mlp_max_score_test": 0.68503
+   },
+   {
+    "group": "dwd-boo-20261231T174000Z-57ab68",
+    "n_test": 6,
+    "positives_test": 1,
+    "n_train": 259,
+    "positives_train": 37,
+    "logistic_max_score_test": 0.34272,
+    "mlp_max_score_test": 0.44433
+   },
+   {
+    "group": "dwd-eis-20261231T125000Z-d89a54",
+    "n_test": 4,
+    "positives_test": 1,
+    "n_train": 261,
+    "positives_train": 37,
+    "logistic_max_score_test": 0.05717,
+    "mlp_max_score_test": 0.02611
+   },
+   {
+    "group": "dwd-eis-20261231T135000Z-620310",
+    "n_test": 7,
+    "positives_test": 1,
+    "n_train": 258,
+    "positives_train": 37,
+    "logistic_max_score_test": 0.65869,
+    "mlp_max_score_test": 0.61988
+   },
+   {
+    "group": "dwd-eis-20261231T135500Z-9baf85",
+    "n_test": 7,
+    "positives_test": 1,
+    "n_train": 258,
+    "positives_train": 37,
+    "logistic_max_score_test": 0.69737,
+    "mlp_max_score_test": 0.57987
+   },
+   {
+    "group": "dwd-eis-20261231T140000Z-69ce99",
+    "n_test": 4,
+    "positives_test": 1,
+    "n_train": 261,
+    "positives_train": 37,
+    "logistic_max_score_test": 0.57441,
+    "mlp_max_score_test": 0.73104
+   },
+   {
+    "group": "dwd-eis-20261231T140000Z-6ec424",
+    "n_test": 4,
+    "positives_test": 1,
+    "n_train": 261,
+    "positives_train": 37,
+    "logistic_max_score_test": 0.57441,
+    "mlp_max_score_test": 0.73104
+   },
+   {
+    "group": "dwd-ess-20261231T144000Z-34ecf5",
+    "n_test": 9,
+    "positives_test": 1,
+    "n_train": 256,
+    "positives_train": 37,
+    "logistic_max_score_test": 0.77215,
+    "mlp_max_score_test": 0.88878
+   },
+   {
+    "group": "dwd-ess-20261231T144500Z-e6b616",
+    "n_test": 8,
+    "positives_test": 1,
+    "n_train": 257,
+    "positives_train": 37,
+    "logistic_max_score_test": 0.81312,
+    "mlp_max_score_test": 0.91424
+   },
+   {
+    "group": "dwd-ess-20261231T145000Z-936993",
+    "n_test": 6,
+    "positives_test": 1,
+    "n_train": 259,
+    "positives_train": 37,
+    "logistic_max_score_test": 0.77437,
+    "mlp_max_score_test": 0.88755
+   },
+   {
+    "group": "dwd-ess-20261231T150500Z-baaad6",
+    "n_test": 8,
+    "positives_test": 1,
+    "n_train": 257,
+    "positives_train": 37,
+    "logistic_max_score_test": 0.70009,
+    "mlp_max_score_test": 0.81216
+   },
+   {
+    "group": "dwd-fbg-20270101T204500Z-e4d760",
+    "n_test": 4,
+    "positives_test": 1,
+    "n_train": 261,
+    "positives_train": 37,
+    "logistic_max_score_test": 0.66205,
+    "mlp_max_score_test": 0.8742
+   },
+   {
+    "group": "dwd-fld-20261231T204500Z-da59c3",
+    "n_test": 4,
+    "positives_test": 0,
+    "n_train": 261,
+    "positives_train": 38,
+    "logistic_max_score_test": 0.19202,
+    "mlp_max_score_test": 0.52703
+   },
+   {
+    "group": "dwd-hnr-20261231T155500Z-f484b8",
+    "n_test": 3,
+    "positives_test": 1,
+    "n_train": 262,
+    "positives_train": 37,
+    "logistic_max_score_test": 0.33825,
+    "mlp_max_score_test": 0.46437
+   },
+   {
+    "group": "dwd-hnr-20261231T160000Z-517831",
+    "n_test": 4,
+    "positives_test": 1,
+    "n_train": 261,
+    "positives_train": 37,
+    "logistic_max_score_test": 0.37229,
+    "mlp_max_score_test": 0.6601
+   },
+   {
+    "group": "dwd-hnr-20261231T170500Z-ed9744",
+    "n_test": 8,
+    "positives_test": 1,
+    "n_train": 257,
+    "positives_train": 37,
+    "logistic_max_score_test": 0.74369,
+    "mlp_max_score_test": 0.92902
+   },
+   {
+    "group": "dwd-hnr-20261231T171500Z-254bf3",
+    "n_test": 7,
+    "positives_test": 1,
+    "n_train": 258,
+    "positives_train": 37,
+    "logistic_max_score_test": 0.85553,
+    "mlp_max_score_test": 0.93854
+   },
+   {
+    "group": "dwd-hnr-20261231T172000Z-d4fb62",
+    "n_test": 7,
+    "positives_test": 1,
+    "n_train": 258,
+    "positives_train": 37,
+    "logistic_max_score_test": 0.89529,
+    "mlp_max_score_test": 0.96676
+   },
+   {
+    "group": "dwd-hnr-20261231T173500Z-7ba281",
+    "n_test": 3,
+    "positives_test": 1,
+    "n_train": 262,
+    "positives_train": 37,
+    "logistic_max_score_test": 0.83921,
+    "mlp_max_score_test": 0.92117
+   },
+   {
+    "group": "dwd-hnr-20261231T174500Z-3ae852",
+    "n_test": 5,
+    "positives_test": 1,
+    "n_train": 260,
+    "positives_train": 37,
+    "logistic_max_score_test": 0.72759,
+    "mlp_max_score_test": 0.85882
+   },
+   {
+    "group": "dwd-hnr-20261231T175000Z-1d1b6f",
+    "n_test": 6,
+    "positives_test": 1,
+    "n_train": 259,
+    "positives_train": 37,
+    "logistic_max_score_test": 0.75719,
+    "mlp_max_score_test": 0.68592
+   },
+   {
+    "group": "dwd-isn-20261231T124500Z-e48338",
+    "n_test": 15,
+    "positives_test": 1,
+    "n_train": 250,
+    "positives_train": 37,
+    "logistic_max_score_test": 0.73314,
+    "mlp_max_score_test": 0.95591
+   },
+   {
+    "group": "dwd-mem-20261231T133500Z-07a590",
+    "n_test": 4,
+    "positives_test": 1,
+    "n_train": 261,
+    "positives_train": 37,
+    "logistic_max_score_test": 0.18653,
+    "mlp_max_score_test": 0.09655
+   },
+   {
+    "group": "dwd-mem-20261231T134000Z-28010c",
+    "n_test": 4,
+    "positives_test": 1,
+    "n_train": 261,
+    "positives_train": 37,
+    "logistic_max_score_test": 0.16189,
+    "mlp_max_score_test": 0.0518
+   },
+   {
+    "group": "dwd-mem-20270101T183500Z-873e16",
+    "n_test": 5,
+    "positives_test": 1,
+    "n_train": 260,
+    "positives_train": 37,
+    "logistic_max_score_test": 0.09235,
+    "mlp_max_score_test": 0.04753
+   },
+   {
+    "group": "dwd-pro-20261231T160500Z-7589ec",
+    "n_test": 9,
+    "positives_test": 1,
+    "n_train": 256,
+    "positives_train": 37,
+    "logistic_max_score_test": 0.44741,
+    "mlp_max_score_test": 0.46215
+   },
+   {
+    "group": "dwd-pro-20261231T163500Z-6826dc",
+    "n_test": 8,
+    "positives_test": 1,
+    "n_train": 257,
+    "positives_train": 37,
+    "logistic_max_score_test": 0.9089,
+    "mlp_max_score_test": 0.75899
+   },
+   {
+    "group": "dwd-tur-20270101T185000Z-d470dc",
+    "n_test": 8,
+    "positives_test": 1,
+    "n_train": 257,
+    "positives_train": 37,
+    "logistic_max_score_test": 0.42549,
+    "mlp_max_score_test": 0.44428
+   },
+   {
+    "group": "dwd-tur-20270101T201000Z-fbbfb6",
+    "n_test": 5,
+    "positives_test": 1,
+    "n_train": 260,
+    "positives_train": 37,
+    "logistic_max_score_test": 0.54069,
+    "mlp_max_score_test": 0.64424
+   },
+   {
+    "group": "dwd-tur-20270101T202000Z-42144b",
+    "n_test": 4,
+    "positives_test": 1,
+    "n_train": 261,
+    "positives_train": 37,
+    "logistic_max_score_test": 0.51251,
+    "mlp_max_score_test": 0.72814
+   },
+   {
+    "group": "dwd-tur-20270101T211000Z-587f2e",
+    "n_test": 9,
+    "positives_test": 1,
+    "n_train": 256,
+    "positives_train": 37,
+    "logistic_max_score_test": 0.55759,
+    "mlp_max_score_test": 0.79112
+   },
+   {
+    "group": "dwd-tur-20270101T211500Z-4f0179",
+    "n_test": 8,
+    "positives_test": 1,
+    "n_train": 257,
+    "positives_train": 37,
+    "logistic_max_score_test": 0.53257,
+    "mlp_max_score_test": 0.79098
+   },
+   {
+    "group": "dwd-tur-20270101T212000Z-15b101",
+    "n_test": 9,
+    "positives_test": 1,
+    "n_train": 256,
+    "positives_train": 37,
+    "logistic_max_score_test": 0.42862,
+    "mlp_max_score_test": 0.55307
+   },
+   {
+    "group": "dwd-tur-20270101T212500Z-ac4df5",
+    "n_test": 9,
+    "positives_test": 1,
+    "n_train": 256,
+    "positives_train": 37,
+    "logistic_max_score_test": 0.69963,
+    "mlp_max_score_test": 0.5837
+   },
+   {
+    "group": "dwd-tur-20270101T213000Z-bb0e8a",
+    "n_test": 7,
+    "positives_test": 1,
+    "n_train": 258,
+    "positives_train": 37,
+    "logistic_max_score_test": 0.63866,
+    "mlp_max_score_test": 0.47802
+   },
+   {
+    "group": "dwd-umd-20261231T212000Z-5aa802",
+    "n_test": 5,
+    "positives_test": 1,
+    "n_train": 260,
+    "positives_train": 37,
+    "logistic_max_score_test": 0.19907,
+    "mlp_max_score_test": 0.33119
+   }
+  ],
+  "dataset": "real_recorded_continuous"
+ },
+ "verdict": {
+  "conclusive": true,
+  "verdict": null,
+  "reasons": [],
+  "thresholds": {
+   "min_independent_events": 5,
+   "min_positives": 10
+  },
+  "counts": {
+   "n_cells": 265,
+   "n_positives": 38,
+   "n_event_observations": 39,
+   "n_independent_events": 16
+  }
+ },
+ "decision": {
+  "decision": "select_candidate_experimental",
+  "status": "EXPERIMENTAL",
+  "active": false,
+  "promoted": false,
+  "automatic_promotion": false,
+  "test_independent": "non esiste un test indipendente per B: LOEO per evento/osservazione",
+  "reason": "beats_baseline_max_dbz_auc_and_pr_auc",
+  "selected_model": "mlp",
+  "candidate_auc": 0.91375,
+  "baseline_auc": 0.87451,
+  "candidate_pr_auc": 0.69699,
+  "baseline_pr_auc": 0.44568
+ },
+ "checkpoint": "models/continuous/structure/structure_cont-20270101T223530Z/checkpoint.json",
+ "checkpoint_sha256": "1ab6593cf605feb1bab97522c82aa7e67dfb319eb3312bb85b6f0a94c259249e",
+ "checkpoint_bytes": 5342,
+ "hyperparameters": {
+  "lambda": 5.0,
+  "hidden": 8,
+  "mlp_epochs": 80,
+  "mlp_lr": 0.03,
+  "seed": 20261230
+ },
+ "rollback": {
+  "how": "python -m src.continuous_cycle --root . --rollback structure_cont-20270101T223530Z",
+  "immutable": true
+ }
+}
