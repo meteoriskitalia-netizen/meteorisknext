@@ -1,0 +1,94 @@
+name: Nowcast ML FULL territory - extra evals (val complete, full1 recheck)
+
+# Esecuzioni di supporto per il confronto multi-modello (workflow_dispatch only).
+# Non modifica checkpoint: scrive solo i nuovi file metrics/ (non sovrascrive i vecchi).
+# Timeout e concurrency espliciti per non bruciare minuti.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ml-eval-shared
+  cancel-in-progress: false
+
+jobs:
+  extra-evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        timeout-minutes: 10
+        run: pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: Fetch full-territory day shards from orphan branch
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          T0=$(date +%s)
+          git fetch --no-tags --depth 1 origin refs/heads/radar-full-archive:refs/remotes/origin/radar-full-archive
+          rm -rf /tmp/radar_full
+          git worktree add --detach /tmp/radar_full origin/radar-full-archive
+          echo "fetch_elapsed_s=$(( $(date +%s) - T0 ))"
+          du -sb /tmp/radar_full/full
+
+      - name: Eval full2 val complete (6 issue/giorno, 72 issue)
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          CKPT="$(ls -dt models/nowcast_ml/experimental/full_territory/nowcast_ml_full-*/ | head -1)model.npz"
+          echo "checkpoint ${CKPT}"
+          TIME_BIN=""
+          if [ -x /usr/bin/time ]; then TIME_BIN="/usr/bin/time -v"; fi
+          $TIME_BIN python -u -m engines.nowcast_ml.full_metrics eval --root . \
+            --shards-dir /tmp/radar_full/full --grid data/nowcast_ml/full_grid.npz \
+            --model "${CKPT}" --splits val --stride 48 --offset 0 --workers 2 \
+            --out metrics/nowcast_ml_italia_full_v2_val.json
+
+      - name: Eval full1 recheck on same test schedule (12 issue/giorno, 192 issue)
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          TIME_BIN=""
+          if [ -x /usr/bin/time ]; then TIME_BIN="/usr/bin/time -v"; fi
+          $TIME_BIN python -u -m engines.nowcast_ml.full_metrics eval --root . \
+            --shards-dir /tmp/radar_full/full --grid data/nowcast_ml/full_grid.npz \
+            --model models/nowcast_ml/experimental/full_territory/nowcast_ml_full-20270101T035145Z/model.npz \
+            --splits test --stride 24 --offset 0 --workers 2 \
+            --out metrics/nowcast_ml_italia_full1_recheck.json
+
+      - name: Commit new metrics files (no checkpoint changes)
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "actions@users.noreply.github.com"
+          git add metrics/nowcast_ml_italia_full_v2_val.json metrics/nowcast_ml_italia_full1_recheck.json
+          if git diff --cached --quiet; then
+            echo "no changes"
+            exit 0
+          fi
+          git commit -m "metrics(nowcast_ml): full2 validation complete + full1 recheck same test schedule $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3 4 5 6 7 8; do
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            git fetch --no-progress origin main
+            git rebase --autostash FETCH_HEAD
+          done
+          echo "push failed after retries" >&2
+          exit 1
