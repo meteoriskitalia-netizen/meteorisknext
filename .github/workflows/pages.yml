@@ -2,11 +2,20 @@ name: Deploy results Pages
 
 # Sito statico con i risultati giorno per giorno dei motori ML (nowcast_ml,
 # structure_ml) e dei recorder (RainViewer, DWD).
-# Trigger: push su main (metriche/modelli/dati/predizioni/site), workflow_run dei due
-# workflow di training (i loro push con GITHUB_TOKEN non generano eventi push,
-# quindi serve workflow_run per aggiornare il sito a ogni training), dispatch
-# manuale e ricorrenza giornaliera. SHA delle action allineati a
-# MeteoRisk-Light-v2/.github/workflows/deploy-pages.yml.
+# Trigger:
+#  - push su main (metriche/modelli/dati/predizioni/site) per i commit umani;
+#  - workflow_run (completed, solo conclusion success) dei training e dei
+#    workflow che committano con GITHUB_TOKEN (quei push NON generano eventi
+#    push, quindi serve workflow_run per aggiornare il sito a ogni dato nuovo):
+#    train/eval Motore A/B, recorder RainViewer+SRI, ciclo continuo, LIVE_SHADOW;
+#  - workflow_dispatch (deploy manuale: salta il gate);
+#  - ricorrenza giornaliera di recupero.
+# Gate anti-spam (job build, primo passo): confronta l'HEAD attuale di main con
+# l'head_sha dell'ultimo run Pages riuscito; se coincidono il sito e' gia'
+# aggiornato e build/deploy vengono saltati (niente deploy doppi per
+# workflow_run ravvicinati senza nuovi commit). Fail-open: se l'API non
+# risponde si deploya comunque. Concurrency: un solo deploy alla volta.
+# SHA delle action allineati a MeteoRisk-Light-v2/.github/workflows/deploy-pages.yml.
 
 on:
   push:
@@ -23,6 +32,9 @@ on:
       - "Train nowcast ML (Engine A)"
       - "Eval nowcast ML Italia (Engine A)"
       - "Train structure ML (Engine B, DWD recorder + student)"
+      - "RainViewer + radar SRI recorder"
+      - "Continuous learning cycle (Engine A + Engine B, no promotion)"
+      - "Nowcast ML LIVE_SHADOW (Engine A)"
     types: [completed]
   workflow_dispatch:
   schedule:
@@ -30,6 +42,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
@@ -42,25 +55,87 @@ jobs:
     if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      deploy: ${{ steps.gate.outputs.deploy }}
     steps:
+      - name: Gate (skip if the site already matches main HEAD)
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import urllib.request
+
+          repo = os.environ["REPO"]
+          event = os.environ["EVENT_NAME"]
+          token = os.environ["GH_TOKEN"]
+
+          def get(path):
+              req = urllib.request.Request(
+                  "https://api.github.com" + path,
+                  headers={
+                      "Authorization": "Bearer " + token,
+                      "Accept": "application/vnd.github+json",
+                      "X-GitHub-Api-Version": "2022-11-28",
+                      "User-Agent": "mnext-pages-gate",
+                  },
+              )
+              with urllib.request.urlopen(req, timeout=30) as resp:
+                  return json.loads(resp.read() or b"{}")
+
+          def decide():
+              if event == "workflow_dispatch":
+                  return True, "workflow_dispatch: deploy manuale, gate saltato"
+              head = (get("/repos/%s/commits/main" % repo) or {}).get("sha") or ""
+              runs = get("/repos/%s/actions/workflows/pages.yml/runs?status=success&per_page=1" % repo)
+              items = runs.get("workflow_runs") or []
+              if not items:
+                  return True, "nessun run Pages riuscito precedente: deploy"
+              last = items[0]
+              last_sha = last.get("head_sha") or ""
+              if head and last_sha == head:
+                  return False, "skip: ultimo deploy Pages riuscito #%s (run %s) e' gia' su main HEAD %s" % (
+                      last.get("run_number"), last.get("id"), head[:12])
+              return True, "deploy: main HEAD %s != ultimo deploy riuscito %s (run %s)" % (
+                  head[:12], last_sha[:12], last.get("id"))
+
+          try:
+              deploy, why = decide()
+          except Exception as exc:
+              deploy, why = True, "gate non disponibile (%s): deploy per sicurezza" % exc
+          print(why)
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write("deploy=%s\n" % ("true" if deploy else "false"))
+              fh.write("why=%s\n" % why.replace("\n", " "))
+          PY
+
       - name: Checkout
+        if: steps.gate.outputs.deploy == 'true'
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: main
           fetch-depth: 1
 
       - name: Setup Python
+        if: steps.gate.outputs.deploy == 'true'
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
 
       - name: Configure Pages
+        if: steps.gate.outputs.deploy == 'true'
         uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
 
       - name: Build static site (Python stdlib only)
+        if: steps.gate.outputs.deploy == 'true'
         run: python site/build.py --out _site
 
       - name: Upload Pages artifact
+        if: steps.gate.outputs.deploy == 'true'
         uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:
           path: _site
@@ -68,6 +143,7 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     needs: build
+    if: ${{ needs.build.outputs.deploy == 'true' }}
     timeout-minutes: 10
     environment:
       name: github-pages
