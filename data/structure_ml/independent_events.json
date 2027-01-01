@@ -1,12 +1,12 @@
 {
  "schema": "structure_ml_independent_events_v1",
- "generated_at_utc": "2027-01-01T21:21:42Z",
+ "generated_at_utc": "2027-01-01T21:32:10Z",
  "parameters": {
   "link_km": 20.0,
   "link_min": 30.0,
   "status": "provisional_operational_design_value_to_validate_on_real_tracks"
  },
- "n_observations": 38,
+ "n_observations": 40,
  "n_independent_events": 18,
  "events": [
   {
@@ -765,21 +765,23 @@
   {
    "event_id": "indep-20270101T211000Z-tur-1f7cbba7",
    "first_seen_utc": "2027-01-01T21:10:00Z",
-   "last_seen_utc": "2027-01-01T21:15:00Z",
-   "n_observations": 2,
+   "last_seen_utc": "2027-01-01T21:25:00Z",
+   "n_observations": 4,
    "sites": [
     "tur"
    ],
    "dwd_event_ids": [
-    "15"
+    "15",
+    "20"
    ],
-   "dwd_id_changes_within_event": 0,
+   "dwd_id_changes_within_event": 2,
    "lat_min": 48.69319,
-   "lat_max": 48.70572,
+   "lat_max": 48.73444,
    "lon_min": 9.64146,
-   "lon_max": 9.70528,
+   "lon_max": 9.77723,
    "intensities": [
-    1.0
+    1.0,
+    3.0
    ],
    "members": [
     {
@@ -800,6 +802,26 @@
      "lon": 9.70528,
      "dwd_event_id": "15",
      "file": "meso_20270101_2115.xml",
+     "intensity": 1.0
+    },
+    {
+     "key": "dwd-tur-20270101T212000Z-15b101",
+     "time_utc": "2027-01-01T21:20:00Z",
+     "site": "tur",
+     "lat": 48.73444,
+     "lon": 9.72804,
+     "dwd_event_id": "20",
+     "file": "meso_20270101_2120.xml",
+     "intensity": 3.0
+    },
+    {
+     "key": "dwd-tur-20270101T212500Z-ac4df5",
+     "time_utc": "2027-01-01T21:25:00Z",
+     "site": "tur",
+     "lat": 48.72939,
+     "lon": 9.77723,
+     "dwd_event_id": "15",
+     "file": "meso_20270101_2125.xml",
      "intensity": 1.0
     }
    ]
@@ -878,6 +900,8 @@
   "dwd-tur-20270101T202000Z-42144b": "indep-20270101T201000Z-tur-5e07d559",
   "dwd-tur-20270101T211000Z-587f2e": "indep-20270101T211000Z-tur-1f7cbba7",
   "dwd-tur-20270101T211500Z-4f0179": "indep-20270101T211000Z-tur-1f7cbba7",
+  "dwd-tur-20270101T212000Z-15b101": "indep-20270101T211000Z-tur-1f7cbba7",
+  "dwd-tur-20270101T212500Z-ac4df5": "indep-20270101T211000Z-tur-1f7cbba7",
   "dwd-umd-20261231T212000Z-5aa802": "indep-20261231T212000Z-umd-24920443"
  }
 }
