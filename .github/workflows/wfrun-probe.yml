@@ -1,9 +1,11 @@
-name: wfrun probe star
+name: wfrun probe names
 
 on:
   workflow_run:
     workflows:
-      - "wfrun src probe * beta"
+      - "RainViewer \\+ radar SRI recorder"
+      - "Continuous learning cycle (Engine A \\+ Engine B, no promotion)"
+      - "Nowcast ML LIVE_SHADOW (Engine A)"
     types: [completed]
 
 permissions:
@@ -15,4 +17,4 @@ jobs:
     timeout-minutes: 3
     steps:
       - name: Report
-        run: echo "triggered_by=${{ github.event.workflow_run.name }} run=${{ github.event.workflow_run.id }}"
+        run: echo "triggered_by=${{ github.event.workflow_run.name }} run=${{ github.event.workflow_run.id }} conclusion=${{ github.event.workflow_run.conclusion }}"
