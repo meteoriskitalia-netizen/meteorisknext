@@ -10,6 +10,9 @@ name: Deploy results Pages
 #    train/eval Motore A/B, recorder RainViewer+SRI, ciclo continuo, LIVE_SHADOW;
 #  - workflow_dispatch (deploy manuale: salta il gate);
 #  - ricorrenza giornaliera di recupero.
+# NB: i nomi che contengono '+' vanno scritti con '\+' (es. "RainViewer \+ ..."):
+# nel matching di workflow_run GitHub tratta '+' come carattere speciale e il
+# nome letterale con '+' NON fa scattare il trigger (misurato 2027-01-01).
 # Gate anti-spam (job build, primo passo): confronta l'HEAD attuale di main con
 # l'head_sha dell'ultimo run Pages riuscito; se coincidono il sito e' gia'
 # aggiornato e build/deploy vengono saltati (niente deploy doppi per
@@ -31,9 +34,9 @@ on:
     workflows:
       - "Train nowcast ML (Engine A)"
       - "Eval nowcast ML Italia (Engine A)"
-      - "Train structure ML (Engine B, DWD recorder + student)"
-      - "RainViewer + radar SRI recorder"
-      - "Continuous learning cycle (Engine A + Engine B, no promotion)"
+      - "Train structure ML (Engine B, DWD recorder \\+ student)"
+      - "RainViewer \\+ radar SRI recorder"
+      - "Continuous learning cycle (Engine A \\+ Engine B, no promotion)"
       - "Nowcast ML LIVE_SHADOW (Engine A)"
     types: [completed]
   workflow_dispatch:
