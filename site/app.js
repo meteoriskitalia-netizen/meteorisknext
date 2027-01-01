@@ -566,6 +566,95 @@
   }
 
   /* ------------------------------------------------------------------ */
+  /* continuous learning cycle (Engine A)                               */
+  /* ------------------------------------------------------------------ */
+  function continuousData() {
+    return (DATA.summary && DATA.summary.continuous) || DATA.continuous || {};
+  }
+  function continuousLine() {
+    var c = continuousData();
+    if (!c.available) return '';
+    var cand = c.latest_candidate || {}, tn = c.train_nowcast || {};
+    var when = cand.created_at || tn.last_run_at;
+    if (!when && !tn.error) return '';
+    var s = when ? ('Ciclo continuo: ultimo train A ' + esc(fmtDt(when))) : 'Ciclo continuo';
+    var bits = [];
+    if (cand.decision) bits.push(esc(cand.decision) + (cand.decision_reason ? ' (' + esc(cand.decision_reason) + ')' : ''));
+    if (isNum(cand.candidate_skill)) bits.push('skill ' + esc(fmtPct(cand.candidate_skill, 2, true)));
+    if (cand.model_version) bits.push('<code>' + esc(cand.model_version) + '</code>');
+    if (bits.length) s += ' (' + bits.join(', ') + ')';
+    if (tn.error) s += '<span class="stack small muted">errore: ' + esc(tn.error) + '</span>';
+    return s;
+  }
+  function renderContinuous() {
+    var box = $('#a-continuous');
+    if (!box) return;
+    var c = continuousData();
+    if (!c.available) {
+      box.innerHTML = emptyHtml('Nessun dato del ciclo continuo (metrics/continuous/ assente).');
+      return;
+    }
+    var cand = c.latest_candidate || {}, tn = c.train_nowcast || {}, cyc = c.last_cycle || {}, sh = c.shadow || {}, ch = c.champion || {};
+    var rows = [];
+    rows.push(['Ultimo ciclo', (cyc.generated_at ? esc(fmtDt(cyc.generated_at)) : 'n.d.') +
+      (cyc.run_id ? ' · <code>' + esc(cyc.run_id) + '</code>' : '') +
+      (cyc.status ? ' · ' + esc(cyc.status) : '') +
+      (isNum(cyc.elapsed_s) ? ' · ' + esc(fmtNum(cyc.elapsed_s, 2)) + ' s' : '')]);
+    rows.push(['Ultimo train A', (tn.last_run_at ? esc(fmtDt(tn.last_run_at)) : 'n.d.') +
+      (tn.last_status ? ' · ' + esc(tn.last_status) : '') +
+      (tn.version ? ' · <code>' + esc(tn.version) + '</code>' : '') +
+      (tn.decision ? ' · decisione ' + esc(tn.decision) : '') +
+      (tn.error ? '<span class="stack small muted">errore: ' + esc(tn.error) + '</span>' : '')]);
+    if (cand.model_version) {
+      rows.push(['Ultimo candidato', '<code>' + esc(cand.model_version) + '</code> · ' + esc(fmtDt(cand.created_at)) +
+        (cand.status ? ' · ' + esc(cand.status) : '') + ' · active: ' + (cand.active ? 'true' : 'false') +
+        ' · promoted: ' + (cand.promoted ? 'true' : 'false')]);
+      var decTxt = esc(cand.decision || 'n.d.') + (cand.decision_reason ? ' (' + esc(cand.decision_reason) + ')' : '');
+      if (cand.decision_reasons && cand.decision_reasons.length) decTxt += '<span class="stack small muted">' + esc(cand.decision_reasons.join(', ')) + '</span>';
+      decTxt += '<span class="stack small muted">champion sperimentale: ' + (cand.selected_as_experimental_champion ? 'sì' : 'no') +
+        ' · guard validation: ' + (cand.validation_guard_passed === true ? 'superato' : (cand.validation_guard_passed === false ? 'non superato' : 'n.d.')) + '</span>';
+      rows.push(['Decisione', decTxt]);
+      var valTxt = 'skill ' + (isNum(cand.candidate_skill) ? esc(fmtPct(cand.candidate_skill, 2, true)) : 'n.d.') +
+        ' vs champion ' + (isNum(cand.current_skill) ? esc(fmtPct(cand.current_skill, 2, true)) : 'n.d.');
+      if (isNum(cand.candidate_mse)) valTxt += '<span class="stack small muted">MSE ' + esc(fmtNum(cand.candidate_mse, 2)) + ' vs champion ' +
+        esc(fmtNum(cand.current_mse, 2)) + ' q² · Δ ' + esc(fmtNum(cand.delta_mse_candidate_minus_current, 2, true)) +
+        (isNum(cand.relative_delta) ? ' (' + esc(fmtNum(cand.relative_delta * 100, 2, true)) + '%)' : '') + '</span>';
+      if (cand.ci95_current_minus_candidate) valTxt += '<span class="stack small muted">IC95 ΔMSE (champion−candidato) [' +
+        esc(fmtNum(cand.ci95_current_minus_candidate[0], 2)) + '; ' + esc(fmtNum(cand.ci95_current_minus_candidate[1], 2)) + '] q²</span>';
+      if (cand.n_leads_usable != null) valTxt += '<span class="stack small muted">' + esc(fmtInt(cand.n_leads_usable)) + ' lead utilizzabili · validazione congelata n=' +
+        esc(fmtInt(cand.n_validation)) + ' campioni</span>';
+      rows.push(['Validazione (congelata)', valTxt]);
+      var trTxt = '';
+      if (cand.epochs != null) trTxt += esc(fmtInt(cand.epochs)) + ' epoche';
+      if (isNum(cand.lr)) trTxt += ' · lr ' + esc(fmtNum(cand.lr, 4));
+      if (cand.batch_size != null) trTxt += ' · batch ' + esc(fmtInt(cand.batch_size));
+      if (cand.n_params != null) trTxt += ' · ' + esc(fmtInt(cand.n_params)) + ' parametri';
+      if (cand.n_train_combined != null) trTxt += '<span class="stack small muted">training combinato: ' + esc(fmtInt(cand.n_train_combined)) +
+        ' campioni / ' + esc(fmtInt(cand.n_train_days)) + ' giorni (recenti ' + esc(fmtInt(cand.n_recent_samples)) +
+        ' + replay ' + esc(fmtInt(cand.n_replay_samples)) + ')</span>';
+      if (isNum(cand.loss_first)) trTxt += '<span class="stack small muted">loss q²: ' + esc(fmtNum(cand.loss_first, 2)) + ' → ' + esc(fmtNum(cand.loss_last, 2)) + '</span>';
+      rows.push(['Training', trTxt || 'n.d.']);
+      if (cand.test_evaluated) {
+        rows.push(['Test congelato (solo diagnostica)', 'ΔMSE candidato−champion ' + (isNum(cand.test_delta_mse) ? esc(fmtNum(cand.test_delta_mse, 2, true)) : 'n.d.') +
+          ' q² · mai usato per la decisione']);
+      }
+    }
+    if (ch.version) {
+      rows.push(['Champion sperimentale (warm start)', '<code>' + esc(ch.version) + '</code>' + (ch.source ? ' · ' + esc(ch.source) : '') +
+        (ch.selected_at ? ' · selezionato ' + esc(fmtDt(ch.selected_at)) : '')]);
+    }
+    if (sh.counts && sh.counts.predictions_total != null) {
+      var shTxt = esc(fmtInt(sh.counts.verified_total)) + ' verificate / ' + esc(fmtInt(sh.counts.predictions_total)) + ' previsioni · ' +
+        esc(fmtInt(sh.counts.pending_total)) + ' pending';
+      if (isNum(sh.skill_vs_persistence)) shTxt += ' · skill vs persistenza ' + esc(fmtPct(sh.skill_vs_persistence, 2, true)) +
+        (isNum(sh.mse_model_mean_q2) ? ' (MSE ' + esc(fmtNum(sh.mse_model_mean_q2, 2)) + ' vs ' + esc(fmtNum(sh.mse_persistence_mean_q2, 2)) + ' q²)' : '');
+      if (sh.n_distinct_issues != null) shTxt += ' · ' + esc(fmtInt(sh.n_distinct_issues)) + ' issue distinte';
+      rows.push(['LIVE_SHADOW (sola lettura)', shTxt]);
+    }
+    box.innerHTML = kv(rows);
+  }
+
+  /* ------------------------------------------------------------------ */
   /* status cards + overview                                            */
   /* ------------------------------------------------------------------ */
   function renderOverview() {
@@ -595,6 +684,7 @@
           ['Skill', skillHtml(a.skill) + ' <span class="muted">vs persistenza</span>'],
           ['Live (ultima run)', esc(liveTxt)],
           ['Campioni viewer', aSum.samples_available ? fmtInt(aSum.samples_n) + ' patch reali' : '<span class="muted">n.d. (file samples assente)</span>'],
+          ['Ciclo continuo', continuousLine() || '<span class="muted">n.d.</span>'],
           ['Gate', gateTxt]
         ]) + '</article>');
     } else {
@@ -1005,6 +1095,7 @@
     box.innerHTML = meta + '<div class="table-wrap"><table class="compact"><thead><tr><th scope="col">Blocco [by, bx]</th><th scope="col">Centro px</th><th scope="col">Pred media / max (mm/h)</th><th scope="col">Persistenza media / max (mm/h)</th><th scope="col">MAE vs persistenza (q)</th></tr></thead><tbody>' + rows + '</tbody></table></div><p class="small muted">' + esc(lp.grid_note || '') + '</p>';
   }
   function renderNowcastTab() {
+    renderContinuous();
     renderNowcastCharts();
     renderNowcastTable();
     renderSampleViewer();

@@ -173,6 +173,95 @@ def test_repo_status_rules_and_no_green_for_model_training_only():
         assert rx["active"] is False and rx["status"] in ("EXPERIMENTAL", "SHADOW_VALIDATED", "OPERATIONAL_CANDIDATE")
 
 
+def test_continuous_cycle_visible_in_status_and_panel(tmp_path):
+    """Ultimo training / ultima validazione e scheda Motore A riflettono il ciclo
+    continuo (numeri solo dai JSON: state/latest/registry/metadata)."""
+    mod = load_build()
+    root = tmp_path / "cont"
+    fixture_minimal(root)
+    cont_at = "2030-01-01T12:00:00Z"
+    write_json(root / "metrics" / "continuous" / "latest.json", {
+        "schema": "meteorisk-continuous-cycle-report-v1", "run_id": "cont-20300101T120000Z",
+        "generated_at": cont_at, "status": "completed", "elapsed_s": 1.5,
+        "shadow": {"counts": {"predictions_total": 360, "verified_total": 318, "pending_total": 42},
+                   "metrics": {"n_verified": 318, "n_distinct_issues": 8, "mse_model_mean_q2": 56.7,
+                               "mse_persistence_mean_q2": 46.6, "skill_vs_persistence": -0.216}},
+    })
+    write_json(root / "metrics" / "continuous" / "state.json", {
+        "schema": "meteorisk-continuous-state-v1", "updated_at": cont_at,
+        "activities": {"train_nowcast": {"last_run_at": cont_at, "last_status": "executed",
+                                         "version": "nowcast_cont-20300101T120000Z",
+                                         "decision": "select_candidate_experimental",
+                                         "selected_as_experimental_champion": True,
+                                         # errore vecchio: NON va mostrato con last_status executed
+                                         "error": "OverflowError('Python integer 256 out of bounds for uint8')"}},
+        "champions": {"nowcast": {"version": "nowcast_cont-20300101T120000Z", "source": "continuous_cycle"}},
+    })
+    write_json(root / "models" / "continuous" / "registry.json", {"entries": [{
+        "model_version": "nowcast_cont-20300101T120000Z", "engine": "nowcast_ml", "created_at": cont_at,
+        "status": "EXPERIMENTAL", "level": 1, "active": False, "promoted": False,
+        "decision": "select_candidate_experimental", "selected_as_experimental_champion": True,
+        "metadata_file": "models/continuous/nowcast/nowcast_cont-20300101T120000Z/metadata.json"}]})
+    write_json(root / "models" / "continuous" / "nowcast" / "nowcast_cont-20300101T120000Z" / "metadata.json", {
+        "model_version": "nowcast_cont-20300101T120000Z", "created_at": cont_at,
+        "status": "EXPERIMENTAL", "level": 1, "active": False, "promoted": False,
+        "training_config": {"epochs": 10, "lr": 0.001, "batch_size": 32, "n_params": 79760,
+                            "losses_q2_per_epoch": [69.4, 33.9]},
+        "dataset": {"n_train_combined": 205, "n_days_train_combined": 15, "n_validation": 288,
+                    "usable_leads_min": [5, 10], "recent": {"n_samples_used": 77}, "replay": {"n_samples": 128}},
+        "validation": {
+            "candidate_aggregate": {"n_leads_usable": 10, "mse_model_q_mean_leads": 250.0, "skill_mean_leads": 0.05},
+            "current_aggregate": {"mse_model_q_mean_leads": 275.0, "skill_mean_leads": -0.02},
+        },
+        "decision": {"decision": "select_candidate_experimental", "reason": "beats_current_with_margin",
+                     "reasons": [], "validation_guard_passed": True, "beats_current_with_margin": True,
+                     "margin_rel": 0.01, "delta_mse_candidate_minus_current": -25.0, "relative_delta": -0.0909,
+                     "select_candidate_as_experimental_champion": True,
+                     "paired_day_bootstrap_current_minus_candidate": {"ci95": [1.5, 48.0]}},
+        "test_diagnostic": {"evaluated": True, "delta_mse_candidate_minus_current": -12.5},
+    })
+    data = mod.collect_all(root)
+    cont = data["summary"]["continuous"]
+    assert cont["available"] is True
+    assert cont["train_nowcast"]["error"] is None, "errore vecchio non deve comparire dopo un run executed"
+    cand = cont["latest_candidate"]
+    assert cand["model_version"] == "nowcast_cont-20300101T120000Z"
+    assert cand["decision"] == "select_candidate_experimental"
+    assert abs(cand["candidate_skill"] - 0.05) < 1e-9
+    assert abs(cand["candidate_mse"] - 250.0) < 1e-9
+    assert data["continuous"]["latest_candidate"]["n_params"] == 79760
+    by = {x["id"]: x for x in data["status"]["indicators"]}
+    assert by["last_training"]["value"] == mod.fmt_dt(mod.parse_iso(cont_at)), "Ultimo training = data piu' recente (ciclo continuo)"
+    assert "Ciclo continuo: ultimo train A" in by["last_training"]["detail"]
+    assert "decisione select_candidate_experimental" in by["last_training"]["detail"]
+    assert "skill +5.00%" in by["last_training"]["detail"]
+    assert by["last_validation"]["value"] == mod.fmt_dt(mod.parse_iso(cont_at))
+    assert "Ciclo continuo A" in by["last_validation"]["detail"]
+    assert "skill +5.00%" in by["last_validation"]["detail"]
+    assert "select_candidate_experimental" in by["last_validation"]["detail"]
+    html = mod.render_page(data)
+    assert 'id="a-continuous-card"' in html and 'id="a-continuous"' in html
+    appjs = (ROOT / "site" / "app.js").read_text(encoding="utf-8")
+    assert "Ciclo continuo: ultimo train A" in appjs and "renderContinuous" in appjs
+    # errore ATTUALE (last_status=error) invece si vede
+    st_path = root / "metrics" / "continuous" / "state.json"
+    st = json.loads(st_path.read_text(encoding="utf-8"))
+    st["activities"]["train_nowcast"]["last_status"] = "error"
+    write_json(st_path, st)
+    data_err = mod.collect_all(root)
+    assert data_err["summary"]["continuous"]["train_nowcast"]["error"].startswith("OverflowError")
+    by_err = {x["id"]: x for x in data_err["status"]["indicators"]}
+    assert "ultimo errore ciclo continuo" in by_err["engine_a"]["detail"]
+
+
+def test_continuous_cycle_empty_root_is_tolerated(tmp_path):
+    mod = load_build()
+    data = mod.collect_all(tmp_path)
+    assert data["summary"]["continuous"]["available"] is False
+    assert data["continuous"]["latest_candidate"] is None
+    assert data["status"]["count"] == 13
+
+
 def vsum_ok(vs):
     return all(("lead_min" in l and "skill" in l and "mse_model_q2" in l) for l in vs["leads"])
 

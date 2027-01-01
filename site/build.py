@@ -1932,6 +1932,179 @@ def extract_lab(root, nowcast, structure, recorder, italia):
     }
 
 
+def extract_continuous(root):
+    """Ciclo di apprendimento continuo (metrics/continuous/ + models/continuous/).
+
+    Sola lettura, tollerante: ogni blocco e' opzionale. I numeri vengono dai JSON
+    del ciclo (state.json, latest.json, registry.json, metadata.json del checkpoint);
+    nulla viene inventato. Tutti i checkpoint restano EXPERIMENTAL.
+    """
+    root = Path(root)
+    state = read_json(root / "metrics" / "continuous" / "state.json")
+    latest = read_json(root / "metrics" / "continuous" / "latest.json")
+    reg = read_json(root / "models" / "continuous" / "registry.json")
+    state = state if isinstance(state, dict) else {}
+    latest = latest if isinstance(latest, dict) else {}
+    entries = reg.get("entries") if isinstance(reg, dict) and isinstance(reg.get("entries"), list) else []
+    entries = [e for e in entries if isinstance(e, dict)]
+    nc_entries = [e for e in entries if e.get("engine") == "nowcast_ml"]
+    nc_entries.sort(key=lambda e: str(e.get("created_at") or ""))
+
+    candidate = None
+    if nc_entries:
+        last = nc_entries[-1]
+        meta = None
+        mf = last.get("metadata_file")
+        if isinstance(mf, str) and mf:
+            meta = read_json(root / mf)
+        if not isinstance(meta, dict):
+            mv = last.get("model_version")
+            if isinstance(mv, str) and mv:
+                meta = read_json(root / "models" / "continuous" / "nowcast" / mv / "metadata.json")
+        if not isinstance(meta, dict):
+            meta = {}
+        val = meta.get("validation") if isinstance(meta.get("validation"), dict) else {}
+        cand_agg = val.get("candidate_aggregate") if isinstance(val.get("candidate_aggregate"), dict) else {}
+        cur_agg = val.get("current_aggregate") if isinstance(val.get("current_aggregate"), dict) else {}
+        dec = meta.get("decision") if isinstance(meta.get("decision"), dict) else {}
+        paired = dec.get("paired_day_bootstrap_current_minus_candidate")
+        if not isinstance(paired, dict):
+            paired = val.get("paired_day_bootstrap") if isinstance(val.get("paired_day_bootstrap"), dict) else {}
+        ds = meta.get("dataset") if isinstance(meta.get("dataset"), dict) else {}
+        recent = ds.get("recent") if isinstance(ds.get("recent"), dict) else {}
+        replay = ds.get("replay") if isinstance(ds.get("replay"), dict) else {}
+        tr = meta.get("training_config") if isinstance(meta.get("training_config"), dict) else {}
+        losses = tr.get("losses_q2_per_epoch") if isinstance(tr.get("losses_q2_per_epoch"), list) else []
+        losses = [as_float(x) for x in losses if as_float(x) is not None]
+        tdiag = meta.get("test_diagnostic") if isinstance(meta.get("test_diagnostic"), dict) else {}
+        ci95 = paired.get("ci95") if isinstance(paired.get("ci95"), list) and len(paired.get("ci95")) == 2 else None
+        created = meta.get("created_at") or last.get("created_at")
+        candidate = {
+            "model_version": meta.get("model_version") or last.get("model_version"),
+            "created_at": iso_z(created) if created else None,
+            "status": meta.get("status") or last.get("status"),
+            "level": as_int(meta.get("level") if meta.get("level") is not None else last.get("level")),
+            "active": meta.get("active") is True or last.get("active") is True,
+            "promoted": meta.get("promoted") is True or last.get("promoted") is True,
+            "parent_version": meta.get("parent_version") or last.get("parent_version"),
+            "checkpoint": meta.get("checkpoint") or last.get("checkpoint"),
+            "checkpoint_sha256": meta.get("checkpoint_sha256") or last.get("checkpoint_sha256"),
+            "checkpoint_bytes": as_int(meta.get("checkpoint_bytes") if meta.get("checkpoint_bytes") is not None else last.get("checkpoint_bytes")),
+            "variant": meta.get("variant"),
+            "decision": dec.get("decision") or last.get("decision"),
+            "decision_reason": dec.get("reason"),
+            "decision_reasons": [str(x) for x in (dec.get("reasons") or [])],
+            "selected_as_experimental_champion": dec.get("select_candidate_as_experimental_champion") is True or last.get("selected_as_experimental_champion") is True,
+            "validation_guard_passed": dec.get("validation_guard_passed") if isinstance(dec.get("validation_guard_passed"), bool) else None,
+            "beats_current_with_margin": dec.get("beats_current_with_margin") if isinstance(dec.get("beats_current_with_margin"), bool) else None,
+            "margin_rel": as_float(dec.get("margin_rel")),
+            "candidate_mse": as_float(cand_agg.get("mse_model_q_mean_leads")),
+            "current_mse": as_float(cur_agg.get("mse_model_q_mean_leads")),
+            "candidate_skill": as_float(cand_agg.get("skill_mean_leads")),
+            "current_skill": as_float(cur_agg.get("skill_mean_leads")),
+            "candidate_mae": as_float(cand_agg.get("mae_model_q_mean_leads")),
+            "candidate_csi_0_5": as_float(cand_agg.get("csi_0.5_mean_leads")),
+            "delta_mse_candidate_minus_current": as_float(dec.get("delta_mse_candidate_minus_current")),
+            "relative_delta": as_float(dec.get("relative_delta")),
+            "ci95_current_minus_candidate": [as_float(ci95[0]), as_float(ci95[1])] if ci95 else None,
+            "n_leads_usable": as_int(cand_agg.get("n_leads_usable")),
+            "n_validation": as_int(ds.get("n_validation")),
+            "n_train_combined": as_int(ds.get("n_train_combined")),
+            "n_train_days": as_int(ds.get("n_days_train_combined")),
+            "usable_leads_min": ds.get("usable_leads_min") if isinstance(ds.get("usable_leads_min"), list) else [],
+            "n_recent_samples": as_int(recent.get("n_samples_used")),
+            "n_replay_samples": as_int(replay.get("n_samples")),
+            "epochs": as_int(tr.get("epochs")),
+            "lr": as_float(tr.get("lr")),
+            "batch_size": as_int(tr.get("batch_size")),
+            "n_params": as_int(tr.get("n_params")),
+            "loss_first": losses[0] if losses else None,
+            "loss_last": losses[-1] if losses else None,
+            "losses_q2_per_epoch": losses,
+            "test_evaluated": tdiag.get("evaluated") is True,
+            "test_delta_mse": as_float(tdiag.get("delta_mse_candidate_minus_current")),
+            "cycle_run_id": meta.get("cycle_run_id") or last.get("cycle_run_id"),
+        }
+
+    acts = state.get("activities") if isinstance(state.get("activities"), dict) else {}
+    tn = acts.get("train_nowcast") if isinstance(acts.get("train_nowcast"), dict) else {}
+    latest_acts = latest.get("activities") if isinstance(latest.get("activities"), dict) else {}
+    latest_tn = latest_acts.get("train_nowcast") if isinstance(latest_acts.get("train_nowcast"), dict) else {}
+    latest_dec = latest_tn.get("decision") if isinstance(latest_tn.get("decision"), dict) else {}
+    tn_status = tn.get("last_status")
+    train_nowcast = {
+        "last_run_at": iso_z(tn.get("last_run_at")) if tn.get("last_run_at") else None,
+        "last_status": tn_status,
+        "version": tn.get("version"),
+        "decision": tn.get("decision"),
+        "selected_as_experimental_champion": tn.get("selected_as_experimental_champion") is True,
+        # l'errore si mostra solo se l'ultima esecuzione e' davvero fallita (un
+        # errore vecchio non deve restare visibile dopo un run riuscito)
+        "error": tn.get("error") if tn_status in ("error", "failed", "training_failed") else None,
+    }
+    if not train_nowcast["last_run_at"] and latest_tn:
+        train_nowcast["last_run_at"] = iso_z(latest.get("generated_at")) if latest.get("generated_at") else None
+        train_nowcast["last_status"] = latest_tn.get("status")
+        train_nowcast["version"] = latest_tn.get("version")
+        train_nowcast["decision"] = latest_dec.get("decision")
+        train_nowcast["selected_as_experimental_champion"] = latest_dec.get("select_candidate_as_experimental_champion") is True
+        if latest_tn.get("status") in ("error", "failed"):
+            train_nowcast["error"] = latest_tn.get("reason")
+
+    shadow = latest.get("shadow") if isinstance(latest.get("shadow"), dict) else {}
+    sm = shadow.get("metrics") if isinstance(shadow.get("metrics"), dict) else {}
+    state_shadow = state.get("shadow") if isinstance(state.get("shadow"), dict) else {}
+    sm_state = state_shadow.get("metrics") if isinstance(state_shadow.get("metrics"), dict) else {}
+    if not sm and sm_state:
+        sm = sm_state
+    scount = shadow.get("counts") if isinstance(shadow.get("counts"), dict) else {}
+    if not scount:
+        scount = state_shadow.get("counts") if isinstance(state_shadow.get("counts"), dict) else {}
+    shadow_block = {
+        "counts": {
+            "predictions_total": as_int(scount.get("predictions_total")),
+            "verified_total": as_int(scount.get("verified_total")),
+            "pending_total": as_int(scount.get("pending_total")),
+        },
+        "n_verified": as_int(sm.get("n_verified")),
+        "n_distinct_issues": as_int(sm.get("n_distinct_issues")),
+        "mse_model_mean_q2": as_float(sm.get("mse_model_mean_q2")),
+        "mse_persistence_mean_q2": as_float(sm.get("mse_persistence_mean_q2")),
+        "skill_vs_persistence": as_float(sm.get("skill_vs_persistence")),
+    }
+
+    ch = None
+    champs = state.get("champions") if isinstance(state.get("champions"), dict) else {}
+    if isinstance(champs.get("nowcast"), dict):
+        c = champs["nowcast"]
+        ch = {"version": c.get("version"), "checkpoint": c.get("checkpoint"),
+              "source": c.get("source"), "sha256": c.get("sha256"),
+              "selected_at": iso_z(c.get("selected_at")) if c.get("selected_at") else None}
+    hist_dir = root / "metrics" / "continuous" / "history"
+    hist_count = len(list(hist_dir.glob("*.json"))) if hist_dir.is_dir() else 0
+    runs = state.get("runs") if isinstance(state.get("runs"), dict) else {}
+    last_cycle = {
+        "run_id": latest.get("run_id") or state.get("last_run_id"),
+        "generated_at": iso_z(latest.get("generated_at")) if latest.get("generated_at") else None,
+        "status": latest.get("status") or runs.get("last_status"),
+        "elapsed_s": as_float(latest.get("elapsed_s")),
+    }
+    available = bool(candidate or train_nowcast.get("last_run_at") or latest or state)
+    return {
+        "available": available,
+        "schema": latest.get("schema") or state.get("schema"),
+        "state_updated_at": iso_z(state.get("updated_at")) if state.get("updated_at") else None,
+        "last_cycle": last_cycle,
+        "train_nowcast": train_nowcast,
+        "latest_candidate": candidate,
+        "champion": ch,
+        "shadow": shadow_block,
+        "history_count": hist_count,
+        "registry_count": len(entries),
+        "last_decision": state.get("last_decision") if isinstance(state.get("last_decision"), dict) else None,
+    }
+
+
 def _compute_freshness(root, recorder, italia):
     now = dt.datetime.now(dt.timezone.utc)
     ra = read_json(root / "data" / "radar_archive" / "index.json")
@@ -1963,7 +2136,7 @@ def _compute_freshness(root, recorder, italia):
     return {"state": st, "age_s": round(age, 1), "as_of_utc": iso_z(last), "thresholds": FRESHNESS_THRESHOLDS, "source": "fallback (timestamp dati)"}
 
 
-def build_status(root, nowcast, structure, recorder, italia, lab, gate_doc):
+def build_status(root, nowcast, structure, recorder, italia, lab, gate_doc, continuous=None):
     root = Path(root)
     rec = recorder.get("summary") or {}
     state_info = rec.get("state") or {}
@@ -1977,6 +2150,10 @@ def build_status(root, nowcast, structure, recorder, italia, lab, gate_doc):
     a_sum = nowcast.get("summary") or {}
     a_latest = a_sum.get("latest") or {}
     ml = lab.get("multilead") or {}
+    cont = continuous if isinstance(continuous, dict) else {}
+    cont_cand = cont.get("latest_candidate") if isinstance(cont.get("latest_candidate"), dict) else None
+    cont_tn = cont.get("train_nowcast") if isinstance(cont.get("train_nowcast"), dict) else {}
+    cont_avail = cont.get("available") is True
     if not a_sum.get("available") or not a_latest.get("model_version"):
         ind.append(_indicator("engine_a", 1, "Stato Motore A", "n.d.", "Non disponibile", "gray",
                               "Nessuna metrica nowcast_ml trovata in metrics/ o models/.",
@@ -2005,6 +2182,17 @@ def build_status(root, nowcast, structure, recorder, italia, lab, gate_doc):
                 rx.get("engine_dir"), rx.get("model_version"), rx.get("level") if rx.get("level") is not None else "n.d.",
                 "true" if rx.get("active") else "false", "sì" if rx.get("promoted") else "no",
                 ", ".join(str(e.get("lead_min")) for e in rx.get("excluded_leads") or []) or "nessuno")
+        if cont_avail:
+            if cont_cand:
+                detail += " · ciclo continuo: ultimo train A %s (%s, decisione %s, skill %s)" % (
+                    fmt_dt(cont_cand.get("created_at")), cont_cand.get("model_version") or "n.d.",
+                    cont_cand.get("decision") or "n.d.",
+                    ("%+.2f%%" % (cont_cand["candidate_skill"] * 100.0)) if cont_cand.get("candidate_skill") is not None else "n.d.")
+            elif cont_tn.get("last_run_at"):
+                detail += " · ciclo continuo: ultimo train A %s (%s)" % (
+                    fmt_dt(cont_tn.get("last_run_at")), cont_tn.get("decision") or cont_tn.get("last_status") or "n.d.")
+            if cont_tn.get("error"):
+                detail += " · ultimo errore ciclo continuo: " + str(cont_tn.get("error"))
         if is_err:
             state, color = "Errore", "red"
         elif active and gate_passed is True:
@@ -2106,21 +2294,46 @@ def build_status(root, nowcast, structure, recorder, italia, lab, gate_doc):
                           "data/radar_archive/index.json (freshness); fallback timestamps dati",
                           "Stato freschezza: LIVE / RECENT / DELAYED / STALE / MISSING / ERROR."))
 
-    # 5. Last training
+    # 5. Last training (legacy + multi-lead + continuous cycle: la data piu' recente fra tutti)
     tr_times = []
     for t in (parse_iso(a_latest.get("created_at")), parse_iso((ml.get("model") or {}).get("created_at")),
-              parse_iso(b_latest.get("created_at"))):
+              parse_iso(b_latest.get("created_at")),
+              parse_iso(cont_cand.get("created_at")) if cont_cand else None,
+              parse_iso(cont_tn.get("last_run_at")) if (cont_tn.get("last_status") == "executed") else None):
         if t is not None:
             tr_times.append(t)
+    cont_train_parts = []
+    if cont_cand:
+        cdt = "Ciclo continuo: ultimo train A %s" % fmt_dt(cont_cand.get("created_at"))
+        cbits = []
+        if cont_cand.get("model_version"):
+            cbits.append(str(cont_cand.get("model_version")))
+        if cont_cand.get("decision"):
+            cbits.append("decisione %s" % cont_cand.get("decision"))
+        if cont_cand.get("candidate_skill") is not None:
+            cbits.append("skill %+.2f%%" % (cont_cand["candidate_skill"] * 100.0))
+        if cbits:
+            cdt += " (%s)" % ", ".join(cbits)
+        cont_train_parts.append(cdt)
+    elif cont_tn.get("last_run_at"):
+        cont_train_parts.append("Ciclo continuo: ultimo train A %s (%s)" % (
+            fmt_dt(cont_tn.get("last_run_at")), cont_tn.get("decision") or cont_tn.get("last_status") or "n.d."))
+    if cont_tn.get("error"):
+        cont_train_parts.append("Ciclo continuo: ultimo errore %s" % cont_tn.get("error"))
     if tr_times:
         last_tr = max(tr_times)
+        detail_tr = "A legacy: %s (%s) · A multi-lead: %s (%s) · B: %s (%s)" % (
+            a_latest.get("model_version"), fmt_dt(a_latest.get("created_at")),
+            ml.get("model_version"), fmt_dt((ml.get("model") or {}).get("created_at")),
+            b_latest.get("model_version"), fmt_dt(b_latest.get("created_at")))
+        if cont_train_parts:
+            detail_tr += " · " + " · ".join(cont_train_parts)
+        src_tr = "metrics/nowcast_ml/*; metrics/nowcast_ml_multilead/latest.json; metrics/structure_ml/*"
+        if cont_avail:
+            src_tr += "; metrics/continuous/state.json; metrics/continuous/latest.json; models/continuous/nowcast/*/metadata.json"
         ind.append(_indicator("last_training", 5, "Ultimo training", fmt_dt(last_tr), "Sperimentale", "yellow",
-                              "A legacy: %s (%s) · A multi-lead: %s (%s) · B: %s (%s)" % (
-                                  a_latest.get("model_version"), fmt_dt(a_latest.get("created_at")),
-                                  ml.get("model_version"), fmt_dt((ml.get("model") or {}).get("created_at")),
-                                  b_latest.get("model_version"), fmt_dt(b_latest.get("created_at"))),
-                              "metrics/nowcast_ml/*; metrics/nowcast_ml_multilead/latest.json; metrics/structure_ml/*",
-                              "Il training completato NON e' di per se' verde: resta sperimentale finche' non validato e attivato."))
+                              detail_tr, src_tr,
+                              "Il training completato NON e' di per se' verde: resta sperimentale finche' non validato e attivato. La data e' la piu' recente fra legacy, multi-lead, Motore B e ciclo continuo."))
     else:
         ind.append(_indicator("last_training", 5, "Ultimo training", "n.d.", "Non disponibile", "gray",
                               "Nessuna data di training trovata.", "metrics/**/latest.json", "Serve una metrica con created_at."))
@@ -2132,15 +2345,28 @@ def build_status(root, nowcast, structure, recorder, italia, lab, gate_doc):
             val_parts.append("A skill %+.2f%% (n=%s/%s gg)" % (a_latest["skill"] * 100.0, a_latest.get("val_n"), a_latest.get("val_days")))
         if b_latest.get("auc_logistic") is not None:
             val_parts.append("B ROC-AUC %.4f vs baseline %.4f" % (b_latest["auc_logistic"], b_latest.get("auc_baseline") or float("nan")))
+        if cont_cand:
+            cval = "Ciclo continuo A: validazione %s" % fmt_dt(cont_cand.get("created_at"))
+            if cont_cand.get("candidate_skill") is not None:
+                cval += " skill %+.2f%%" % (cont_cand["candidate_skill"] * 100.0)
+            if cont_cand.get("candidate_mse") is not None:
+                cval += " MSE %s vs champion %s" % (
+                    fmt_num(cont_cand.get("candidate_mse"), 2), fmt_num(cont_cand.get("current_mse"), 2))
+            if cont_cand.get("decision"):
+                cval += " · decisione %s" % cont_cand.get("decision")
+            if cont_cand.get("decision_reason"):
+                cval += " (%s)" % cont_cand.get("decision_reason")
+            val_parts.append(cval)
         if italia.get("available"):
             val_parts.append("Italia %s" % fmt_dt(italia.get("generated_at")))
         if val_parts:
             vstate = "In validazione" if (a_latest.get("gate_passed") is True and a_latest.get("active") is not True) else (
                 "Non conclusivo" if b_latest.get("gate_passed") is False else "Sperimentale")
-            ind.append(_indicator("last_validation", 6, "Ultima validazione", fmt_dt(max(tr_times) if tr_times else italia.get("generated_at")),
+            vdate = fmt_dt(max(tr_times) if tr_times else italia.get("generated_at"))
+            ind.append(_indicator("last_validation", 6, "Ultima validazione", vdate,
                                   vstate, "yellow", " · ".join(val_parts),
-                                  "metrics/nowcast_ml/; metrics/nowcast_ml_italia.json; metrics/nowcast_ml_italia_real.json; metrics/structure_ml/",
-                                  "Gate superato = candidato revisionabile, non attivazione. Validazione su 6 eventi = non conclusivo."))
+                                  "metrics/nowcast_ml/; metrics/nowcast_ml_italia.json; metrics/nowcast_ml_italia_real.json; metrics/structure_ml/; metrics/continuous/state.json; models/continuous/nowcast/*/metadata.json",
+                                  "Gate superato = candidato revisionabile, non attivazione. Validazione su 6 eventi = non conclusivo. Ciclo continuo: confronto diagnostico su VALIDATION congelata, nessuna promozione."))
         else:
             ind.append(_indicator("last_validation", 6, "Ultima validazione", "n.d.", "Non disponibile", "gray",
                                   "Nessun esito di validazione pubblicato.", "metrics/**", "Metriche di validazione assenti."))
@@ -2310,7 +2536,8 @@ def collect_all(root):
     recorder = extract_recorder(root)
     italia = extract_italia(root)
     lab = extract_lab(root, nowcast, structure, recorder, italia)
-    status = build_status(root, nowcast, structure, recorder, italia, lab, gate_doc)
+    continuous = extract_continuous(root)
+    status = build_status(root, nowcast, structure, recorder, italia, lab, gate_doc, continuous=continuous)
 
     generated = dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
     cands = []
@@ -2323,7 +2550,9 @@ def collect_all(root):
               parse_iso(recorder["summary"]["state"].get("updated_at")),
               parse_iso(nowcast.get("samples", {}).get("created_at")),
               parse_iso(structure.get("predictions", {}).get("created_at")),
-              parse_iso(italia.get("generated_at"))):
+              parse_iso(italia.get("generated_at")),
+              parse_iso((continuous.get("latest_candidate") or {}).get("created_at")) if isinstance(continuous.get("latest_candidate"), dict) else None,
+              parse_iso(((continuous.get("last_cycle") or {}).get("generated_at"))) if isinstance(continuous.get("last_cycle"), dict) else None):
         if t is not None:
             cands.append(t)
     data_updated = max(cands) if cands else None
@@ -2342,6 +2571,7 @@ def collect_all(root):
             "nowcast_ml": nowcast["summary"],
             "structure_ml": structure["summary"],
             "recorder": recorder["summary"],
+            "continuous": continuous,
             "any_gate_passed": bool(gate_doc.get("any_gate_passed")) if gate_doc else None,
             "activated": False if gate_doc.get("activated") is None else bool(gate_doc.get("activated")),
             "note": summary_doc.get("note"),
@@ -2369,6 +2599,7 @@ def collect_all(root):
             "predictions": structure["predictions"],
         },
         "recorder": recorder,
+        "continuous": continuous,
         "italia": italia,
         "status": status,
         "lab": lab,
@@ -2484,6 +2715,7 @@ def render_page(data):
     parts.append('<section class="tabpanel" role="tabpanel" id="panel-motore-a" aria-labelledby="tab-motore-a" tabindex="0" hidden>\n')
     parts.append('<h2>Motore A — nowcast_ml</h2>\n')
     parts.append('<p class="sub">MLP residuale numpy auto-supervisionato (3 patch DPC 1 km + 18 feature RainViewer → frame successivo, +5 min). Validazione su 16 giorni del seed tenuti fuori dal training; il gate si riferisce a quella validazione. Tutte le run restano <code>active: false</code>.</p>\n')
+    parts.append('<div class="card" id="a-continuous-card">\n<h3>Ciclo di apprendimento continuo — Motore A (EXPERIMENTAL, nessuna promozione)</h3>\n<div id="a-continuous"></div>\n<p class="small muted">Fonte: <code>metrics/continuous/state.json</code>, <code>metrics/continuous/latest.json</code>, <code>models/continuous/nowcast/*/metadata.json</code>. Ogni checkpoint resta <code>active: false</code>, <code>promoted: false</code>; la decisione elegge solo il champion sperimentale interno per il warm start.</p>\n</div>\n')
     parts.append('<div class="card">\n')
     parts.append('<div class="card-head"><h3>Andamento giornaliero interattivo</h3><div class="controls">'
                  '<label class="ctl">Fonte <select id="a-chart-source" aria-label="Fonte dati grafico Motore A"></select></label>'

@@ -1,7 +1,7 @@
 {
  "schema": "meteorisknext-pages-v2",
- "generated_at": "2027-01-01T02:29:45Z",
- "data_updated_at": "2027-01-01T02:20:00Z",
+ "generated_at": "2027-01-01T22:33:42Z",
+ "data_updated_at": "2027-01-01T22:21:33Z",
  "links": {
   "repo": "https://github.com/meteoriskitalia-netizen/meteorisknext",
   "meteorisk_v2_repo": "https://github.com/meteoriskitalia-netizen/MeteoRisk-Light-v2",
@@ -162,20 +162,25 @@
    "predictions_n": 108
   },
   "recorder": {
-   "rv_frames_total": 191,
+   "rv_frames_total": 311,
    "rv_days": 3,
    "rv_files_total": 3,
-   "rv_bytes_total": 161905,
+   "rv_bytes_total": 262963,
    "rv_first": "2026-12-30T18:40:00Z",
-   "rv_last": "2027-01-01T02:20:00Z",
-   "dwd_recorded_cells": 19,
-   "dwd_recorded_positives": 2,
-   "dwd_recorded_events": 2,
+   "rv_last": "2027-01-01T22:20:00Z",
+   "dwd_recorded_cells": 265,
+   "dwd_recorded_positives": 38,
+   "dwd_recorded_events": 39,
    "dwd_event_files": [
     {
      "name": "2026-12.jsonl",
-     "rows": 19,
-     "bytes": 14906
+     "rows": 197,
+     "bytes": 165560
+    },
+    {
+     "name": "2027-01.jsonl",
+     "rows": 68,
+     "bytes": 57546
     }
    ],
    "seed": {
@@ -188,11 +193,136 @@
     ]
    },
    "state": {
-    "last_meso_file": "meso_20261231_1330.xml",
-    "updated_at": "2026-12-31T14:22:59Z",
-    "processed_events": 2
+    "last_meso_file": "meso_20270101_2215.xml",
+    "updated_at": "2027-01-01T22:21:33Z",
+    "processed_events": 41
    },
-   "frames_n": 191
+   "frames_n": 300
+  },
+  "continuous": {
+   "available": true,
+   "schema": "meteorisk-continuous-cycle-report-v1",
+   "state_updated_at": "2027-01-01T22:02:25Z",
+   "last_cycle": {
+    "run_id": "cont-20270101T220225Z",
+    "generated_at": "2027-01-01T22:02:25Z",
+    "status": "completed",
+    "elapsed_s": 0.42
+   },
+   "train_nowcast": {
+    "last_run_at": "2027-01-01T17:03:38Z",
+    "last_status": "executed",
+    "version": "nowcast_cont-20270101T170338Z",
+    "decision": "keep_current_experimental",
+    "selected_as_experimental_champion": false,
+    "error": null
+   },
+   "latest_candidate": {
+    "model_version": "nowcast_cont-20270101T170338Z",
+    "created_at": "2027-01-01T17:03:38Z",
+    "status": "EXPERIMENTAL",
+    "level": 1,
+    "active": false,
+    "promoted": false,
+    "parent_version": "nowcast_ml_real-20261231T152909Z",
+    "checkpoint": "models/continuous/nowcast/nowcast_cont-20270101T170338Z/model.npz",
+    "checkpoint_sha256": "4190d54401eeb6ca707c1b75e047142c1271e403cef650d46337dd896b41643e",
+    "checkpoint_bytes": 305009,
+    "variant": "arch_small_32_16",
+    "decision": "keep_current_experimental",
+    "decision_reason": "candidate_does_not_beat_current_with_margin",
+    "decision_reasons": [
+     "margin_not_met"
+    ],
+    "selected_as_experimental_champion": false,
+    "validation_guard_passed": true,
+    "beats_current_with_margin": false,
+    "margin_rel": 0.01,
+    "candidate_mse": 281.9069,
+    "current_mse": 274.9771,
+    "candidate_skill": -0.035974,
+    "current_skill": -0.010508,
+    "candidate_mae": 4.5888,
+    "candidate_csi_0_5": 0.4365,
+    "delta_mse_candidate_minus_current": 6.9298,
+    "relative_delta": 0.025201,
+    "ci95_current_minus_candidate": [
+     -25.5673,
+     17.2129
+    ],
+    "n_leads_usable": 10,
+    "n_validation": 288,
+    "n_train_combined": 408,
+    "n_train_days": 15,
+    "usable_leads_min": [
+     5,
+     10,
+     15,
+     20,
+     25,
+     30,
+     35,
+     40,
+     45,
+     60
+    ],
+    "n_recent_samples": 96,
+    "n_replay_samples": 312,
+    "epochs": 10,
+    "lr": 0.001,
+    "batch_size": 32,
+    "n_params": 79760,
+    "loss_first": 69.4387,
+    "loss_last": 33.9016,
+    "losses_q2_per_epoch": [
+     69.4387,
+     48.7965,
+     44.6049,
+     42.4052,
+     37.837,
+     36.3111,
+     33.1072,
+     31.0618,
+     34.0343,
+     33.9016
+    ],
+    "test_evaluated": true,
+    "test_delta_mse": -1.2282,
+    "cycle_run_id": "cont-20270101T170338Z"
+   },
+   "champion": {
+    "version": "nowcast_ml_real-20261231T152909Z",
+    "checkpoint": "models/nowcast_ml/experimental/real_radar/nowcast_ml_real-20261231T152909Z/model.npz",
+    "source": "phase3a_experimental",
+    "sha256": "10f0c32037150ffbf82579895e00dc319f7ae31fdc6d0cd2a98e430b52ea27cb",
+    "selected_at": null
+   },
+   "shadow": {
+    "counts": {
+     "predictions_total": 360,
+     "verified_total": 318,
+     "pending_total": 42
+    },
+    "n_verified": 318,
+    "n_distinct_issues": 8,
+    "mse_model_mean_q2": 56.7014,
+    "mse_persistence_mean_q2": 46.6108,
+    "skill_vs_persistence": -0.216487
+   },
+   "history_count": 20,
+   "registry_count": 5,
+   "last_decision": {
+    "at": "2027-01-01T17:03:38Z",
+    "engine": "nowcast_ml",
+    "model_version": "nowcast_cont-20270101T170338Z",
+    "decision": "keep_current_experimental",
+    "reason": "candidate_does_not_beat_current_with_margin",
+    "selected_as_experimental_champion": false,
+    "promoted": false,
+    "active": false,
+    "status": "EXPERIMENTAL",
+    "validation_guard_passed": true
+   }
   },
   "any_gate_passed": true,
   "activated": false,
@@ -5519,18 +5649,20 @@
   "rows": [
    {
     "date": "2027-01-01",
-    "rv_frames": 15,
+    "rv_frames": 135,
     "rv_files": [
      "2027-01-01.jsonl"
     ],
-    "rv_bytes": 12673,
+    "rv_bytes": 113731,
     "rv_first": "2027-01-01T00:00:00Z",
-    "rv_last": "2027-01-01T02:20:00Z",
-    "rv_echo_pct": 10.116933333333332,
-    "dwd_cells": 0,
-    "dwd_positives": 0,
-    "dwd_events": 0,
-    "dwd_files": [],
+    "rv_last": "2027-01-01T22:20:00Z",
+    "rv_echo_pct": 9.597518518518518,
+    "dwd_cells": 68,
+    "dwd_positives": 10,
+    "dwd_events": 10,
+    "dwd_files": [
+     "2027-01.jsonl"
+    ],
     "seed_cells": 0,
     "seed_positives": 0,
     "seed_events": 0
@@ -5545,9 +5677,9 @@
     "rv_first": "2026-12-31T00:00:00Z",
     "rv_last": "2026-12-31T23:50:00Z",
     "rv_echo_pct": 11.427034722222224,
-    "dwd_cells": 19,
-    "dwd_positives": 2,
-    "dwd_events": 2,
+    "dwd_cells": 197,
+    "dwd_positives": 28,
+    "dwd_events": 29,
     "dwd_files": [
      "2026-12.jsonl"
     ],
@@ -5591,20 +5723,25 @@
    }
   ],
   "summary": {
-   "rv_frames_total": 191,
+   "rv_frames_total": 311,
    "rv_days": 3,
    "rv_files_total": 3,
-   "rv_bytes_total": 161905,
+   "rv_bytes_total": 262963,
    "rv_first": "2026-12-30T18:40:00Z",
-   "rv_last": "2027-01-01T02:20:00Z",
-   "dwd_recorded_cells": 19,
-   "dwd_recorded_positives": 2,
-   "dwd_recorded_events": 2,
+   "rv_last": "2027-01-01T22:20:00Z",
+   "dwd_recorded_cells": 265,
+   "dwd_recorded_positives": 38,
+   "dwd_recorded_events": 39,
    "dwd_event_files": [
     {
      "name": "2026-12.jsonl",
-     "rows": 19,
-     "bytes": 14906
+     "rows": 197,
+     "bytes": 165560
+    },
+    {
+     "name": "2027-01.jsonl",
+     "rows": 68,
+     "bytes": 57546
     }
    ],
    "seed": {
@@ -5617,101 +5754,13 @@
     ]
    },
    "state": {
-    "last_meso_file": "meso_20261231_1330.xml",
-    "updated_at": "2026-12-31T14:22:59Z",
-    "processed_events": 2
+    "last_meso_file": "meso_20270101_2215.xml",
+    "updated_at": "2027-01-01T22:21:33Z",
+    "processed_events": 41
    },
-   "frames_n": 191
+   "frames_n": 300
   },
   "frames": [
-   {
-    "frame_iso": "2026-12-30T18:40:00Z",
-    "frame_time": 1798656000,
-    "echo_frac": 0.10708,
-    "tiles_bytes": 63942,
-    "n_tiles": 6,
-    "kind": "past"
-   },
-   {
-    "frame_iso": "2026-12-30T18:50:00Z",
-    "frame_time": 1798656600,
-    "echo_frac": 0.10777,
-    "tiles_bytes": 64301,
-    "n_tiles": 6,
-    "kind": "past"
-   },
-   {
-    "frame_iso": "2026-12-30T19:00:00Z",
-    "frame_time": 1798657200,
-    "echo_frac": 0.10725,
-    "tiles_bytes": 64021,
-    "n_tiles": 6,
-    "kind": "past"
-   },
-   {
-    "frame_iso": "2026-12-30T19:10:00Z",
-    "frame_time": 1798657800,
-    "echo_frac": 0.10755,
-    "tiles_bytes": 64082,
-    "n_tiles": 6,
-    "kind": "past"
-   },
-   {
-    "frame_iso": "2026-12-30T19:20:00Z",
-    "frame_time": 1798658400,
-    "echo_frac": 0.10793,
-    "tiles_bytes": 64132,
-    "n_tiles": 6,
-    "kind": "past"
-   },
-   {
-    "frame_iso": "2026-12-30T19:30:00Z",
-    "frame_time": 1798659000,
-    "echo_frac": 0.10733,
-    "tiles_bytes": 63961,
-    "n_tiles": 6,
-    "kind": "past"
-   },
-   {
-    "frame_iso": "2026-12-30T19:40:00Z",
-    "frame_time": 1798659600,
-    "echo_frac": 0.10754,
-    "tiles_bytes": 63827,
-    "n_tiles": 6,
-    "kind": "past"
-   },
-   {
-    "frame_iso": "2026-12-30T19:50:00Z",
-    "frame_time": 1798660200,
-    "echo_frac": 0.10759,
-    "tiles_bytes": 63788,
-    "n_tiles": 6,
-    "kind": "past"
-   },
-   {
-    "frame_iso": "2026-12-30T20:00:00Z",
-    "frame_time": 1798660800,
-    "echo_frac": 0.10836,
-    "tiles_bytes": 64024,
-    "n_tiles": 6,
-    "kind": "past"
-   },
-   {
-    "frame_iso": "2026-12-30T20:10:00Z",
-    "frame_time": 1798661400,
-    "echo_frac": 0.10774,
-    "tiles_bytes": 63527,
-    "n_tiles": 6,
-    "kind": "past"
-   },
-   {
-    "frame_iso": "2026-12-30T20:20:00Z",
-    "frame_time": 1798662000,
-    "echo_frac": 0.10808,
-    "tiles_bytes": 64105,
-    "n_tiles": 6,
-    "kind": "past"
-   },
    {
     "frame_iso": "2026-12-30T20:30:00Z",
     "frame_time": 1798662600,
@@ -7151,8 +7200,1093 @@
     "tiles_bytes": 61804,
     "n_tiles": 6,
     "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T02:30:00Z",
+    "frame_time": 1798770600,
+    "echo_frac": 0.10218,
+    "tiles_bytes": 61803,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T02:40:00Z",
+    "frame_time": 1798771200,
+    "echo_frac": 0.10307,
+    "tiles_bytes": 61870,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T02:50:00Z",
+    "frame_time": 1798771800,
+    "echo_frac": 0.10309,
+    "tiles_bytes": 62109,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T03:00:00Z",
+    "frame_time": 1798772400,
+    "echo_frac": 0.10333,
+    "tiles_bytes": 61848,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T03:10:00Z",
+    "frame_time": 1798773000,
+    "echo_frac": 0.10375,
+    "tiles_bytes": 61820,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T03:20:00Z",
+    "frame_time": 1798773600,
+    "echo_frac": 0.1025,
+    "tiles_bytes": 61337,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T03:30:00Z",
+    "frame_time": 1798774200,
+    "echo_frac": 0.1022,
+    "tiles_bytes": 61234,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T03:40:00Z",
+    "frame_time": 1798774800,
+    "echo_frac": 0.10277,
+    "tiles_bytes": 61341,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T03:50:00Z",
+    "frame_time": 1798775400,
+    "echo_frac": 0.10335,
+    "tiles_bytes": 61793,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T04:00:00Z",
+    "frame_time": 1798776000,
+    "echo_frac": 0.10369,
+    "tiles_bytes": 61905,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T04:10:00Z",
+    "frame_time": 1798776600,
+    "echo_frac": 0.10217,
+    "tiles_bytes": 60721,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T04:20:00Z",
+    "frame_time": 1798777200,
+    "echo_frac": 0.10246,
+    "tiles_bytes": 60998,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T04:30:00Z",
+    "frame_time": 1798777800,
+    "echo_frac": 0.10221,
+    "tiles_bytes": 60808,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T04:40:00Z",
+    "frame_time": 1798778400,
+    "echo_frac": 0.10294,
+    "tiles_bytes": 61111,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T04:50:00Z",
+    "frame_time": 1798779000,
+    "echo_frac": 0.10332,
+    "tiles_bytes": 61129,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T05:00:00Z",
+    "frame_time": 1798779600,
+    "echo_frac": 0.10281,
+    "tiles_bytes": 60617,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T05:10:00Z",
+    "frame_time": 1798780200,
+    "echo_frac": 0.10313,
+    "tiles_bytes": 60994,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T05:20:00Z",
+    "frame_time": 1798780800,
+    "echo_frac": 0.10419,
+    "tiles_bytes": 61437,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T05:30:00Z",
+    "frame_time": 1798781400,
+    "echo_frac": 0.10323,
+    "tiles_bytes": 61136,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T05:40:00Z",
+    "frame_time": 1798782000,
+    "echo_frac": 0.10299,
+    "tiles_bytes": 61060,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T05:50:00Z",
+    "frame_time": 1798782600,
+    "echo_frac": 0.1018,
+    "tiles_bytes": 60297,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T06:00:00Z",
+    "frame_time": 1798783200,
+    "echo_frac": 0.1004,
+    "tiles_bytes": 60086,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T06:10:00Z",
+    "frame_time": 1798783800,
+    "echo_frac": 0.10008,
+    "tiles_bytes": 59995,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T06:20:00Z",
+    "frame_time": 1798784400,
+    "echo_frac": 0.09996,
+    "tiles_bytes": 59910,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T06:30:00Z",
+    "frame_time": 1798785000,
+    "echo_frac": 0.09842,
+    "tiles_bytes": 58965,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T06:40:00Z",
+    "frame_time": 1798785600,
+    "echo_frac": 0.09674,
+    "tiles_bytes": 58069,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T06:50:00Z",
+    "frame_time": 1798786200,
+    "echo_frac": 0.09657,
+    "tiles_bytes": 58200,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T07:00:00Z",
+    "frame_time": 1798786800,
+    "echo_frac": 0.09551,
+    "tiles_bytes": 57636,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T07:10:00Z",
+    "frame_time": 1798787400,
+    "echo_frac": 0.09528,
+    "tiles_bytes": 57602,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T07:20:00Z",
+    "frame_time": 1798788000,
+    "echo_frac": 0.09453,
+    "tiles_bytes": 57042,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T07:30:00Z",
+    "frame_time": 1798788600,
+    "echo_frac": 0.09468,
+    "tiles_bytes": 57073,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T07:40:00Z",
+    "frame_time": 1798789200,
+    "echo_frac": 0.09454,
+    "tiles_bytes": 56654,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T07:50:00Z",
+    "frame_time": 1798789800,
+    "echo_frac": 0.09509,
+    "tiles_bytes": 56977,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T08:00:00Z",
+    "frame_time": 1798790400,
+    "echo_frac": 0.09557,
+    "tiles_bytes": 57482,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T08:10:00Z",
+    "frame_time": 1798791000,
+    "echo_frac": 0.09476,
+    "tiles_bytes": 56868,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T08:20:00Z",
+    "frame_time": 1798791600,
+    "echo_frac": 0.09419,
+    "tiles_bytes": 56641,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T08:30:00Z",
+    "frame_time": 1798792200,
+    "echo_frac": 0.09403,
+    "tiles_bytes": 56888,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T08:40:00Z",
+    "frame_time": 1798792800,
+    "echo_frac": 0.09294,
+    "tiles_bytes": 55864,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T08:50:00Z",
+    "frame_time": 1798793400,
+    "echo_frac": 0.0925,
+    "tiles_bytes": 55530,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T09:00:00Z",
+    "frame_time": 1798794000,
+    "echo_frac": 0.091,
+    "tiles_bytes": 54771,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T09:10:00Z",
+    "frame_time": 1798794600,
+    "echo_frac": 0.09032,
+    "tiles_bytes": 54658,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T09:20:00Z",
+    "frame_time": 1798795200,
+    "echo_frac": 0.09147,
+    "tiles_bytes": 55313,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T09:30:00Z",
+    "frame_time": 1798795800,
+    "echo_frac": 0.08895,
+    "tiles_bytes": 54151,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T09:40:00Z",
+    "frame_time": 1798796400,
+    "echo_frac": 0.08788,
+    "tiles_bytes": 53671,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T09:50:00Z",
+    "frame_time": 1798797000,
+    "echo_frac": 0.08708,
+    "tiles_bytes": 53211,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T10:00:00Z",
+    "frame_time": 1798797600,
+    "echo_frac": 0.08754,
+    "tiles_bytes": 53334,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T10:10:00Z",
+    "frame_time": 1798798200,
+    "echo_frac": 0.08676,
+    "tiles_bytes": 52882,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T10:20:00Z",
+    "frame_time": 1798798800,
+    "echo_frac": 0.08641,
+    "tiles_bytes": 52661,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T10:30:00Z",
+    "frame_time": 1798799400,
+    "echo_frac": 0.087,
+    "tiles_bytes": 53076,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T10:40:00Z",
+    "frame_time": 1798800000,
+    "echo_frac": 0.08708,
+    "tiles_bytes": 52942,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T10:50:00Z",
+    "frame_time": 1798800600,
+    "echo_frac": 0.08733,
+    "tiles_bytes": 53095,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T11:00:00Z",
+    "frame_time": 1798801200,
+    "echo_frac": 0.08834,
+    "tiles_bytes": 53006,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T11:10:00Z",
+    "frame_time": 1798801800,
+    "echo_frac": 0.08804,
+    "tiles_bytes": 52869,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T11:20:00Z",
+    "frame_time": 1798802400,
+    "echo_frac": 0.08825,
+    "tiles_bytes": 53248,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T11:30:00Z",
+    "frame_time": 1798803000,
+    "echo_frac": 0.08875,
+    "tiles_bytes": 53009,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T11:40:00Z",
+    "frame_time": 1798803600,
+    "echo_frac": 0.08866,
+    "tiles_bytes": 53017,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T11:50:00Z",
+    "frame_time": 1798804200,
+    "echo_frac": 0.08847,
+    "tiles_bytes": 53000,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T12:00:00Z",
+    "frame_time": 1798804800,
+    "echo_frac": 0.08843,
+    "tiles_bytes": 53289,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T12:10:00Z",
+    "frame_time": 1798805400,
+    "echo_frac": 0.08902,
+    "tiles_bytes": 53426,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T12:20:00Z",
+    "frame_time": 1798806000,
+    "echo_frac": 0.08813,
+    "tiles_bytes": 53196,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T12:30:00Z",
+    "frame_time": 1798806600,
+    "echo_frac": 0.08723,
+    "tiles_bytes": 52557,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T12:40:00Z",
+    "frame_time": 1798807200,
+    "echo_frac": 0.0871,
+    "tiles_bytes": 52663,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T12:50:00Z",
+    "frame_time": 1798807800,
+    "echo_frac": 0.08671,
+    "tiles_bytes": 52997,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T13:00:00Z",
+    "frame_time": 1798808400,
+    "echo_frac": 0.08648,
+    "tiles_bytes": 52718,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T13:10:00Z",
+    "frame_time": 1798809000,
+    "echo_frac": 0.0859,
+    "tiles_bytes": 52329,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T13:20:00Z",
+    "frame_time": 1798809600,
+    "echo_frac": 0.08503,
+    "tiles_bytes": 51870,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T13:30:00Z",
+    "frame_time": 1798810200,
+    "echo_frac": 0.08547,
+    "tiles_bytes": 52169,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T13:40:00Z",
+    "frame_time": 1798810800,
+    "echo_frac": 0.08496,
+    "tiles_bytes": 51633,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T13:50:00Z",
+    "frame_time": 1798811400,
+    "echo_frac": 0.08471,
+    "tiles_bytes": 51381,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T14:00:00Z",
+    "frame_time": 1798812000,
+    "echo_frac": 0.08506,
+    "tiles_bytes": 51876,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T14:10:00Z",
+    "frame_time": 1798812600,
+    "echo_frac": 0.08547,
+    "tiles_bytes": 51860,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T14:20:00Z",
+    "frame_time": 1798813200,
+    "echo_frac": 0.08616,
+    "tiles_bytes": 52477,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T14:30:00Z",
+    "frame_time": 1798813800,
+    "echo_frac": 0.08678,
+    "tiles_bytes": 52551,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T14:40:00Z",
+    "frame_time": 1798814400,
+    "echo_frac": 0.08765,
+    "tiles_bytes": 52706,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T14:50:00Z",
+    "frame_time": 1798815000,
+    "echo_frac": 0.08686,
+    "tiles_bytes": 52094,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T15:00:00Z",
+    "frame_time": 1798815600,
+    "echo_frac": 0.08757,
+    "tiles_bytes": 52083,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T15:10:00Z",
+    "frame_time": 1798816200,
+    "echo_frac": 0.08989,
+    "tiles_bytes": 52563,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T15:20:00Z",
+    "frame_time": 1798816800,
+    "echo_frac": 0.08727,
+    "tiles_bytes": 51492,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T15:30:00Z",
+    "frame_time": 1798817400,
+    "echo_frac": 0.08767,
+    "tiles_bytes": 51639,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T15:40:00Z",
+    "frame_time": 1798818000,
+    "echo_frac": 0.08829,
+    "tiles_bytes": 52059,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T15:50:00Z",
+    "frame_time": 1798818600,
+    "echo_frac": 0.08837,
+    "tiles_bytes": 52255,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T16:00:00Z",
+    "frame_time": 1798819200,
+    "echo_frac": 0.0889,
+    "tiles_bytes": 52282,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T16:10:00Z",
+    "frame_time": 1798819800,
+    "echo_frac": 0.08942,
+    "tiles_bytes": 52780,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T16:20:00Z",
+    "frame_time": 1798820400,
+    "echo_frac": 0.08942,
+    "tiles_bytes": 52320,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T16:30:00Z",
+    "frame_time": 1798821000,
+    "echo_frac": 0.09085,
+    "tiles_bytes": 53136,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T16:40:00Z",
+    "frame_time": 1798821600,
+    "echo_frac": 0.09093,
+    "tiles_bytes": 52835,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T16:50:00Z",
+    "frame_time": 1798822200,
+    "echo_frac": 0.09119,
+    "tiles_bytes": 53281,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T17:00:00Z",
+    "frame_time": 1798822800,
+    "echo_frac": 0.0928,
+    "tiles_bytes": 54165,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T17:10:00Z",
+    "frame_time": 1798823400,
+    "echo_frac": 0.0931,
+    "tiles_bytes": 54072,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T17:20:00Z",
+    "frame_time": 1798824000,
+    "echo_frac": 0.09328,
+    "tiles_bytes": 54249,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T17:30:00Z",
+    "frame_time": 1798824600,
+    "echo_frac": 0.09543,
+    "tiles_bytes": 55370,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T17:40:00Z",
+    "frame_time": 1798825200,
+    "echo_frac": 0.09485,
+    "tiles_bytes": 54858,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T17:50:00Z",
+    "frame_time": 1798825800,
+    "echo_frac": 0.09527,
+    "tiles_bytes": 54937,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T18:00:00Z",
+    "frame_time": 1798826400,
+    "echo_frac": 0.09703,
+    "tiles_bytes": 55300,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T18:10:00Z",
+    "frame_time": 1798827000,
+    "echo_frac": 0.09786,
+    "tiles_bytes": 55604,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T18:20:00Z",
+    "frame_time": 1798827600,
+    "echo_frac": 0.09815,
+    "tiles_bytes": 55483,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T18:30:00Z",
+    "frame_time": 1798828200,
+    "echo_frac": 0.09845,
+    "tiles_bytes": 55923,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T18:40:00Z",
+    "frame_time": 1798828800,
+    "echo_frac": 0.09923,
+    "tiles_bytes": 56398,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T18:50:00Z",
+    "frame_time": 1798829400,
+    "echo_frac": 0.09922,
+    "tiles_bytes": 56474,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T19:00:00Z",
+    "frame_time": 1798830000,
+    "echo_frac": 0.09948,
+    "tiles_bytes": 56611,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T19:10:00Z",
+    "frame_time": 1798830600,
+    "echo_frac": 0.09951,
+    "tiles_bytes": 56588,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T19:20:00Z",
+    "frame_time": 1798831200,
+    "echo_frac": 0.0999,
+    "tiles_bytes": 57207,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T19:30:00Z",
+    "frame_time": 1798831800,
+    "echo_frac": 0.09985,
+    "tiles_bytes": 56802,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T19:40:00Z",
+    "frame_time": 1798832400,
+    "echo_frac": 0.0999,
+    "tiles_bytes": 56830,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T19:50:00Z",
+    "frame_time": 1798833000,
+    "echo_frac": 0.10049,
+    "tiles_bytes": 57031,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T20:00:00Z",
+    "frame_time": 1798833600,
+    "echo_frac": 0.10167,
+    "tiles_bytes": 57787,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T20:10:00Z",
+    "frame_time": 1798834200,
+    "echo_frac": 0.10175,
+    "tiles_bytes": 57796,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T20:20:00Z",
+    "frame_time": 1798834800,
+    "echo_frac": 0.10307,
+    "tiles_bytes": 58634,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T20:30:00Z",
+    "frame_time": 1798835400,
+    "echo_frac": 0.10337,
+    "tiles_bytes": 59012,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T20:40:00Z",
+    "frame_time": 1798836000,
+    "echo_frac": 0.10433,
+    "tiles_bytes": 59416,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T20:50:00Z",
+    "frame_time": 1798836600,
+    "echo_frac": 0.10504,
+    "tiles_bytes": 59467,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T21:00:00Z",
+    "frame_time": 1798837200,
+    "echo_frac": 0.10682,
+    "tiles_bytes": 59744,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T21:10:00Z",
+    "frame_time": 1798837800,
+    "echo_frac": 0.10711,
+    "tiles_bytes": 60347,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T21:20:00Z",
+    "frame_time": 1798838400,
+    "echo_frac": 0.10791,
+    "tiles_bytes": 60349,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T21:30:00Z",
+    "frame_time": 1798839000,
+    "echo_frac": 0.10785,
+    "tiles_bytes": 60563,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T21:40:00Z",
+    "frame_time": 1798839600,
+    "echo_frac": 0.10732,
+    "tiles_bytes": 59764,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T21:50:00Z",
+    "frame_time": 1798840200,
+    "echo_frac": 0.1068,
+    "tiles_bytes": 59395,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T22:00:00Z",
+    "frame_time": 1798840800,
+    "echo_frac": 0.10624,
+    "tiles_bytes": 59617,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T22:10:00Z",
+    "frame_time": 1798841400,
+    "echo_frac": 0.10633,
+    "tiles_bytes": 59692,
+    "n_tiles": 6,
+    "kind": "past"
+   },
+   {
+    "frame_iso": "2027-01-01T22:20:00Z",
+    "frame_time": 1798842000,
+    "echo_frac": 0.10648,
+    "tiles_bytes": 59892,
+    "n_tiles": 6,
+    "kind": "past"
    }
   ]
+ },
+ "continuous": {
+  "available": true,
+  "schema": "meteorisk-continuous-cycle-report-v1",
+  "state_updated_at": "2027-01-01T22:02:25Z",
+  "last_cycle": {
+   "run_id": "cont-20270101T220225Z",
+   "generated_at": "2027-01-01T22:02:25Z",
+   "status": "completed",
+   "elapsed_s": 0.42
+  },
+  "train_nowcast": {
+   "last_run_at": "2027-01-01T17:03:38Z",
+   "last_status": "executed",
+   "version": "nowcast_cont-20270101T170338Z",
+   "decision": "keep_current_experimental",
+   "selected_as_experimental_champion": false,
+   "error": null
+  },
+  "latest_candidate": {
+   "model_version": "nowcast_cont-20270101T170338Z",
+   "created_at": "2027-01-01T17:03:38Z",
+   "status": "EXPERIMENTAL",
+   "level": 1,
+   "active": false,
+   "promoted": false,
+   "parent_version": "nowcast_ml_real-20261231T152909Z",
+   "checkpoint": "models/continuous/nowcast/nowcast_cont-20270101T170338Z/model.npz",
+   "checkpoint_sha256": "4190d54401eeb6ca707c1b75e047142c1271e403cef650d46337dd896b41643e",
+   "checkpoint_bytes": 305009,
+   "variant": "arch_small_32_16",
+   "decision": "keep_current_experimental",
+   "decision_reason": "candidate_does_not_beat_current_with_margin",
+   "decision_reasons": [
+    "margin_not_met"
+   ],
+   "selected_as_experimental_champion": false,
+   "validation_guard_passed": true,
+   "beats_current_with_margin": false,
+   "margin_rel": 0.01,
+   "candidate_mse": 281.9069,
+   "current_mse": 274.9771,
+   "candidate_skill": -0.035974,
+   "current_skill": -0.010508,
+   "candidate_mae": 4.5888,
+   "candidate_csi_0_5": 0.4365,
+   "delta_mse_candidate_minus_current": 6.9298,
+   "relative_delta": 0.025201,
+   "ci95_current_minus_candidate": [
+    -25.5673,
+    17.2129
+   ],
+   "n_leads_usable": 10,
+   "n_validation": 288,
+   "n_train_combined": 408,
+   "n_train_days": 15,
+   "usable_leads_min": [
+    5,
+    10,
+    15,
+    20,
+    25,
+    30,
+    35,
+    40,
+    45,
+    60
+   ],
+   "n_recent_samples": 96,
+   "n_replay_samples": 312,
+   "epochs": 10,
+   "lr": 0.001,
+   "batch_size": 32,
+   "n_params": 79760,
+   "loss_first": 69.4387,
+   "loss_last": 33.9016,
+   "losses_q2_per_epoch": [
+    69.4387,
+    48.7965,
+    44.6049,
+    42.4052,
+    37.837,
+    36.3111,
+    33.1072,
+    31.0618,
+    34.0343,
+    33.9016
+   ],
+   "test_evaluated": true,
+   "test_delta_mse": -1.2282,
+   "cycle_run_id": "cont-20270101T170338Z"
+  },
+  "champion": {
+   "version": "nowcast_ml_real-20261231T152909Z",
+   "checkpoint": "models/nowcast_ml/experimental/real_radar/nowcast_ml_real-20261231T152909Z/model.npz",
+   "source": "phase3a_experimental",
+   "sha256": "10f0c32037150ffbf82579895e00dc319f7ae31fdc6d0cd2a98e430b52ea27cb",
+   "selected_at": null
+  },
+  "shadow": {
+   "counts": {
+    "predictions_total": 360,
+    "verified_total": 318,
+    "pending_total": 42
+   },
+   "n_verified": 318,
+   "n_distinct_issues": 8,
+   "mse_model_mean_q2": 56.7014,
+   "mse_persistence_mean_q2": 46.6108,
+   "skill_vs_persistence": -0.216487
+  },
+  "history_count": 20,
+  "registry_count": 5,
+  "last_decision": {
+   "at": "2027-01-01T17:03:38Z",
+   "engine": "nowcast_ml",
+   "model_version": "nowcast_cont-20270101T170338Z",
+   "decision": "keep_current_experimental",
+   "reason": "candidate_does_not_beat_current_with_margin",
+   "selected_as_experimental_champion": false,
+   "promoted": false,
+   "active": false,
+   "status": "EXPERIMENTAL",
+   "validation_guard_passed": true
+  }
  },
  "italia": {
   "available": true,
@@ -33012,11 +34146,11 @@
   "n_models_available": 2
  },
  "status": {
-  "generated_at": "2027-01-01T02:29:45Z",
+  "generated_at": "2027-01-01T22:33:42Z",
   "freshness": {
    "state": "LIVE",
-   "age_s": 675.0,
-   "as_of_utc": "2027-01-01T02:21:14Z",
+   "age_s": 681.2,
+   "as_of_utc": "2027-01-01T22:21:21Z",
    "thresholds": {
     "delayed_max_s": 3600,
     "live_max_s": 900,
@@ -33032,7 +34166,7 @@
     "value": "In validazione · shadow_candidate",
     "state": "In validazione",
     "color": "yellow",
-    "detail": "Modello nowcast_ml-20261231T134421Z · active: false · gate: superato · skill validazione +12.81% · n=288 / 16 gg · multi-lead nowcast_ml_multi-20261231T134426Z (active: false), gate non pre-registrato (solo diagnostica) · esperimento nowcast_ml_real nowcast_ml_real-20261231T152909Z (livello 1, active: false, promosso: no, lead esclusi: 50, 55)",
+    "detail": "Modello nowcast_ml-20261231T134421Z · active: false · gate: superato · skill validazione +12.81% · n=288 / 16 gg · multi-lead nowcast_ml_multi-20261231T134426Z (active: false), gate non pre-registrato (solo diagnostica) · esperimento nowcast_ml_real nowcast_ml_real-20261231T152909Z (livello 1, active: false, promosso: no, lead esclusi: 50, 55) · ciclo continuo: ultimo train A 2027-01-01 17:03 UTC (nowcast_cont-20270101T170338Z, decisione keep_current_experimental, skill -3.60%)",
     "source": "metrics/nowcast_ml/latest.json; metrics/nowcast_ml_multilead/latest.json",
     "tip": "Verde = operativo e verificato; giallo = sperimentale/in validazione. Il training completato non rende verde."
    },
@@ -33051,10 +34185,10 @@
     "id": "recorder",
     "n": 3,
     "label": "Stato recorder",
-    "value": "Operativo · 191 frame",
+    "value": "Operativo · 311 frame",
     "state": "Operativo",
     "color": "green",
-    "detail": "RainViewer 191 frame (ultimo 2027-01-01 02:20 UTC) · DWD ultimo XML meso_20261231_1330.xml · radar archive ok 422 / error 0 · last_run errors 0",
+    "detail": "RainViewer 311 frame (ultimo 2027-01-01 22:20 UTC) · DWD ultimo XML meso_20270101_2215.xml · radar archive ok 662 / error 0 · last_run errors 0",
     "source": "data/rainviewer/*.jsonl; data/structure_ml/recorder_state.json; data/radar_archive/index.json",
     "tip": "Recorder RainViewer, DWD meso e archivio radar SRI."
    },
@@ -33062,10 +34196,10 @@
     "id": "data_freshness",
     "n": 4,
     "label": "Ultimo aggiornamento dati",
-    "value": "LIVE · 11.2 min",
+    "value": "LIVE · 11.4 min",
     "state": "Operativo",
     "color": "green",
-    "detail": "Freschezza calcolata su data/radar_archive/index.json (as_of 2027-01-01 02:21 UTC); soglie: LIVE ≤ 900 s, RECENT ≤ 1800 s, DELAYED ≤ 3600 s, oltre = STALE.",
+    "detail": "Freschezza calcolata su data/radar_archive/index.json (as_of 2027-01-01 22:21 UTC); soglie: LIVE ≤ 900 s, RECENT ≤ 1800 s, DELAYED ≤ 3600 s, oltre = STALE.",
     "source": "data/radar_archive/index.json (freshness); fallback timestamps dati",
     "tip": "Stato freschezza: LIVE / RECENT / DELAYED / STALE / MISSING / ERROR."
    },
@@ -33073,23 +34207,23 @@
     "id": "last_training",
     "n": 5,
     "label": "Ultimo training",
-    "value": "2026-12-31 13:44 UTC",
+    "value": "2027-01-01 17:03 UTC",
     "state": "Sperimentale",
     "color": "yellow",
-    "detail": "A legacy: nowcast_ml-20261231T134421Z (2026-12-31 13:44 UTC) · A multi-lead: nowcast_ml_multi-20261231T134426Z (2026-12-31 13:44 UTC) · B: structure_ml-20261231T114308Z (2026-12-31 11:43 UTC)",
-    "source": "metrics/nowcast_ml/*; metrics/nowcast_ml_multilead/latest.json; metrics/structure_ml/*",
-    "tip": "Il training completato NON e' di per se' verde: resta sperimentale finche' non validato e attivato."
+    "detail": "A legacy: nowcast_ml-20261231T134421Z (2026-12-31 13:44 UTC) · A multi-lead: nowcast_ml_multi-20261231T134426Z (2026-12-31 13:44 UTC) · B: structure_ml-20261231T114308Z (2026-12-31 11:43 UTC) · Ciclo continuo: ultimo train A 2027-01-01 17:03 UTC (nowcast_cont-20270101T170338Z, decisione keep_current_experimental, skill -3.60%)",
+    "source": "metrics/nowcast_ml/*; metrics/nowcast_ml_multilead/latest.json; metrics/structure_ml/*; metrics/continuous/state.json; metrics/continuous/latest.json; models/continuous/nowcast/*/metadata.json",
+    "tip": "Il training completato NON e' di per se' verde: resta sperimentale finche' non validato e attivato. La data e' la piu' recente fra legacy, multi-lead, Motore B e ciclo continuo."
    },
    {
     "id": "last_validation",
     "n": 6,
     "label": "Ultima validazione",
-    "value": "2026-12-31 13:44 UTC",
+    "value": "2027-01-01 17:03 UTC",
     "state": "In validazione",
     "color": "yellow",
-    "detail": "A skill +12.81% (n=288/16 gg) · B ROC-AUC 0.7745 vs baseline 0.8284 · Italia 2026-12-31 17:29 UTC",
-    "source": "metrics/nowcast_ml/; metrics/nowcast_ml_italia.json; metrics/nowcast_ml_italia_real.json; metrics/structure_ml/",
-    "tip": "Gate superato = candidato revisionabile, non attivazione. Validazione su 6 eventi = non conclusivo."
+    "detail": "A skill +12.81% (n=288/16 gg) · B ROC-AUC 0.7745 vs baseline 0.8284 · Ciclo continuo A: validazione 2027-01-01 17:03 UTC skill -3.60% MSE 281,91 vs champion 274,98 · decisione keep_current_experimental (candidate_does_not_beat_current_with_margin) · Italia 2026-12-31 17:29 UTC",
+    "source": "metrics/nowcast_ml/; metrics/nowcast_ml_italia.json; metrics/nowcast_ml_italia_real.json; metrics/structure_ml/; metrics/continuous/state.json; models/continuous/nowcast/*/metadata.json",
+    "tip": "Gate superato = candidato revisionabile, non attivazione. Validazione su 6 eventi = non conclusivo. Ciclo continuo: confronto diagnostico su VALIDATION congelata, nessuna promozione."
    },
    {
     "id": "model_versions",
@@ -33098,7 +34232,7 @@
     "value": "A legacy nowcast_ml-20261231T134421Z · A multi-lead nowcast_ml_multi-20261231T134426Z · B structure_ml-20261231T114308Z",
     "state": "Sperimentale",
     "color": "yellow",
-    "detail": "18 checkpoint .npz presenti in models/ (nessuno sovrascritto dalla dashboard). Teacher: cold_waiting_for_doppler_patches.",
+    "detail": "20 checkpoint .npz presenti in models/ (nessuno sovrascritto dalla dashboard). Teacher: cold_waiting_for_doppler_patches.",
     "source": "models/nowcast_ml/; models/structure_ml/",
     "tip": "Versioni correnti; lo storico checkpoint e' in sola lettura."
    },
@@ -33106,10 +34240,10 @@
     "id": "frames_available",
     "n": 8,
     "label": "Numero di frame disponibili",
-    "value": "422 frame radar",
+    "value": "662 frame radar",
     "state": "Operativo",
     "color": "green",
-    "detail": "Radar SRI 422 frame · RainViewer 191 frame · REAL_RADAR 810 frame (81 gg)",
+    "detail": "Radar SRI 662 frame · RainViewer 311 frame · REAL_RADAR 810 frame (81 gg)",
     "source": "data/radar_archive/index.json; data/rainviewer/; data/datasets/real_radar/manifest.json",
     "tip": "Disponibilita' dei dati radar (non e' una promozione del modello)."
    },
@@ -33117,10 +34251,10 @@
     "id": "events_available",
     "n": 9,
     "label": "Numero di eventi disponibili",
-    "value": "6 eventi etichettati · 2 eventi recorder",
+    "value": "6 eventi etichettati · 39 eventi recorder",
     "state": "Non conclusivo",
     "color": "yellow",
-    "detail": "Dataset structure_ml: 108 celle, 6 positivi, 6 eventi (seed + recorder). Soglia di conclusivita' indicativa: >=10 eventi; con meno la valutazione e' NON CONCLUSIVA — CAMPIONI INSUFFICIENTI. Recorder reale: 19 righe, 2 eventi distinti.",
+    "detail": "Dataset structure_ml: 108 celle, 6 positivi, 6 eventi (seed + recorder). Soglia di conclusivita' indicativa: >=10 eventi; con meno la valutazione e' NON CONCLUSIVA — CAMPIONI INSUFFICIENTI. Recorder reale: 265 righe, 39 eventi distinti.",
     "source": "metrics/structure_ml/latest.json; data/structure_ml/events/*.jsonl",
     "tip": "Eventi indipendenti etichettati per il Motore B."
    },
@@ -33139,10 +34273,10 @@
     "id": "acquisition_quality",
     "n": 11,
     "label": "Qualità delle acquisizioni",
-    "value": "ok 422 · problemi 0",
+    "value": "ok 662 · problemi 0",
     "state": "Operativo",
     "color": "green",
-    "detail": "Archivio radar SRI: ok 422, error 0, qc_failed 0, missing 0, slot_mismatch 0, gap 0, longest_gap 0 s. Ultimo tentativo: ok · 2027-01-01T02:10:00Z.",
+    "detail": "Archivio radar SRI: ok 662, error 0, qc_failed 0, missing 0, slot_mismatch 0, gap 0, longest_gap 0 s. Ultimo tentativo: ok · 2027-01-01T22:10:00Z.",
     "source": "data/radar_archive/index.json",
     "tip": "Qualita' delle acquisizioni radar; errori => rosso."
    },
@@ -33150,7 +34284,7 @@
     "id": "live_shadow",
     "n": 12,
     "label": "Stato LIVE_SHADOW",
-    "value": "160 previsioni · 120 verificate",
+    "value": "360 previsioni · 318 verificate",
     "state": "Operativo",
     "color": "green",
     "detail": "Manifest: active_shadow_predictions. Lotti live di training (NON LIVE_SHADOW): legacy 8 lotti / 32 campioni; multi-lead 8 record (2026-12-28, 2026-12-29).",
@@ -34534,22 +35668,45 @@
     ],
     "recorder": {
      "available": true,
-     "rows": 19,
-     "positives": 2,
-     "events": 2,
+     "rows": 265,
+     "positives": 38,
+     "events": 39,
      "event_ids": [
+      "dwd-asb-20261231T212000Z-8a7e28",
+      "dwd-boo-20261231T171000Z-c7b519",
+      "dwd-boo-20261231T172500Z-ff9295",
+      "dwd-boo-20261231T173000Z-672eaa",
+      "dwd-boo-20261231T174000Z-57ab68",
       "dwd-eis-20261231T125000Z-d89a54",
-      "dwd-isn-20261231T124500Z-e48338"
+      "dwd-eis-20261231T135000Z-620310",
+      "dwd-eis-20261231T135500Z-9baf85",
+      "dwd-eis-20261231T140000Z-69ce99",
+      "dwd-eis-20261231T140000Z-6ec424",
+      "dwd-ess-20261231T144000Z-34ecf5",
+      "dwd-ess-20261231T144500Z-e6b616",
+      "dwd-ess-20261231T145000Z-936993",
+      "dwd-ess-20261231T150500Z-baaad6",
+      "dwd-fbg-20270101T204500Z-e4d760",
+      "dwd-fld-20261231T204500Z-da59c3",
+      "dwd-hnr-20261231T155500Z-f484b8",
+      "dwd-hnr-20261231T160000Z-517831",
+      "dwd-hnr-20261231T170500Z-ed9744",
+      "dwd-hnr-20261231T171500Z-254bf3"
      ],
      "files": [
       {
        "file": "2026-12.jsonl",
-       "rows": 19,
-       "positives": 2
+       "rows": 197,
+       "positives": 28
+      },
+      {
+       "file": "2027-01.jsonl",
+       "rows": 68,
+       "positives": 10
       }
      ],
      "first_time": "2026-12-31T12:45:00",
-     "last_time": "2026-12-31T12:50:00"
+     "last_time": "2027-01-01T21:30:00"
     },
     "seed_cells": {
      "available": true,
@@ -34559,18 +35716,18 @@
    "live_shadow": {
     "manifest_available": true,
     "status": "active_shadow_predictions",
-    "predictions_total": 160,
-    "verified_total": 120,
-    "pending_total": 40,
-    "predictions_file_rows": 160,
-    "verified_file_rows": 120,
+    "predictions_total": 360,
+    "verified_total": 318,
+    "pending_total": 42,
+    "predictions_file_rows": 360,
+    "verified_file_rows": 318,
     "rules": [
      "una previsione resta pending finche' il frame target non e' osservato e valido nell'archivio",
      "target mancante non diventa zero: nessuna metrica finche' il frame non esiste",
      "i record verificati non entrano nel training automatico"
     ],
     "note": null,
-    "updated_at": "2027-01-01T02:04:15Z",
+    "updated_at": "2027-01-01T17:57:13Z",
     "leads_recorded": [
      5,
      10,
@@ -34588,114 +35745,114 @@
     ],
     "verified_summary": {
      "available": true,
-     "n": 120,
+     "n": 318,
      "leads": [
       {
        "lead_min": 5,
-       "n": 12,
-       "mse_model_q2": 43.6686,
-       "mse_persistence_q2": 43.1357,
-       "delta_mse_q2": -0.5329,
-       "skill": -0.012353,
-       "mae_model_q": 1.7507,
-       "mae_persistence_q": 1.3441
+       "n": 32,
+       "mse_model_q2": 20.0061,
+       "mse_persistence_q2": 19.4291,
+       "delta_mse_q2": -0.577,
+       "skill": -0.029699,
+       "mae_model_q": 0.9228,
+       "mae_persistence_q": 0.6884
       },
       {
        "lead_min": 10,
-       "n": 12,
-       "mse_model_q2": 134.1221,
-       "mse_persistence_q2": 118.0394,
-       "delta_mse_q2": -16.0827,
-       "skill": -0.136249,
-       "mae_model_q": 4.1514,
-       "mae_persistence_q": 2.6442
+       "n": 32,
+       "mse_model_q2": 54.837,
+       "mse_persistence_q2": 47.5199,
+       "delta_mse_q2": -7.3171,
+       "skill": -0.153981,
+       "mae_model_q": 2.069,
+       "mae_persistence_q": 1.1835
       },
       {
        "lead_min": 15,
-       "n": 12,
-       "mse_model_q2": 124.1999,
-       "mse_persistence_q2": 129.0889,
-       "delta_mse_q2": 4.889,
-       "skill": 0.037873,
-       "mae_model_q": 2.7891,
-       "mae_persistence_q": 2.6553
+       "n": 32,
+       "mse_model_q2": 48.884,
+       "mse_persistence_q2": 51.7573,
+       "delta_mse_q2": 2.8733,
+       "skill": 0.055514,
+       "mae_model_q": 1.1919,
+       "mae_persistence_q": 1.2068
       },
       {
        "lead_min": 20,
-       "n": 12,
-       "mse_model_q2": 83.1856,
-       "mse_persistence_q2": 105.903,
-       "delta_mse_q2": 22.7174,
-       "skill": 0.214512,
-       "mae_model_q": 1.9225,
-       "mae_persistence_q": 2.2174
+       "n": 32,
+       "mse_model_q2": 32.9307,
+       "mse_persistence_q2": 44.1555,
+       "delta_mse_q2": 11.2248,
+       "skill": 0.254212,
+       "mae_model_q": 0.8333,
+       "mae_persistence_q": 1.0852
       },
       {
        "lead_min": 25,
-       "n": 12,
-       "mse_model_q2": 134.7018,
-       "mse_persistence_q2": 61.8369,
-       "delta_mse_q2": -72.8649,
-       "skill": -1.17834,
-       "mae_model_q": 6.3503,
-       "mae_persistence_q": 1.7855
+       "n": 32,
+       "mse_model_q2": 69.1772,
+       "mse_persistence_q2": 31.0012,
+       "delta_mse_q2": -38.176,
+       "skill": -1.231436,
+       "mae_model_q": 4.0596,
+       "mae_persistence_q": 1.0171
       },
       {
        "lead_min": 30,
-       "n": 12,
-       "mse_model_q2": 49.2363,
-       "mse_persistence_q2": 41.501,
-       "delta_mse_q2": -7.7354,
-       "skill": -0.18639,
-       "mae_model_q": 2.2409,
-       "mae_persistence_q": 1.5186
+       "n": 32,
+       "mse_model_q2": 44.4451,
+       "mse_persistence_q2": 43.1278,
+       "delta_mse_q2": -1.3173,
+       "skill": -0.030543,
+       "mae_model_q": 1.616,
+       "mae_persistence_q": 1.2855
       },
       {
        "lead_min": 35,
-       "n": 12,
-       "mse_model_q2": 29.1667,
-       "mse_persistence_q2": 41.0882,
-       "delta_mse_q2": 11.9215,
-       "skill": 0.290145,
-       "mae_model_q": 1.3737,
-       "mae_persistence_q": 1.5335
+       "n": 30,
+       "mse_model_q2": 41.3569,
+       "mse_persistence_q2": 45.6409,
+       "delta_mse_q2": 4.284,
+       "skill": 0.093863,
+       "mae_model_q": 1.3928,
+       "mae_persistence_q": 1.401
       },
       {
        "lead_min": 40,
-       "n": 12,
-       "mse_model_q2": 193.3568,
-       "mse_persistence_q2": 49.7288,
-       "delta_mse_q2": -143.6279,
-       "skill": -2.888222,
-       "mae_model_q": 8.6842,
-       "mae_persistence_q": 1.8037
+       "n": 32,
+       "mse_model_q2": 115.1238,
+       "mse_persistence_q2": 50.16,
+       "delta_mse_q2": -64.9637,
+       "skill": -1.295129,
+       "mae_model_q": 5.6985,
+       "mae_persistence_q": 1.3822
       },
       {
        "lead_min": 45,
-       "n": 12,
-       "mse_model_q2": 80.7529,
-       "mse_persistence_q2": 90.5075,
-       "delta_mse_q2": 9.7546,
-       "skill": 0.107776,
-       "mae_model_q": 2.6924,
-       "mae_persistence_q": 2.3734
+       "n": 32,
+       "mse_model_q2": 60.0466,
+       "mse_persistence_q2": 65.7538,
+       "delta_mse_q2": 5.7072,
+       "skill": 0.086796,
+       "mae_model_q": 1.8545,
+       "mae_persistence_q": 1.5988
       },
       {
        "lead_min": 60,
-       "n": 12,
-       "mse_model_q2": 188.0765,
-       "mse_persistence_q2": 154.972,
-       "delta_mse_q2": -33.1045,
-       "skill": -0.213616,
-       "mae_model_q": 5.6507,
-       "mae_persistence_q": 3.7838
+       "n": 32,
+       "mse_model_q2": 79.2478,
+       "mse_persistence_q2": 67.502,
+       "delta_mse_q2": -11.7459,
+       "skill": -0.174008,
+       "mae_model_q": 2.9448,
+       "mae_persistence_q": 1.8831
       }
      ],
      "models": [
       "nowcast_ml_real-20261231T152909Z"
      ],
      "first_issue": "2026-12-31T15:10:00Z",
-     "last_issue": "2026-12-31T21:10:00Z",
+     "last_issue": "2027-01-01T11:50:00Z",
      "note": "campione LIVE_SHADOW verificato molto piccolo: descrittivo, non conclusivo, nessuna promozione."
     }
    },
@@ -35061,6 +36218,20 @@
      "current": false,
      "family": "multilead",
      "version": "nowcast_ml_multi-20261231T134426Z"
+    },
+    {
+     "path": "models/nowcast_ml/experimental/full_territory/nowcast_ml_full-20270101T035145Z/model.npz",
+     "bytes": 290422,
+     "current": false,
+     "family": "legacy",
+     "version": "model"
+    },
+    {
+     "path": "models/nowcast_ml/experimental/full_territory/nowcast_ml_full-20270101T112429Z/model.npz",
+     "bytes": 291162,
+     "current": false,
+     "family": "legacy",
+     "version": "model"
     },
     {
      "path": "models/nowcast_ml/experimental/real_radar/nowcast_ml_real-20261231T152909Z/model.npz",
@@ -35515,6 +36686,755 @@
   },
   "extra_files": [
    {
+    "path": "metrics/nowcast_ml_italia_full.json",
+    "bytes": 280240,
+    "role": "metrics",
+    "available": true,
+    "generated_at": "2027-01-01T04:10:48Z",
+    "model_version": null,
+    "status": null,
+    "scalars": [
+     {
+      "key": "schema",
+      "value": "meteorisk-nowcast-ml-italia-full/1"
+     },
+     {
+      "key": "generated_at",
+      "value": "2027-01-01T04:10:48Z"
+     },
+     {
+      "key": "engine",
+      "value": "nowcast_ml_full_territory"
+     },
+     {
+      "key": "model.model_version",
+      "value": "nowcast_ml_full-20270101T035145Z"
+     },
+     {
+      "key": "model.checkpoint_sha256",
+      "value": "246459f204aab66732db9ab667cbb4ca94a7dba0dd19e403855d0f0f776c37ca"
+     },
+     {
+      "key": "model.status",
+      "value": "EXPERIMENTAL"
+     },
+     {
+      "key": "model.active",
+      "value": false
+     },
+     {
+      "key": "model.promoted",
+      "value": false
+     },
+     {
+      "key": "model.leads_min.length",
+      "value": 12
+     },
+     {
+      "key": "model.features.schema",
+      "value": "meteorisk-nowcast-features/2"
+     },
+     {
+      "key": "model.features.in_dim",
+      "value": 843
+     },
+     {
+      "key": "model.features.patch_px",
+      "value": 16
+     },
+     {
+      "key": "model.features.n_in",
+      "value": 3
+     },
+     {
+      "key": "model.features.leads_min.length",
+      "value": 12
+     },
+     {
+      "key": "model.features.blocks.length",
+      "value": 8
+     },
+     {
+      "key": "model.features.nwp_fields.length",
+      "value": 20
+     },
+     {
+      "key": "grid.path",
+      "value": "data/nowcast_ml/full_grid.npz"
+     },
+     {
+      "key": "grid.sha256",
+      "value": "ad40ce7633344e4deb730239fb51324ab961e80c71603ece1040f8ec81d834fc"
+     },
+     {
+      "key": "grid.n_tiles",
+      "value": 6600
+     },
+     {
+      "key": "grid.grid_pixels",
+      "value": 1680000
+     },
+     {
+      "key": "grid.land_pixels",
+      "value": 304935
+     },
+     {
+      "key": "grid.sea_pixels",
+      "value": 1375065
+     },
+     {
+      "key": "grid.coverage",
+      "value": "full 1400x1200 SRI grid (land + sea)"
+     },
+     {
+      "key": "evaluation_design.issue_schedule",
+      "value": "every 48-th 5-min issue (stride=48) of every day of the split; all 6600 tiles"
+     }
+    ]
+   },
+   {
+    "path": "metrics/nowcast_ml_italia_full1_recheck.json",
+    "bytes": 344737,
+    "role": "metrics",
+    "available": true,
+    "generated_at": "2027-01-01T11:35:18Z",
+    "model_version": null,
+    "status": null,
+    "scalars": [
+     {
+      "key": "schema",
+      "value": "meteorisk-nowcast-ml-italia-full/2"
+     },
+     {
+      "key": "generated_at",
+      "value": "2027-01-01T11:35:18Z"
+     },
+     {
+      "key": "engine",
+      "value": "nowcast_ml_full_territory_v2"
+     },
+     {
+      "key": "model.model_version",
+      "value": "nowcast_ml_full-20270101T035145Z"
+     },
+     {
+      "key": "model.checkpoint_sha256",
+      "value": "246459f204aab66732db9ab667cbb4ca94a7dba0dd19e403855d0f0f776c37ca"
+     },
+     {
+      "key": "model.status",
+      "value": "EXPERIMENTAL"
+     },
+     {
+      "key": "model.active",
+      "value": false
+     },
+     {
+      "key": "model.promoted",
+      "value": false
+     },
+     {
+      "key": "model.leads_min.length",
+      "value": 12
+     },
+     {
+      "key": "model.features.schema",
+      "value": "meteorisk-nowcast-features/2"
+     },
+     {
+      "key": "model.features.in_dim",
+      "value": 843
+     },
+     {
+      "key": "model.features.patch_px",
+      "value": 16
+     },
+     {
+      "key": "model.features.n_in",
+      "value": 3
+     },
+     {
+      "key": "model.features.leads_min.length",
+      "value": 12
+     },
+     {
+      "key": "model.features.blocks.length",
+      "value": 8
+     },
+     {
+      "key": "model.features.nwp_fields.length",
+      "value": 20
+     },
+     {
+      "key": "grid.path",
+      "value": "data/nowcast_ml/full_grid.npz"
+     },
+     {
+      "key": "grid.sha256",
+      "value": "ad40ce7633344e4deb730239fb51324ab961e80c71603ece1040f8ec81d834fc"
+     },
+     {
+      "key": "grid.n_tiles",
+      "value": 6600
+     },
+     {
+      "key": "grid.grid_pixels",
+      "value": 1680000
+     },
+     {
+      "key": "evaluation_design.split_or_days.length",
+      "value": 16
+     },
+     {
+      "key": "evaluation_design.issue_schedule",
+      "value": "every 24-th 5-min issue (stride=24, offset=0) of every day; all 6600 tiles"
+     },
+     {
+      "key": "evaluation_design.stride",
+      "value": 24
+     },
+     {
+      "key": "evaluation_design.offset",
+      "value": 0
+     }
+    ]
+   },
+   {
+    "path": "metrics/nowcast_ml_italia_full_v2.json",
+    "bytes": 346009,
+    "role": "metrics",
+    "available": true,
+    "generated_at": "2027-01-01T11:27:01Z",
+    "model_version": null,
+    "status": null,
+    "scalars": [
+     {
+      "key": "schema",
+      "value": "meteorisk-nowcast-ml-italia-full/2"
+     },
+     {
+      "key": "generated_at",
+      "value": "2027-01-01T11:27:01Z"
+     },
+     {
+      "key": "engine",
+      "value": "nowcast_ml_full_territory_v2"
+     },
+     {
+      "key": "model.model_version",
+      "value": "nowcast_ml_full-20270101T112429Z"
+     },
+     {
+      "key": "model.checkpoint_sha256",
+      "value": "4a0432e82c32ad0bb0b301e8ee16cee585545ac15451de509082fb15fcdf033b"
+     },
+     {
+      "key": "model.status",
+      "value": "EXPERIMENTAL"
+     },
+     {
+      "key": "model.active",
+      "value": false
+     },
+     {
+      "key": "model.promoted",
+      "value": false
+     },
+     {
+      "key": "model.leads_min.length",
+      "value": 12
+     },
+     {
+      "key": "model.features.schema",
+      "value": "meteorisk-nowcast-features/2"
+     },
+     {
+      "key": "model.features.in_dim",
+      "value": 843
+     },
+     {
+      "key": "model.features.patch_px",
+      "value": 16
+     },
+     {
+      "key": "model.features.n_in",
+      "value": 3
+     },
+     {
+      "key": "model.features.leads_min.length",
+      "value": 12
+     },
+     {
+      "key": "model.features.blocks.length",
+      "value": 8
+     },
+     {
+      "key": "model.features.nwp_fields.length",
+      "value": 20
+     },
+     {
+      "key": "grid.path",
+      "value": "data/nowcast_ml/full_grid.npz"
+     },
+     {
+      "key": "grid.sha256",
+      "value": "ad40ce7633344e4deb730239fb51324ab961e80c71603ece1040f8ec81d834fc"
+     },
+     {
+      "key": "grid.n_tiles",
+      "value": 6600
+     },
+     {
+      "key": "grid.grid_pixels",
+      "value": 1680000
+     },
+     {
+      "key": "evaluation_design.split_or_days.length",
+      "value": 16
+     },
+     {
+      "key": "evaluation_design.issue_schedule",
+      "value": "every 24-th 5-min issue (stride=24, offset=0) of every day; all 6600 tiles"
+     },
+     {
+      "key": "evaluation_design.stride",
+      "value": 24
+     },
+     {
+      "key": "evaluation_design.offset",
+      "value": 0
+     }
+    ]
+   },
+   {
+    "path": "metrics/nowcast_ml_italia_full_v2_comparisons.json",
+    "bytes": 858166,
+    "role": "metrics",
+    "available": true,
+    "generated_at": "2027-01-01T11:42:15Z",
+    "model_version": null,
+    "status": null,
+    "scalars": [
+     {
+      "key": "schema",
+      "value": "meteorisk-nowcast-ml-italia-full-v2-comparisons/1"
+     },
+     {
+      "key": "generated_at",
+      "value": "2027-01-01T11:42:15Z"
+     },
+     {
+      "key": "full2_selected.model_version",
+      "value": "nowcast_ml_full-20270101T112429Z"
+     },
+     {
+      "key": "full2_selected.checkpoint_sha256",
+      "value": "4a0432e82c32ad0bb0b301e8ee16cee585545ac15451de509082fb15fcdf033b"
+     },
+     {
+      "key": "full2_selected.status",
+      "value": "EXPERIMENTAL"
+     },
+     {
+      "key": "full2_selected.active",
+      "value": false
+     },
+     {
+      "key": "full2_selected.promoted",
+      "value": false
+     },
+     {
+      "key": "full2_selected.leads_min.length",
+      "value": 12
+     },
+     {
+      "key": "full2_selected.features.schema",
+      "value": "meteorisk-nowcast-features/2"
+     },
+     {
+      "key": "full2_selected.features.in_dim",
+      "value": 843
+     },
+     {
+      "key": "full2_selected.features.patch_px",
+      "value": 16
+     },
+     {
+      "key": "full2_selected.features.n_in",
+      "value": 3
+     },
+     {
+      "key": "full2_selected.features.leads_min.length",
+      "value": 12
+     },
+     {
+      "key": "full2_selected.features.blocks.length",
+      "value": 8
+     },
+     {
+      "key": "full2_selected.features.nwp_fields.length",
+      "value": 20
+     },
+     {
+      "key": "full1_model.model_version",
+      "value": "nowcast_ml_full-20270101T035145Z"
+     },
+     {
+      "key": "full1_model.checkpoint_sha256",
+      "value": "246459f204aab66732db9ab667cbb4ca94a7dba0dd19e403855d0f0f776c37ca"
+     },
+     {
+      "key": "full1_model.status",
+      "value": "EXPERIMENTAL"
+     },
+     {
+      "key": "full1_model.active",
+      "value": false
+     },
+     {
+      "key": "full1_model.promoted",
+      "value": false
+     },
+     {
+      "key": "full1_model.leads_min.length",
+      "value": 12
+     },
+     {
+      "key": "full1_model.features.schema",
+      "value": "meteorisk-nowcast-features/2"
+     },
+     {
+      "key": "full1_model.features.in_dim",
+      "value": 843
+     },
+     {
+      "key": "full1_model.features.patch_px",
+      "value": 16
+     }
+    ]
+   },
+   {
+    "path": "metrics/nowcast_ml_italia_full_v2_val.json",
+    "bytes": 346840,
+    "role": "metrics",
+    "available": true,
+    "generated_at": "2027-01-01T11:34:19Z",
+    "model_version": null,
+    "status": null,
+    "scalars": [
+     {
+      "key": "schema",
+      "value": "meteorisk-nowcast-ml-italia-full/2"
+     },
+     {
+      "key": "generated_at",
+      "value": "2027-01-01T11:34:19Z"
+     },
+     {
+      "key": "engine",
+      "value": "nowcast_ml_full_territory_v2"
+     },
+     {
+      "key": "model.model_version",
+      "value": "nowcast_ml_full-20270101T112429Z"
+     },
+     {
+      "key": "model.checkpoint_sha256",
+      "value": "4a0432e82c32ad0bb0b301e8ee16cee585545ac15451de509082fb15fcdf033b"
+     },
+     {
+      "key": "model.status",
+      "value": "EXPERIMENTAL"
+     },
+     {
+      "key": "model.active",
+      "value": false
+     },
+     {
+      "key": "model.promoted",
+      "value": false
+     },
+     {
+      "key": "model.leads_min.length",
+      "value": 12
+     },
+     {
+      "key": "model.features.schema",
+      "value": "meteorisk-nowcast-features/2"
+     },
+     {
+      "key": "model.features.in_dim",
+      "value": 843
+     },
+     {
+      "key": "model.features.patch_px",
+      "value": 16
+     },
+     {
+      "key": "model.features.n_in",
+      "value": 3
+     },
+     {
+      "key": "model.features.leads_min.length",
+      "value": 12
+     },
+     {
+      "key": "model.features.blocks.length",
+      "value": 8
+     },
+     {
+      "key": "model.features.nwp_fields.length",
+      "value": 20
+     },
+     {
+      "key": "grid.path",
+      "value": "data/nowcast_ml/full_grid.npz"
+     },
+     {
+      "key": "grid.sha256",
+      "value": "ad40ce7633344e4deb730239fb51324ab961e80c71603ece1040f8ec81d834fc"
+     },
+     {
+      "key": "grid.n_tiles",
+      "value": 6600
+     },
+     {
+      "key": "grid.grid_pixels",
+      "value": 1680000
+     },
+     {
+      "key": "evaluation_design.split_or_days.length",
+      "value": 12
+     },
+     {
+      "key": "evaluation_design.issue_schedule",
+      "value": "every 48-th 5-min issue (stride=48, offset=0) of every day; all 6600 tiles"
+     },
+     {
+      "key": "evaluation_design.stride",
+      "value": 48
+     },
+     {
+      "key": "evaluation_design.offset",
+      "value": 0
+     }
+    ]
+   },
+   {
+    "path": "metrics/nowcast_ml_italia_full_v2_vs_v2.json",
+    "bytes": 39358,
+    "role": "metrics",
+    "available": true,
+    "generated_at": null,
+    "model_version": null,
+    "status": null,
+    "scalars": [
+     {
+      "key": "schema",
+      "value": "meteorisk-nowcast-ml-italia-full-v2-prodcompare/1"
+     },
+     {
+      "key": "verification_json_source",
+      "value": "nowcast_verification.json"
+     },
+     {
+      "key": "verification_sha256",
+      "value": "21e4f2ed9529087b4baa79d79e6d72f80e41b21026bfb6fb84b4442ecfba2aca"
+     },
+     {
+      "key": "verification_generated_at",
+      "value": "2026-12-30T22:49:41Z"
+     },
+     {
+      "key": "n_slots_in_full2_eval",
+      "value": 213
+     },
+     {
+      "key": "n_slots_matched_orog_verified",
+      "value": 213
+     },
+     {
+      "key": "n_rows_used",
+      "value": 3780
+     },
+     {
+      "key": "mean_csi_9cells.full2_all",
+      "value": 0.2018
+     },
+     {
+      "key": "mean_csi_9cells.persistence_full2_all",
+      "value": 0.2905
+     },
+     {
+      "key": "mean_csi_9cells.full2_land",
+      "value": 0.1862
+     },
+     {
+      "key": "mean_csi_9cells.persistence_full2_land",
+      "value": 0.2597
+     },
+     {
+      "key": "mean_csi_9cells.full2_sea",
+      "value": 0.2173
+     },
+     {
+      "key": "mean_csi_9cells.persistence_full2_sea",
+      "value": 0.311
+     },
+     {
+      "key": "mean_csi_9cells.v2_orog",
+      "value": 0.2652
+     },
+     {
+      "key": "mean_csi_9cells.v2_orog_persistence",
+      "value": 0.2955
+     },
+     {
+      "key": "mean_csi_9cells.v2_no_orog",
+      "value": 0.2718
+     },
+     {
+      "key": "mean_csi_9cells.v2_no_orog_persistence",
+      "value": 0.2955
+     },
+     {
+      "key": "table.length",
+      "value": 9
+     },
+     {
+      "key": "mse_by_lead.15.all.mse_model_q",
+      "value": 13.8903
+     },
+     {
+      "key": "mse_by_lead.15.all.mse_persistence_q",
+      "value": 14.2447
+     },
+     {
+      "key": "mse_by_lead.15.all.skill_vs_persistence",
+      "value": 0.024879
+     },
+     {
+      "key": "mse_by_lead.15.land.mse_model_q",
+      "value": 16.6581
+     },
+     {
+      "key": "mse_by_lead.15.land.mse_persistence_q",
+      "value": 17.2953
+     },
+     {
+      "key": "mse_by_lead.15.land.skill_vs_persistence",
+      "value": 0.036842
+     }
+    ]
+   },
+   {
+    "path": "metrics/structure_ml/doppler_label_sensitivity_v1.json",
+    "bytes": 1611,
+    "role": "metrics",
+    "available": true,
+    "generated_at": null,
+    "model_version": null,
+    "status": null,
+    "scalars": [
+     {
+      "key": "schema",
+      "value": "motore_b_label_sensitivity_v1"
+     },
+     {
+      "key": "created_utc",
+      "value": "2027-01-01T00:00:00Z"
+     },
+     {
+      "key": "config_version",
+      "value": "1.1.0"
+     },
+     {
+      "key": "n_cells_with_doppler",
+      "value": 178
+     },
+     {
+      "key": "n_scans_low",
+      "value": 27
+     },
+     {
+      "key": "quantiles.0.9000.rotation_signature.PRESENT",
+      "value": 49
+     },
+     {
+      "key": "quantiles.0.9000.rotation_signature.UNCERTAIN",
+      "value": 70
+     },
+     {
+      "key": "quantiles.0.9000.rotation_signature.NOT_PRESENT",
+      "value": 59
+     },
+     {
+      "key": "quantiles.0.9000.rotation_signature.UNKNOWN",
+      "value": 0
+     },
+     {
+      "key": "quantiles.0.9000.shear_flag_cells",
+      "value": 115
+     },
+     {
+      "key": "quantiles.0.9000.couplet_flag_cells",
+      "value": 53
+     },
+     {
+      "key": "quantiles.0.9000.ambiguous_dealias_span_cells",
+      "value": 15
+     },
+     {
+      "key": "quantiles.0.9500.rotation_signature.PRESENT",
+      "value": 21
+     },
+     {
+      "key": "quantiles.0.9500.rotation_signature.UNCERTAIN",
+      "value": 58
+     },
+     {
+      "key": "quantiles.0.9500.rotation_signature.NOT_PRESENT",
+      "value": 99
+     },
+     {
+      "key": "quantiles.0.9500.rotation_signature.UNKNOWN",
+      "value": 0
+     },
+     {
+      "key": "quantiles.0.9500.shear_flag_cells",
+      "value": 64
+     },
+     {
+      "key": "quantiles.0.9500.couplet_flag_cells",
+      "value": 32
+     },
+     {
+      "key": "quantiles.0.9500.ambiguous_dealias_span_cells",
+      "value": 15
+     },
+     {
+      "key": "quantiles.0.9750.rotation_signature.PRESENT",
+      "value": 0
+     },
+     {
+      "key": "quantiles.0.9750.rotation_signature.UNCERTAIN",
+      "value": 15
+     },
+     {
+      "key": "quantiles.0.9750.rotation_signature.NOT_PRESENT",
+      "value": 163
+     },
+     {
+      "key": "quantiles.0.9750.rotation_signature.UNKNOWN",
+      "value": 0
+     },
+     {
+      "key": "quantiles.0.9750.shear_flag_cells",
+      "value": 0
+     }
+    ]
+   },
+   {
     "path": "metrics/structure_ml/experiments_f3b.json",
     "bytes": 65656,
     "role": "metrics",
@@ -35618,6 +37538,113 @@
      {
       "key": "evaluation_policy.min_independent_events",
       "value": 5
+     }
+    ]
+   },
+   {
+    "path": "metrics/structure_ml/experiments_revival_20270101T0256Z.json",
+    "bytes": 46741,
+    "role": "metrics",
+    "available": true,
+    "generated_at": null,
+    "model_version": null,
+    "status": "EXPERIMENTAL",
+    "scalars": [
+     {
+      "key": "schema",
+      "value": "meteor_b_revival_experiments_v1"
+     },
+     {
+      "key": "generated_at_utc",
+      "value": "2027-01-01T02:58:17Z"
+     },
+     {
+      "key": "engine",
+      "value": "structure_ml"
+     },
+     {
+      "key": "status",
+      "value": "EXPERIMENTAL"
+     },
+     {
+      "key": "active",
+      "value": false
+     },
+     {
+      "key": "promoted",
+      "value": false
+     },
+     {
+      "key": "dataset_version",
+      "value": "20270101T0256Z"
+     },
+     {
+      "key": "target.class",
+      "value": "rotation_signature"
+     },
+     {
+      "key": "target.positive_state",
+      "value": "PRESENT"
+     },
+     {
+      "key": "target.negative_state",
+      "value": "NOT_PRESENT"
+     },
+     {
+      "key": "target.excluded_states[0]",
+      "value": "UNCERTAIN"
+     },
+     {
+      "key": "target.excluded_states[1]",
+      "value": "UNKNOWN"
+     },
+     {
+      "key": "class_coverage.convective_cell.PRESENT",
+      "value": 178
+     },
+     {
+      "key": "class_coverage.convective_cell.NOT_PRESENT",
+      "value": 0
+     },
+     {
+      "key": "class_coverage.convective_cell.UNCERTAIN",
+      "value": 0
+     },
+     {
+      "key": "class_coverage.convective_cell.UNKNOWN",
+      "value": 0
+     },
+     {
+      "key": "class_coverage.intense_convective_cell.PRESENT",
+      "value": 12
+     },
+     {
+      "key": "class_coverage.intense_convective_cell.NOT_PRESENT",
+      "value": 166
+     },
+     {
+      "key": "class_coverage.intense_convective_cell.UNCERTAIN",
+      "value": 0
+     },
+     {
+      "key": "class_coverage.intense_convective_cell.UNKNOWN",
+      "value": 0
+     },
+     {
+      "key": "class_coverage.organized_convective_cell.PRESENT",
+      "value": 125
+     },
+     {
+      "key": "class_coverage.organized_convective_cell.NOT_PRESENT",
+      "value": 53
+     },
+     {
+      "key": "class_coverage.organized_convective_cell.UNCERTAIN",
+      "value": 0
+     },
+     {
+      "key": "class_coverage.organized_convective_cell.UNKNOWN",
+      "value": 0
      }
     ]
    },
@@ -36022,6 +38049,648 @@
     ]
    },
    {
+    "path": "models/continuous/nowcast/nowcast_cont-20270101T044200Z/metadata.json",
+    "bytes": 46873,
+    "role": "model",
+    "available": true,
+    "generated_at": "2027-01-01T04:42:00Z",
+    "model_version": "nowcast_cont-20270101T044200Z",
+    "status": "EXPERIMENTAL",
+    "scalars": [
+     {
+      "key": "parent_version",
+      "value": "nowcast_ml_real-20261231T152909Z"
+     },
+     {
+      "key": "parent_sha256",
+      "value": "10f0c32037150ffbf82579895e00dc319f7ae31fdc6d0cd2a98e430b52ea27cb"
+     },
+     {
+      "key": "parent_source",
+      "value": "phase3a_experimental"
+     },
+     {
+      "key": "variant",
+      "value": "arch_small_32_16"
+     },
+     {
+      "key": "training_config.variant",
+      "value": "arch_small_32_16"
+     },
+     {
+      "key": "training_config.epochs",
+      "value": 10
+     },
+     {
+      "key": "training_config.lr",
+      "value": 0.001
+     },
+     {
+      "key": "training_config.batch_size",
+      "value": 32
+     },
+     {
+      "key": "training_config.seed",
+      "value": 20261231
+     },
+     {
+      "key": "training_config.weight_decay",
+      "value": 1e-05
+     },
+     {
+      "key": "training_config.n_params",
+      "value": 79760
+     },
+     {
+      "key": "training_config.losses_q2_per_epoch.length",
+      "value": 10
+     },
+     {
+      "key": "dataset.recent.builder",
+      "value": "pipelines/build_real_radar_datasets.py (build, riuso)"
+     },
+     {
+      "key": "dataset.recent.window.frames_dir",
+      "value": "_radar_archive"
+     },
+     {
+      "key": "dataset.recent.window.n_frames_total_archive",
+      "value": 450
+     },
+     {
+      "key": "dataset.recent.window.n_frames_selected",
+      "value": 289
+     },
+     {
+      "key": "dataset.recent.window.lookback_hours",
+      "value": 24.0
+     },
+     {
+      "key": "dataset.recent.window.newest_slot_ms",
+      "value": 1798777800000
+     },
+     {
+      "key": "dataset.recent.window.newest_slot_iso",
+      "value": "2027-01-01T04:30:00Z"
+     },
+     {
+      "key": "dataset.recent.window.cutoff_slot_ms",
+      "value": 1798691400000
+     },
+     {
+      "key": "dataset.recent.window.cutoff_slot_iso",
+      "value": "2026-12-31T04:30:00Z"
+     },
+     {
+      "key": "dataset.recent.window.oldest_selected_slot_ms",
+      "value": 1798691400000
+     },
+     {
+      "key": "dataset.recent.window.oldest_selected_slot_iso",
+      "value": "2026-12-31T04:30:00Z"
+     },
+     {
+      "key": "dataset.recent.tiles_per_issue",
+      "value": 1
+     }
+    ]
+   },
+   {
+    "path": "models/continuous/nowcast/nowcast_cont-20270101T105149Z/metadata.json",
+    "bytes": 46650,
+    "role": "model",
+    "available": true,
+    "generated_at": "2027-01-01T10:51:49Z",
+    "model_version": "nowcast_cont-20270101T105149Z",
+    "status": "EXPERIMENTAL",
+    "scalars": [
+     {
+      "key": "parent_version",
+      "value": "nowcast_ml_real-20261231T152909Z"
+     },
+     {
+      "key": "parent_sha256",
+      "value": "10f0c32037150ffbf82579895e00dc319f7ae31fdc6d0cd2a98e430b52ea27cb"
+     },
+     {
+      "key": "parent_source",
+      "value": "phase3a_experimental"
+     },
+     {
+      "key": "variant",
+      "value": "arch_small_32_16"
+     },
+     {
+      "key": "training_config.variant",
+      "value": "arch_small_32_16"
+     },
+     {
+      "key": "training_config.epochs",
+      "value": 10
+     },
+     {
+      "key": "training_config.lr",
+      "value": 0.001
+     },
+     {
+      "key": "training_config.batch_size",
+      "value": 32
+     },
+     {
+      "key": "training_config.seed",
+      "value": 20261231
+     },
+     {
+      "key": "training_config.weight_decay",
+      "value": 1e-05
+     },
+     {
+      "key": "training_config.n_params",
+      "value": 79760
+     },
+     {
+      "key": "training_config.losses_q2_per_epoch.length",
+      "value": 10
+     },
+     {
+      "key": "dataset.recent.builder",
+      "value": "pipelines/build_real_radar_datasets.py (build, riuso)"
+     },
+     {
+      "key": "dataset.recent.window.frames_dir",
+      "value": "_radar_archive"
+     },
+     {
+      "key": "dataset.recent.window.n_frames_total_archive",
+      "value": 524
+     },
+     {
+      "key": "dataset.recent.window.n_frames_selected",
+      "value": 289
+     },
+     {
+      "key": "dataset.recent.window.lookback_hours",
+      "value": 24.0
+     },
+     {
+      "key": "dataset.recent.window.newest_slot_ms",
+      "value": 1798800000000
+     },
+     {
+      "key": "dataset.recent.window.newest_slot_iso",
+      "value": "2027-01-01T10:40:00Z"
+     },
+     {
+      "key": "dataset.recent.window.cutoff_slot_ms",
+      "value": 1798713600000
+     },
+     {
+      "key": "dataset.recent.window.cutoff_slot_iso",
+      "value": "2026-12-31T10:40:00Z"
+     },
+     {
+      "key": "dataset.recent.window.oldest_selected_slot_ms",
+      "value": 1798713600000
+     },
+     {
+      "key": "dataset.recent.window.oldest_selected_slot_iso",
+      "value": "2026-12-31T10:40:00Z"
+     },
+     {
+      "key": "dataset.recent.tiles_per_issue",
+      "value": 1
+     }
+    ]
+   },
+   {
+    "path": "models/continuous/nowcast/nowcast_cont-20270101T170338Z/metadata.json",
+    "bytes": 46621,
+    "role": "model",
+    "available": true,
+    "generated_at": "2027-01-01T17:03:38Z",
+    "model_version": "nowcast_cont-20270101T170338Z",
+    "status": "EXPERIMENTAL",
+    "scalars": [
+     {
+      "key": "parent_version",
+      "value": "nowcast_ml_real-20261231T152909Z"
+     },
+     {
+      "key": "parent_sha256",
+      "value": "10f0c32037150ffbf82579895e00dc319f7ae31fdc6d0cd2a98e430b52ea27cb"
+     },
+     {
+      "key": "parent_source",
+      "value": "phase3a_experimental"
+     },
+     {
+      "key": "variant",
+      "value": "arch_small_32_16"
+     },
+     {
+      "key": "training_config.variant",
+      "value": "arch_small_32_16"
+     },
+     {
+      "key": "training_config.epochs",
+      "value": 10
+     },
+     {
+      "key": "training_config.lr",
+      "value": 0.001
+     },
+     {
+      "key": "training_config.batch_size",
+      "value": 32
+     },
+     {
+      "key": "training_config.seed",
+      "value": 20261231
+     },
+     {
+      "key": "training_config.weight_decay",
+      "value": 1e-05
+     },
+     {
+      "key": "training_config.n_params",
+      "value": 79760
+     },
+     {
+      "key": "training_config.losses_q2_per_epoch.length",
+      "value": 10
+     },
+     {
+      "key": "dataset.recent.builder",
+      "value": "pipelines/build_real_radar_datasets.py (build, riuso)"
+     },
+     {
+      "key": "dataset.recent.window.frames_dir",
+      "value": "_radar_archive"
+     },
+     {
+      "key": "dataset.recent.window.n_frames_total_archive",
+      "value": 599
+     },
+     {
+      "key": "dataset.recent.window.n_frames_selected",
+      "value": 289
+     },
+     {
+      "key": "dataset.recent.window.lookback_hours",
+      "value": 24.0
+     },
+     {
+      "key": "dataset.recent.window.newest_slot_ms",
+      "value": 1798822500000
+     },
+     {
+      "key": "dataset.recent.window.newest_slot_iso",
+      "value": "2027-01-01T16:55:00Z"
+     },
+     {
+      "key": "dataset.recent.window.cutoff_slot_ms",
+      "value": 1798736100000
+     },
+     {
+      "key": "dataset.recent.window.cutoff_slot_iso",
+      "value": "2026-12-31T16:55:00Z"
+     },
+     {
+      "key": "dataset.recent.window.oldest_selected_slot_ms",
+      "value": 1798736100000
+     },
+     {
+      "key": "dataset.recent.window.oldest_selected_slot_iso",
+      "value": "2026-12-31T16:55:00Z"
+     },
+     {
+      "key": "dataset.recent.tiles_per_issue",
+      "value": 1
+     }
+    ]
+   },
+   {
+    "path": "models/continuous/structure/structure_cont-20270101T032127Z/metadata.json",
+    "bytes": 18930,
+    "role": "model",
+    "available": true,
+    "generated_at": "2027-01-01T03:21:27Z",
+    "model_version": "structure_cont-20270101T032127Z",
+    "status": "EXPERIMENTAL",
+    "scalars": [
+     {
+      "key": "schema",
+      "value": "meteorisk-continuous-structure-candidate-v1"
+     },
+     {
+      "key": "engine",
+      "value": "structure_ml"
+     },
+     {
+      "key": "engine_id",
+      "value": "B"
+     },
+     {
+      "key": "model_version",
+      "value": "structure_cont-20270101T032127Z"
+     },
+     {
+      "key": "created_at",
+      "value": "2027-01-01T03:21:27Z"
+     },
+     {
+      "key": "status",
+      "value": "EXPERIMENTAL"
+     },
+     {
+      "key": "level",
+      "value": 1
+     },
+     {
+      "key": "active",
+      "value": false
+     },
+     {
+      "key": "promoted",
+      "value": false
+     },
+     {
+      "key": "dataset.name",
+      "value": "real_recorded_continuous"
+     },
+     {
+      "key": "dataset.n_cells",
+      "value": 197
+     },
+     {
+      "key": "dataset.n_positives",
+      "value": 28
+     },
+     {
+      "key": "dataset.n_event_observations",
+      "value": 29
+     },
+     {
+      "key": "dataset.n_independent_events",
+      "value": 12
+     },
+     {
+      "key": "dataset.groups.length",
+      "value": 29
+     },
+     {
+      "key": "dataset.independent_groups.length",
+      "value": 12
+     },
+     {
+      "key": "dataset.seed_rows",
+      "value": 108
+     },
+     {
+      "key": "dataset.seed_and_real_mixed",
+      "value": false
+     },
+     {
+      "key": "evaluation.evaluation",
+      "value": "leave_one_event_out"
+     },
+     {
+      "key": "evaluation.groups.length",
+      "value": 29
+     },
+     {
+      "key": "evaluation.n_groups",
+      "value": 29
+     },
+     {
+      "key": "evaluation.n_cells",
+      "value": 197
+     },
+     {
+      "key": "evaluation.n_positives",
+      "value": 28
+     },
+     {
+      "key": "evaluation.models.logistic.n",
+      "value": 197
+     }
+    ]
+   },
+   {
+    "path": "models/nowcast_ml/experimental/full_territory/nowcast_ml_full-20270101T035145Z/metadata.json",
+    "bytes": 7446,
+    "role": "model",
+    "available": true,
+    "generated_at": "2027-01-01T03:51:45Z",
+    "model_version": "nowcast_ml_full-20270101T035145Z",
+    "status": "EXPERIMENTAL",
+    "scalars": [
+     {
+      "key": "created_at",
+      "value": "2027-01-01T03:51:45Z"
+     },
+     {
+      "key": "version",
+      "value": "nowcast_ml_full-20270101T035145Z"
+     },
+     {
+      "key": "scope",
+      "value": "FULL territory (land+sea, 6600 tiles) + ALL 5-min SRI frames"
+     },
+     {
+      "key": "grid.path",
+      "value": "data/nowcast_ml/full_grid.npz"
+     },
+     {
+      "key": "grid.sha256",
+      "value": "ad40ce7633344e4deb730239fb51324ab961e80c71603ece1040f8ec81d834fc"
+     },
+     {
+      "key": "grid.n_tiles",
+      "value": 6600
+     },
+     {
+      "key": "days_train_split.length",
+      "value": 53
+     },
+     {
+      "key": "days_extra_rv[0]",
+      "value": "2026-12-30"
+     },
+     {
+      "key": "days_extra_rv[1]",
+      "value": "2026-12-31"
+     },
+     {
+      "key": "days_used.length",
+      "value": 55
+     },
+     {
+      "key": "training.epochs[0].epoch",
+      "value": 1
+     },
+     {
+      "key": "training.epochs[0].issues",
+      "value": 15675
+     },
+     {
+      "key": "training.epochs[0].samples",
+      "value": 2006400
+     },
+     {
+      "key": "training.epochs[0].tiles_covered",
+      "value": 6600
+     },
+     {
+      "key": "training.epochs[0].tiles_per_tile_min",
+      "value": 239
+     },
+     {
+      "key": "training.epochs[0].tiles_per_tile_max",
+      "value": 374
+     },
+     {
+      "key": "training.epochs[0].tiles_per_tile_mean",
+      "value": 304.0
+     },
+     {
+      "key": "training.epochs[0].mean_loss",
+      "value": 0.000772
+     },
+     {
+      "key": "training.epochs[0].frames_total",
+      "value": 15840
+     },
+     {
+      "key": "training.epochs[0].frames_as_input",
+      "value": 15785
+     },
+     {
+      "key": "training.epochs[0].frames_as_target",
+      "value": 15675
+     },
+     {
+      "key": "training.epochs[0].frames_used_any",
+      "value": 15840
+     },
+     {
+      "key": "training.epochs[0].days",
+      "value": 55
+     },
+     {
+      "key": "training.epochs[0].elapsed_s",
+      "value": 2480.4
+     }
+    ]
+   },
+   {
+    "path": "models/nowcast_ml/experimental/full_territory/nowcast_ml_full-20270101T112429Z/metadata.json",
+    "bytes": 32187,
+    "role": "model",
+    "available": true,
+    "generated_at": "2027-01-01T11:24:29Z",
+    "model_version": "nowcast_ml_full-20270101T112429Z",
+    "status": "EXPERIMENTAL",
+    "scalars": [
+     {
+      "key": "created_at",
+      "value": "2027-01-01T11:24:29Z"
+     },
+     {
+      "key": "version",
+      "value": "nowcast_ml_full-20270101T112429Z"
+     },
+     {
+      "key": "scope",
+      "value": "FULL territory (land+sea, 6600 tiles) + ALL 5-min SRI frames"
+     },
+     {
+      "key": "grid.path",
+      "value": "data/nowcast_ml/full_grid.npz"
+     },
+     {
+      "key": "grid.sha256",
+      "value": "ad40ce7633344e4deb730239fb51324ab961e80c71603ece1040f8ec81d834fc"
+     },
+     {
+      "key": "grid.n_tiles",
+      "value": 6600
+     },
+     {
+      "key": "days_train_split.length",
+      "value": 53
+     },
+     {
+      "key": "days_extra_rv[0]",
+      "value": "2026-12-30"
+     },
+     {
+      "key": "days_extra_rv[1]",
+      "value": "2026-12-31"
+     },
+     {
+      "key": "days_used.length",
+      "value": 55
+     },
+     {
+      "key": "training.epochs[0].epoch",
+      "value": 1
+     },
+     {
+      "key": "training.epochs[0].issues",
+      "value": 15675
+     },
+     {
+      "key": "training.epochs[0].samples",
+      "value": 2006400
+     },
+     {
+      "key": "training.epochs[0].tiles_covered",
+      "value": 6600
+     },
+     {
+      "key": "training.epochs[0].tiles_per_tile_min",
+      "value": 239
+     },
+     {
+      "key": "training.epochs[0].tiles_per_tile_max",
+      "value": 374
+     },
+     {
+      "key": "training.epochs[0].tiles_per_tile_mean",
+      "value": 304.0
+     },
+     {
+      "key": "training.epochs[0].mean_loss",
+      "value": 0.000769
+     },
+     {
+      "key": "training.epochs[0].frames_total",
+      "value": 15840
+     },
+     {
+      "key": "training.epochs[0].frames_as_input",
+      "value": 15785
+     },
+     {
+      "key": "training.epochs[0].frames_as_target",
+      "value": 15675
+     },
+     {
+      "key": "training.epochs[0].frames_used_any",
+      "value": 15840
+     },
+     {
+      "key": "training.epochs[0].days",
+      "value": 55
+     },
+     {
+      "key": "training.epochs[0].elapsed_s",
+      "value": 177.4
+     }
+    ]
+   },
+   {
     "path": "models/nowcast_ml/experimental/real_radar/nowcast_ml_real-20261231T152909Z/metadata.json",
     "bytes": 45808,
     "role": "model",
@@ -36125,6 +38794,77 @@
      {
       "key": "checkpoint_bytes",
       "value": 306364
+     }
+    ]
+   },
+   {
+    "path": "models/nowcast_ml/experimental/full_territory/index.json",
+    "bytes": 886,
+    "role": "model",
+    "available": true,
+    "generated_at": null,
+    "model_version": null,
+    "status": null,
+    "scalars": [
+     {
+      "key": "schema",
+      "value": "meteorisk-nowcast-ml-full-index-v1"
+     },
+     {
+      "key": "versions[0].model_version",
+      "value": "nowcast_ml_full-20270101T035145Z"
+     },
+     {
+      "key": "versions[0].created_at",
+      "value": "2027-01-01T03:51:45Z"
+     },
+     {
+      "key": "versions[0].checkpoint_sha256",
+      "value": "246459f204aab66732db9ab667cbb4ca94a7dba0dd19e403855d0f0f776c37ca"
+     },
+     {
+      "key": "versions[0].checkpoint_bytes",
+      "value": 290422
+     },
+     {
+      "key": "versions[0].status",
+      "value": "EXPERIMENTAL"
+     },
+     {
+      "key": "versions[0].active",
+      "value": false
+     },
+     {
+      "key": "versions[0].promoted",
+      "value": false
+     },
+     {
+      "key": "versions[1].model_version",
+      "value": "nowcast_ml_full-20270101T112429Z"
+     },
+     {
+      "key": "versions[1].created_at",
+      "value": "2027-01-01T11:24:29Z"
+     },
+     {
+      "key": "versions[1].checkpoint_sha256",
+      "value": "4a0432e82c32ad0bb0b301e8ee16cee585545ac15451de509082fb15fcdf033b"
+     },
+     {
+      "key": "versions[1].checkpoint_bytes",
+      "value": 291162
+     },
+     {
+      "key": "versions[1].status",
+      "value": "EXPERIMENTAL"
+     },
+     {
+      "key": "versions[1].active",
+      "value": false
+     },
+     {
+      "key": "versions[1].promoted",
+      "value": false
      }
     ]
    },
@@ -36448,113 +39188,6 @@
       "value": 24
      }
     ]
-   },
-   {
-    "path": "models/structure_ml/experiments/structure_ml_exp_f3b_20261231T152921Z/seed_dbzh.json",
-    "bytes": 3628,
-    "role": "model",
-    "available": true,
-    "generated_at": "2026-12-31T15:32:42Z",
-    "model_version": "structure_ml_exp_f3b_20261231T152921Z",
-    "status": "EXPERIMENTAL",
-    "scalars": [
-     {
-      "key": "schema",
-      "value": "meteorisk-structure-ml-f3b-checkpoint-v1"
-     },
-     {
-      "key": "engine",
-      "value": "structure_ml"
-     },
-     {
-      "key": "model_version",
-      "value": "structure_ml_exp_f3b_20261231T152921Z"
-     },
-     {
-      "key": "created_at",
-      "value": "2026-12-31T15:32:42Z"
-     },
-     {
-      "key": "state",
-      "value": "EXPERIMENTAL"
-     },
-     {
-      "key": "active",
-      "value": false
-     },
-     {
-      "key": "promoted",
-      "value": false
-     },
-     {
-      "key": "dataset",
-      "value": "seed"
-     },
-     {
-      "key": "origin",
-      "value": "seed_pilot_dwd_48h_demo"
-     },
-     {
-      "key": "n_cells",
-      "value": 108
-     },
-     {
-      "key": "n_positives",
-      "value": 6
-     },
-     {
-      "key": "groups.length",
-      "value": 5
-     },
-     {
-      "key": "features.length",
-      "value": 12
-     },
-     {
-      "key": "checkpoint.feature_mean.length",
-      "value": 12
-     },
-     {
-      "key": "checkpoint.feature_std.length",
-      "value": 12
-     },
-     {
-      "key": "checkpoint.logistic.lambda",
-      "value": 5.0
-     },
-     {
-      "key": "checkpoint.logistic.coef.length",
-      "value": 13
-     },
-     {
-      "key": "checkpoint.logistic.intercept_index",
-      "value": 0
-     },
-     {
-      "key": "checkpoint.mlp.W1.length",
-      "value": 96
-     },
-     {
-      "key": "checkpoint.mlp.b1.length",
-      "value": 8
-     },
-     {
-      "key": "checkpoint.mlp.W2.length",
-      "value": 8
-     },
-     {
-      "key": "checkpoint.mlp.b2[0]",
-      "value": -0.7884462
-     },
-     {
-      "key": "checkpoint.mlp.n_features",
-      "value": 12
-     },
-     {
-      "key": "checkpoint.mlp.hidden",
-      "value": 8
-     }
-    ]
    }
   ],
   "real_experiments": [
@@ -36629,20 +39262,20 @@
   "radar_archive": {
    "available": true,
    "counts": {
-    "bytes_ok": 31711452,
+    "bytes_ok": 44083236,
     "days": 3,
     "error": 0,
     "longest_gap_s": 0,
     "missing": 0,
     "n_gaps": 0,
     "n_missing_slots_between_ok": 0,
-    "ok": 422,
+    "ok": 662,
     "qc_failed": 0,
     "slot_mismatch": 0
    },
    "freshness": {
-    "age_s": 675.0,
-    "as_of_utc": "2027-01-01T02:21:14Z",
+    "age_s": 681.2,
+    "as_of_utc": "2027-01-01T22:21:21Z",
     "state": "LIVE",
     "thresholds_s": {
      "delayed_max_s": 3600,
@@ -36650,15 +39283,15 @@
      "recent_max_s": 1800
     }
    },
-   "last_valid_frame_id": "sri_20270101T021000Z",
-   "last_valid_slot_utc": "2027-01-01T02:10:00Z",
+   "last_valid_frame_id": "sri_20270101T221000Z",
+   "last_valid_slot_utc": "2027-01-01T22:10:00Z",
    "last_attempt": {
-    "at": "2027-01-01T02:21:14Z",
+    "at": "2027-01-01T22:21:21Z",
     "error": null,
-    "slot_utc": "2027-01-01T02:10:00Z",
+    "slot_utc": "2027-01-01T22:10:00Z",
     "status": "ok"
    },
-   "updated_at": "2027-01-01T02:21:14Z",
+   "updated_at": "2027-01-01T22:21:21Z",
    "retention_days": 45
   },
   "limits": [

@@ -219,7 +219,10 @@ def build_sequences(src, r0s, c0s, tiles_per_issue=6, base_seed=20261231,
         "day": np.asarray(DAYs, dtype="<U10"),
         "time_ms": np.asarray(TMs, dtype=np.int64),
         "tile_id": np.asarray(TILEs, dtype=np.int16),
-        "issue_idx": np.asarray(ISSUEs, dtype=np.uint8),
+        # Indice dell'issue nel giorno UTC: un giorno pieno ha fino a 288 slot da 5
+        # minuti, quindi l'indice puo' superare 255 (il 257esimo issue vale 256).
+        # uint8 andava in OverflowError con NumPy 2.x; int16 copre 0..32767.
+        "issue_idx": np.asarray(ISSUEs, dtype=np.int16),
     }
     n = len(Xs)
     report["leads_observed_total"] = int(arrs["LEAD_OBSERVED"].sum())
@@ -459,7 +462,7 @@ def build(frames_dir, grid_path, out_dir, tiles_per_issue=6, base_seed=20261231,
             "day": "N U10 YYYY-MM-DD UTC",
             "time_ms": "N int64 issue time UTC ms",
             "tile_id": "N int16",
-            "issue_idx": "N uint8 indice issue nel giorno",
+            "issue_idx": "N int16 indice issue nel giorno (0..287: max 288 slot/giorno)",
             "split": "0 train, 1 validation, 2 test, 3 purged (escluso dai file)",
         },
         "issues": {

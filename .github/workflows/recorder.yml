@@ -121,6 +121,76 @@ jobs:
             --max-backfill-slots 2016 --push-branch radar-archive \
             --retention-days 45 --soft-fail
 
+      - name: Dispatch LIVE_SHADOW (nowcast-shadow.yml) only if stale
+        # Lo schedule nativo di nowcast-shadow.yml (ogni 15') e' inaffidabile
+        # (GitHub ha smesso di accodarlo dopo le 17:56Z del 2027-01-01). Il
+        # recorder gira ogni ~10' (workflow_dispatch da cron-job.org): qui si
+        # riaggancia la cadenza LIVE_SHADOW con una guardia: dispatch solo se
+        # non c'e' un run attivo e l'ultimo run completato ha >= 15 minuti.
+        # Disattivabile con la variabile repository MNEXT_SHADOW_DISPATCH=false.
+        if: ${{ success() && vars.MNEXT_SHADOW_DISPATCH != 'false' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import datetime
+          import json
+          import os
+          import time
+          import urllib.error
+          import urllib.request
+
+          repo = os.environ["REPO"]
+          token = os.environ["GH_TOKEN"]
+          api = "https://api.github.com"
+          wf = "nowcast-shadow.yml"
+          min_age_s = 15 * 60
+
+          def call(method, path, body=None):
+              data = None if body is None else json.dumps(body).encode("utf-8")
+              req = urllib.request.Request(api + path, data=data, method=method)
+              req.add_header("Authorization", "Bearer " + token)
+              req.add_header("Accept", "application/vnd.github+json")
+              req.add_header("X-GitHub-Api-Version", "2022-11-28")
+              req.add_header("User-Agent", "meteorisknext-recorder")
+              if data is not None:
+                  req.add_header("Content-Type", "application/json")
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as resp:
+                      raw = resp.read()
+                      return resp.status, (json.loads(raw) if raw else None)
+              except urllib.error.HTTPError as exc:
+                  return exc.code, exc.read().decode("utf-8", "replace")[:300]
+
+          st, runs = call("GET", "/repos/%s/actions/workflows/%s/runs?per_page=10" % (repo, wf))
+          if st != 200 or not isinstance(runs, dict):
+              print("%s: cannot list runs (HTTP %s: %s); skip" % (wf, st, runs))
+          else:
+              items = runs.get("workflow_runs", [])
+              active = [r for r in items if r.get("status") != "completed"]
+              if active:
+                  print("%s: run already %s (#%s), no dispatch" % (wf, active[0].get("status"), active[0].get("run_number")))
+              elif not items:
+                  st2, body = call("POST", "/repos/%s/actions/workflows/%s/dispatches" % (repo, wf), {"ref": "main"})
+                  print("%s: dispatch (no previous run) -> HTTP %s %s" % (wf, st2, "" if st2 == 204 else body))
+              else:
+                  last = items[0]
+                  ts_txt = last.get("updated_at") or last.get("created_at")
+                  try:
+                      ts = datetime.datetime.strptime(ts_txt, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc)
+                      age = time.time() - ts.timestamp()
+                  except Exception:
+                      age = None
+                  if age is not None and age < min_age_s:
+                      print("%s: last run #%s %ds ago (< %ds), no dispatch" % (wf, last.get("run_number"), int(age), min_age_s))
+                  else:
+                      st2, body = call("POST", "/repos/%s/actions/workflows/%s/dispatches" % (repo, wf), {"ref": "main"})
+                      why = "stale (%ds >= %ds)" % (int(age), min_age_s) if age is not None else "age unknown"
+                      print("%s: dispatch (%s) -> HTTP %s %s" % (wf, why, st2, "" if st2 == 204 else body))
+          PY
+
       - name: Record DWD mesocyclone events + Doppler weak L0 labels (Engine B)
         # Engine B revival: every recorder.yml invocation (cron-job.org every
         # 10 min + native cron) checks DWD mesocyclones (48 h listing), processes

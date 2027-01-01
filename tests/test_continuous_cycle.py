@@ -414,6 +414,40 @@ def test_cycle_end_to_end_immutable_experimental_checkpoint_and_noop(tmp_path):
     assert len(CC.load_registry(root)["entries"]) == 2
 
 
+def test_mark_activity_clears_stale_error_after_successful_run(tmp_path):
+    """Un errore dell'ultima esecuzione NON deve restare nello stato dopo un run
+    riuscito (bug reale: train_nowcast executed con 'error' OverflowError vecchio)."""
+    state = {}
+    CC.mark_activity(state, "train_nowcast", "error", CC.parse_iso("2026-12-31T22:31:49Z"),
+                     {"error": "OverflowError('Python integer 256 out of bounds for uint8')"})
+    a = state["activities"]["train_nowcast"]
+    assert a["last_status"] == "error" and "OverflowError" in a["error"]
+    CC.mark_activity(state, "train_nowcast", "executed", CC.parse_iso("2027-01-01T04:42:00Z"),
+                     {"version": "nowcast_cont-20270101T044200Z",
+                      "decision": "keep_current_experimental",
+                      "selected_as_experimental_champion": False})
+    a = state["activities"]["train_nowcast"]
+    assert a["last_status"] == "executed"
+    assert "error" not in a
+    assert a["version"] == "nowcast_cont-20270101T044200Z"
+    assert a["decision"] == "keep_current_experimental"
+    assert a["last_run_at"] == "2027-01-01T04:42:00Z"
+    # anche in un ciclo completo: errore vecchio in state.json -> run riuscito lo rimuove
+    root, frames = _make_root(tmp_path)
+    st = CC.load_state(root) or CC.default_state()
+    CC.mark_activity(st, "train_nowcast", "error", CC.parse_iso("2026-12-30T22:31:49Z"),
+                     {"error": "OverflowError('Python integer 256 out of bounds for uint8')"})
+    CC.save_state(root, st)
+    rep = CC.run_cycle(root, frames_dir=frames, log=lambda *a: None, now="2026-12-31T16:00:00Z")
+    assert rep["nowcast"]["executed"] is True
+    st2 = CC.load_state(root)
+    a2 = st2["activities"]["train_nowcast"]
+    assert a2["last_status"] == "executed"
+    assert "error" not in a2
+    assert a2["version"] == rep["nowcast"]["model_version"]
+    assert a2["decision"] == rep["nowcast"]["decision"]["decision"]
+
+
 def test_rollback_restores_checkpoint_with_sha_and_updates_pointer(tmp_path):
     root, frames = _make_root(tmp_path)
     rep = CC.run_cycle(root, frames_dir=frames, log=lambda *a: None,

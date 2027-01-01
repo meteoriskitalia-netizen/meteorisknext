@@ -86,6 +86,32 @@ def test_sequences_only_observed_pairs_and_missing_declared():
     assert rep["observed_per_lead_total"]["5"] == 6
 
 
+def test_issue_idx_over_255_does_not_overflow_uint8():
+    """Un giorno pieno ha 288 slot da 5 min: il 257esimo issue del giorno ha
+    indice 256. Con dtype uint8 np.asarray(...) andava in OverflowError con
+    NumPy 2.x; ora issue_idx e' int16 e l'indice 256+ e' rappresentabile."""
+    day = "2026-12-31"
+    frames = {}
+    for k in range(288):  # 00:00..23:55 ogni 5 minuti
+        hhmm = "%02d%02d" % (k // 12, (k % 12) * 5)
+        q, v = qv(k % 200, shape=(16, 16), valid_rows=16)
+        frames[slot_ms(day, hhmm)] = (q, v)
+    src = FakeSrc(frames)
+    r0 = np.asarray([0], np.int32)
+    c0 = np.asarray([0], np.int32)
+    arrs, rep = B.build_sequences(src, r0, c0, tiles_per_issue=1, base_seed=20261231)
+    assert rep["issues_total"] >= 257
+    assert arrs["issue_idx"].dtype == np.int16
+    assert int(arrs["issue_idx"].max()) >= 256
+    assert int(arrs["issue_idx"].min()) == 0
+    assert np.array_equal(np.unique(arrs["issue_idx"]), np.arange(rep["issues_total"], dtype=np.int16))
+    # il 257esimo issue (indice 256) esiste e ha una sequenza completa
+    m = arrs["issue_idx"] == 256
+    assert int(m.sum()) == 1
+    assert arrs["X"].shape == (rep["issues_total"], 3, 16, 16)
+    assert arrs["Y"].shape == (rep["issues_total"], 12, 16, 16)
+
+
 def test_missing_inputs_skipped_and_no_future_in_features():
     day = "2026-01-01"
     base_frames = {}

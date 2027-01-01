@@ -269,7 +269,11 @@ def activity_due(ac, state, name, now, force=False):
 
 
 def mark_activity(state, name, status, moment, extra=None):
+    # L'entry descrive SOLO l'ultima esecuzione: azzerare i campi precedenti evita
+    # che un vecchio "error" (o una vecchia decision/versione) resti visibile
+    # dopo un'esecuzione riuscita.
     a = state.setdefault("activities", {}).setdefault(name, {})
+    a.clear()
     a["last_run_at"] = now_iso(moment)
     a["last_status"] = status
     if extra:
