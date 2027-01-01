@@ -1,0 +1,396 @@
+{
+ "created_at": "2027-01-01T03:51:45Z",
+ "version": "nowcast_ml_full-20270101T035145Z",
+ "scope": "FULL territory (land+sea, 6600 tiles) + ALL 5-min SRI frames",
+ "grid": {
+  "path": "data/nowcast_ml/full_grid.npz",
+  "sha256": "ad40ce7633344e4deb730239fb51324ab961e80c71603ece1040f8ec81d834fc",
+  "n_tiles": 6600
+ },
+ "days_train_split": [
+  "2026-05-21",
+  "2026-05-23",
+  "2026-05-25",
+  "2026-05-27",
+  "2026-05-31",
+  "2026-06-02",
+  "2026-06-04",
+  "2026-06-06",
+  "2026-06-08",
+  "2026-06-18",
+  "2026-06-20",
+  "2026-06-22",
+  "2026-06-24",
+  "2026-06-26",
+  "2026-06-28",
+  "2026-06-30",
+  "2026-07-02",
+  "2026-07-04",
+  "2026-07-06",
+  "2026-07-10",
+  "2026-07-14",
+  "2026-07-18",
+  "2026-07-24",
+  "2026-07-26",
+  "2026-07-28",
+  "2026-07-30",
+  "2026-08-03",
+  "2026-08-05",
+  "2026-08-07",
+  "2026-08-15",
+  "2026-08-19",
+  "2026-08-23",
+  "2026-08-25",
+  "2026-08-27",
+  "2026-08-31",
+  "2026-09-04",
+  "2026-09-06",
+  "2026-09-08",
+  "2026-09-12",
+  "2026-09-16",
+  "2026-09-20",
+  "2026-09-22",
+  "2026-09-24",
+  "2026-09-26",
+  "2026-09-28",
+  "2026-10-02",
+  "2026-10-04",
+  "2026-10-10",
+  "2026-10-12",
+  "2026-10-14",
+  "2026-10-18",
+  "2026-10-24",
+  "2026-10-26"
+ ],
+ "days_extra_rv": [
+  "2026-12-30",
+  "2026-12-31"
+ ],
+ "days_used": [
+  "2026-05-21",
+  "2026-05-23",
+  "2026-05-25",
+  "2026-05-27",
+  "2026-05-31",
+  "2026-06-02",
+  "2026-06-04",
+  "2026-06-06",
+  "2026-06-08",
+  "2026-06-18",
+  "2026-06-20",
+  "2026-06-22",
+  "2026-06-24",
+  "2026-06-26",
+  "2026-06-28",
+  "2026-06-30",
+  "2026-07-02",
+  "2026-07-04",
+  "2026-07-06",
+  "2026-07-10",
+  "2026-07-14",
+  "2026-07-18",
+  "2026-07-24",
+  "2026-07-26",
+  "2026-07-28",
+  "2026-07-30",
+  "2026-08-03",
+  "2026-08-05",
+  "2026-08-07",
+  "2026-08-15",
+  "2026-08-19",
+  "2026-08-23",
+  "2026-08-25",
+  "2026-08-27",
+  "2026-08-31",
+  "2026-09-04",
+  "2026-09-06",
+  "2026-09-08",
+  "2026-09-12",
+  "2026-09-16",
+  "2026-09-20",
+  "2026-09-22",
+  "2026-09-24",
+  "2026-09-26",
+  "2026-09-28",
+  "2026-10-02",
+  "2026-10-04",
+  "2026-10-10",
+  "2026-10-12",
+  "2026-10-14",
+  "2026-10-18",
+  "2026-10-24",
+  "2026-10-26",
+  "2026-12-30",
+  "2026-12-31"
+ ],
+ "training": {
+  "epochs": [
+   {
+    "epoch": 1,
+    "issues": 15675,
+    "samples": 2006400,
+    "tiles_covered": 6600,
+    "tiles_per_tile_min": 239,
+    "tiles_per_tile_max": 374,
+    "tiles_per_tile_mean": 304.0,
+    "mean_loss": 0.000772,
+    "frames_total": 15840,
+    "frames_as_input": 15785,
+    "frames_as_target": 15675,
+    "frames_used_any": 15840,
+    "days": 55,
+    "elapsed_s": 2480.4,
+    "rss_mb": null
+   }
+  ],
+  "total_issues": 15675,
+  "total_samples": 2006400,
+  "elapsed_s": 2480.4,
+  "warm_start": "checkpoint:arch_small_32_16.npz",
+  "init_metadata": {
+   "model_version": "nowcast_ml_real-20261231T152909Z",
+   "status": "EXPERIMENTAL"
+  },
+  "batch_tiles": 128,
+  "lr": 0.001,
+  "seed": 20261230,
+  "pixel_alpha": 0.0,
+  "lead_weights": [
+   1.0,
+   1.0,
+   1.0,
+   1.0499999523162842,
+   1.0499999523162842,
+   1.100000023841858,
+   1.100000023841858,
+   1.149999976158142,
+   1.149999976158142,
+   1.2000000476837158,
+   1.2000000476837158,
+   1.25
+  ],
+  "tile_selection": "deterministic uniform random subset from ALL 6600 tiles per issue (no exclusion)",
+  "issue_policy": "all 5-min slots T with T-10,T-5,T present and >=1 target T+5..T+60 (day-local)",
+  "grid_tiles": 6600
+ },
+ "dataset_manifest": "data/datasets/real_radar_full/manifest.json",
+ "note": "EXPERIMENTAL level 1: not validated, not active, not promoted; no change to models/nowcast_ml/multilead.npz or 3A checkpoint.",
+ "schema": "meteorisk-nowcast-ml-full-checkpoint-v1",
+ "model_version": "nowcast_ml_full-20270101T035145Z",
+ "status": "EXPERIMENTAL",
+ "level": 1,
+ "active": false,
+ "promoted": false,
+ "production_ready": false,
+ "test_used_for_selection": false,
+ "checkpoint": "models/nowcast_ml/experimental/full_territory/nowcast_ml_full-20270101T035145Z/model.npz",
+ "checkpoint_sha256": "246459f204aab66732db9ab667cbb4ca94a7dba0dd19e403855d0f0f776c37ca",
+ "checkpoint_bytes": 290422,
+ "n_params": 79760,
+ "hidden": [
+  32,
+  16
+ ],
+ "in_dim": 843,
+ "leads_min": [
+  5,
+  10,
+  15,
+  20,
+  25,
+  30,
+  35,
+  40,
+  45,
+  50,
+  55,
+  60
+ ],
+ "features": {
+  "schema": "meteorisk-nowcast-features/2",
+  "in_dim": 843,
+  "patch_px": 16,
+  "n_in": 3,
+  "leads_min": [
+   5,
+   10,
+   15,
+   20,
+   25,
+   30,
+   35,
+   40,
+   45,
+   50,
+   55,
+   60
+  ],
+  "blocks": [
+   {
+    "name": "radar_q",
+    "dim": 768,
+    "note": "3 frame x 16x16 q/255 (q=round(255*log1p(clip(R,0,100))/log1p(100)))"
+   },
+   {
+    "name": "rv_context",
+    "dim": 18,
+    "note": "18 RainViewer context features normalized; 0 when missing"
+   },
+   {
+    "name": "rv_mask",
+    "dim": 1,
+    "note": "1 if RainViewer frame matched within 600 s else 0"
+   },
+   {
+    "name": "orography",
+    "dim": 6,
+    "note": "elev_mean/2000, elev_std/800, elev_max/2500, slope_e/300 m per km, slope_n/300, land_frac"
+   },
+   {
+    "name": "time_cyclic",
+    "dim": 4,
+    "note": "sin/cos hour UTC, sin/cos day-of-year"
+   },
+   {
+    "name": "nwp_values",
+    "dim": 20,
+    "fields": [
+     "u10",
+     "v10",
+     "u925",
+     "v925",
+     "u850",
+     "v850",
+     "u700",
+     "v700",
+     "rh850",
+     "rh700",
+     "t850",
+     "t500",
+     "z850",
+     "z700",
+     "cape",
+     "cin",
+     "lifted_index",
+     "freezing_level_height",
+     "precipitation_probability",
+     "pwat"
+    ],
+    "note": "Open-Meteo historical-forecast / v2 points, IDW on tile centres; normalised by fixed scales"
+   },
+   {
+    "name": "nwp_mask",
+    "dim": 20,
+    "note": "per-field validity mask (1 present, 0 missing/not available); ECMWF partial coverage allowed"
+   },
+   {
+    "name": "activity",
+    "dim": 6,
+    "note": "per input frame (3): mean q/255 and max q/255 of the patch (learned baseline gating signal)"
+   }
+  ],
+  "nwp_fields": [
+   {
+    "name": "u10",
+    "unit": "m/s",
+    "scale": 20.0
+   },
+   {
+    "name": "v10",
+    "unit": "m/s",
+    "scale": 20.0
+   },
+   {
+    "name": "u925",
+    "unit": "m/s",
+    "scale": 25.0
+   },
+   {
+    "name": "v925",
+    "unit": "m/s",
+    "scale": 25.0
+   },
+   {
+    "name": "u850",
+    "unit": "m/s",
+    "scale": 30.0
+   },
+   {
+    "name": "v850",
+    "unit": "m/s",
+    "scale": 30.0
+   },
+   {
+    "name": "u700",
+    "unit": "m/s",
+    "scale": 30.0
+   },
+   {
+    "name": "v700",
+    "unit": "m/s",
+    "scale": 30.0
+   },
+   {
+    "name": "rh850",
+    "unit": "%",
+    "scale": 100.0
+   },
+   {
+    "name": "rh700",
+    "unit": "%",
+    "scale": 100.0
+   },
+   {
+    "name": "t850",
+    "unit": "degC",
+    "scale": 30.0
+   },
+   {
+    "name": "t500",
+    "unit": "degC",
+    "scale": 40.0
+   },
+   {
+    "name": "z850",
+    "unit": "m",
+    "scale": 200.0
+   },
+   {
+    "name": "z700",
+    "unit": "m",
+    "scale": 200.0
+   },
+   {
+    "name": "cape",
+    "unit": "J/kg",
+    "scale": 2000.0
+   },
+   {
+    "name": "cin",
+    "unit": "J/kg",
+    "scale": 300.0
+   },
+   {
+    "name": "lifted_index",
+    "unit": "K",
+    "scale": 15.0
+   },
+   {
+    "name": "freezing_level_height",
+    "unit": "m",
+    "scale": 4000.0
+   },
+   {
+    "name": "precipitation_probability",
+    "unit": "%",
+    "scale": 100.0
+   },
+   {
+    "name": "pwat",
+    "unit": "kg/m2",
+    "scale": 50.0
+   }
+  ],
+  "nwp_note": "PWAT = total_column_integrated_water_vapour (kg/m2); z850=(z-1500)/200, z700=(z-3000)/200; wind direction meteorological (from) converted to u,v."
+ }
+}

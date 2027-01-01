@@ -1,0 +1,15 @@
+{
+ "schema": "meteorisk-nowcast-ml-full-index-v1",
+ "versions": [
+  {
+   "model_version": "nowcast_ml_full-20270101T035145Z",
+   "created_at": "2027-01-01T03:51:45Z",
+   "checkpoint": "models/nowcast_ml/experimental/full_territory/nowcast_ml_full-20270101T035145Z/model.npz",
+   "checkpoint_sha256": "246459f204aab66732db9ab667cbb4ca94a7dba0dd19e403855d0f0f776c37ca",
+   "checkpoint_bytes": 290422,
+   "status": "EXPERIMENTAL",
+   "active": false,
+   "promoted": false
+  }
+ ]
+}

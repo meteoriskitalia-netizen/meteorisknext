@@ -365,20 +365,26 @@ def predict_q_blocks(model, x, pers_q, chunk=2048):
 def _thr_counts(pv, ov, pev, landv):
     """Threshold contingency counts via float32 BLAS dots (exact integer counts < 2^24).
 
-    Returns dict: for each threshold t: {all: (h,m,fa,ph,pm,pf), land: (...)}; sea = all - land.
+    Returns dict: for each threshold t: (all_6tuple, land_6tuple); sea = all - land.
     """
+    n = pv.size
     land_f = landv.astype(np.float32)
+    pb = np.empty(n, np.float32)
+    ob = np.empty(n, np.float32)
+    qb = np.empty(n, np.float32)
+    ob_l = np.empty(n, np.float32)
     out = {}
     for t, qt in zip(THRESHOLDS, Q_THR):
-        pb = (pv >= qt).astype(np.float32)
-        ob = (ov >= qt).astype(np.float32)
-        qb = (pev >= qt).astype(np.float32)
+        qtf = np.float32(qt)
+        np.greater_equal(pv, qtf, out=pb)
+        np.greater_equal(ov, qt, out=ob)
+        np.greater_equal(pev, qtf, out=qb)
         obs_n = float(ob.sum())
         pred_n = float(pb.sum())
         hit = float(np.dot(pb, ob))
         predp_n = float(qb.sum())
         phit = float(np.dot(qb, ob))
-        ob_l = ob * land_f
+        np.multiply(ob, land_f, out=ob_l)
         obs_n_l = float(ob_l.sum())
         pred_n_l = float(np.dot(pb, land_f))
         hit_l = float(np.dot(pb, ob_l))
