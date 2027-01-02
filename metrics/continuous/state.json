@@ -1,14 +1,14 @@
 {
  "schema": "meteorisk-continuous-state-v1",
  "created_at": "2026-12-31T16:10:04Z",
- "updated_at": "2027-01-02T02:52:01Z",
+ "updated_at": "2027-01-02T04:42:37Z",
  "activities": {
   "train_nowcast": {
-   "last_run_at": "2027-01-01T22:35:30Z",
+   "last_run_at": "2027-01-02T04:42:37Z",
    "last_status": "executed",
-   "version": "nowcast_cont-20270101T223530Z",
-   "decision": "keep_current_experimental",
-   "selected_as_experimental_champion": false
+   "version": "nowcast_cont-20270102T044237Z",
+   "decision": "select_candidate_experimental",
+   "selected_as_experimental_champion": true
   },
   "shadow_eval": {
    "last_run_at": "2027-01-02T02:52:01Z",
@@ -25,13 +25,13 @@
    "deleted": 0
   },
   "data_qc": {
-   "last_run_at": "2027-01-02T02:52:01Z",
+   "last_run_at": "2027-01-02T04:42:37Z",
    "last_status": "ok"
   },
   "report": {
-   "last_run_at": "2027-01-02T02:52:01Z",
+   "last_run_at": "2027-01-02T04:42:37Z",
    "last_status": "executed",
-   "run_id": "cont-20270102T025201Z"
+   "run_id": "cont-20270102T044237Z"
   },
   "train_structure": {
    "last_run_at": "2027-01-01T22:35:30Z",
@@ -41,17 +41,17 @@
   }
  },
  "archive": {
-  "last_processed_slot_ms": 1798842000000,
-  "last_processed_slot_iso": "2027-01-01T22:20:00Z",
+  "last_processed_slot_ms": 1798864200000,
+  "last_processed_slot_iso": "2027-01-02T04:30:00Z",
   "last_processed_counts": {
-   "ok": 664,
+   "ok": 738,
    "qc_failed": 0,
    "slot_mismatch": 0,
    "error": 0,
-   "days": 3
+   "days": 4
   },
-  "last_processed_version": "nowcast_cont-20270101T223530Z",
-  "last_processed_at": "2027-01-01T22:35:30Z"
+  "last_processed_version": "nowcast_cont-20270102T044237Z",
+  "last_processed_at": "2027-01-02T04:42:37Z"
  },
  "structure": {
   "last_processed_fingerprint": "918a0b976230d058f1f94ddffe21fd7d8613f4bc0af7831b32caf42b649c61b8",
@@ -104,10 +104,15 @@
  },
  "champions": {
   "nowcast": {
-   "version": "nowcast_ml_real-20261231T152909Z",
-   "checkpoint": "models/nowcast_ml/experimental/real_radar/nowcast_ml_real-20261231T152909Z/model.npz",
-   "sha256": "10f0c32037150ffbf82579895e00dc319f7ae31fdc6d0cd2a98e430b52ea27cb",
-   "source": "phase3a_experimental"
+   "version": "nowcast_cont-20270102T044237Z",
+   "checkpoint": "models/continuous/nowcast/nowcast_cont-20270102T044237Z/model.npz",
+   "sha256": "68644249dd03a9964bdc7812df90ddc4ded638a50a4c14cdb22d43b6b3e7f7dd",
+   "source": "continuous_cycle",
+   "selected_at": "2027-01-02T04:42:37Z",
+   "status": "EXPERIMENTAL",
+   "active": false,
+   "promoted": false,
+   "decision_reason": "beats_current_with_margin_and_paired_ci95_positive"
   },
   "structure": {
    "version": "structure_cont-20270101T223530Z",
@@ -226,27 +231,27 @@
   "not_used_for_training": true
  },
  "last_qc": {
-  "at": "2027-01-02T02:52:01Z",
+  "at": "2027-01-02T04:42:37Z",
   "passed": true,
   "quick_ok": true,
-  "recent": null,
+  "recent": true,
   "reasons": []
  },
  "last_decision": {
-  "at": "2027-01-01T22:35:30Z",
+  "at": "2027-01-02T04:42:37Z",
   "engine": "nowcast_ml",
-  "model_version": "nowcast_cont-20270101T223530Z",
-  "decision": "keep_current_experimental",
-  "reason": "candidate_does_not_beat_current_with_margin",
-  "selected_as_experimental_champion": false,
+  "model_version": "nowcast_cont-20270102T044237Z",
+  "decision": "select_candidate_experimental",
+  "reason": "beats_current_with_margin_and_paired_ci95_positive",
+  "selected_as_experimental_champion": true,
   "promoted": false,
   "active": false,
   "status": "EXPERIMENTAL",
   "validation_guard_passed": true
  },
- "last_run_id": "cont-20270102T025201Z",
+ "last_run_id": "cont-20270102T044237Z",
  "runs": {
-  "count": 23,
+  "count": 24,
   "last_status": "completed"
  }
 }
