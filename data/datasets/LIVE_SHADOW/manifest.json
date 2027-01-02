@@ -13,11 +13,11 @@
   ]
  },
  "counts": {
-  "predictions_total": 1000,
-  "verified_total": 896,
-  "pending_total": 104,
-  "distinct_issues": 25,
-  "verified_distinct_issues": 24
+  "predictions_total": 1040,
+  "verified_total": 964,
+  "pending_total": 76,
+  "distinct_issues": 26,
+  "verified_distinct_issues": 25
  },
  "phase3a_note": "Popolato in Fase 3A: previsioni registrate prima che il target fosse disponibile; verifica differita sui frame target osservati.",
  "leads_recorded": [
@@ -36,20 +36,20 @@
   "nowcast_ml_real-20261231T152909Z"
  ],
  "retention_days": 30,
- "updated_at": "2027-01-02T03:37:26Z",
+ "updated_at": "2027-01-02T04:02:26Z",
  "last_run": {
-  "at": "2027-01-02T03:37:26Z",
+  "at": "2027-01-02T04:02:26Z",
   "model_version": "nowcast_ml_real-20261231T152909Z",
   "record": {
-   "slot_ms": 1798860000000,
-   "slot_iso": "2027-01-02T03:20:00Z",
-   "recorded_at_ms": 1798861046555,
+   "slot_ms": 1798861800000,
+   "slot_iso": "2027-01-02T03:50:00Z",
+   "recorded_at_ms": 1798862546449,
    "status": "ok",
    "added": 40,
    "duplicates": 0,
    "skipped_target_observed": 0,
-   "leads_target_after_record_time": 7,
-   "leads_target_time_passed_but_frame_not_observed": 3,
+   "leads_target_after_record_time": 8,
+   "leads_target_time_passed_but_frame_not_observed": 2,
    "leads_recorded": [
     5,
     10,
@@ -63,21 +63,21 @@
     60
    ],
    "tiles": [
-    1087,
-    642,
-    1305,
-    203
+    934,
+    1,
+    1665,
+    723
    ],
    "pruned_rows": 0
   },
   "verify": {
-   "predictions_total": 1000,
-   "already_verified": 876,
-   "verified_new": 20,
-   "pending_missing_target": 92,
+   "predictions_total": 1040,
+   "already_verified": 896,
+   "verified_new": 68,
+   "pending_missing_target": 64,
    "pending_no_valid_pixels": 12,
-   "verified_total": 896,
-   "pending_total": 104
+   "verified_total": 964,
+   "pending_total": 76
   }
  }
 }
