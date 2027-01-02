@@ -1,0 +1,625 @@
+{
+ "schema": "meteorisk-continuous-cycle-report-v1",
+ "run_id": "cont-20270102T050303Z",
+ "generated_at": "2027-01-02T05:03:03Z",
+ "status": "completed",
+ "engine": "continuous_cycle",
+ "status_policy": {
+  "model_status": "EXPERIMENTAL",
+  "level": 1,
+  "automatic_promotion": false,
+  "promotion_requires_manual_decision": true,
+  "note": "Il ciclo puo' solo produrre checkpoint sperimentali (EXPERIMENTAL, livello 1) con confronto numerico e aggiornare un puntatore interno di 'champion sperimentale' usato come warm start. Non tocca i modelli attivi/seed ne' promuove a SHADOW VALIDATED o OPERATIONAL CANDIDATE."
+ },
+ "config_file": {
+  "path": "config/continuous_learning.json",
+  "sha256": "a732ad655bc2d6a2b666d15bc6e702424f9c097739caffce8c8ee17088d685b1"
+ },
+ "activities": {
+  "data_qc": {
+   "due": true,
+   "reason": "interval_zero_always_when_cycle_runs",
+   "executed": true,
+   "status": "ok",
+   "passed": true,
+   "reasons": []
+  },
+  "train_nowcast": {
+   "due": false,
+   "reason": "cooldown (1226s < 21600s)",
+   "executed": false,
+   "status": "skipped_not_due"
+  },
+  "train_structure": {
+   "due": false,
+   "reason": "cooldown (23253s < 86400s)",
+   "executed": false,
+   "status": "skipped_not_due"
+  },
+  "shadow_eval": {
+   "due": true,
+   "reason": "interval_elapsed (7862s >= 7200s)",
+   "executed": true,
+   "status": "executed",
+   "counts": {
+    "predictions_total": 1120,
+    "verified_total": 1036,
+    "pending_total": 84
+   },
+   "metrics": {
+    "n_verified": 1036,
+    "n_distinct_issues": 27,
+    "distinct_issues_iso": [
+     "2026-12-31T15:10:00Z",
+     "2026-12-31T15:20:00Z",
+     "2026-12-31T21:10:00Z",
+     "2027-01-01T01:50:00Z",
+     "2027-01-01T09:30:00Z",
+     "2027-01-01T10:50:00Z",
+     "2027-01-01T11:05:00Z",
+     "2027-01-01T11:50:00Z",
+     "2027-01-01T17:40:00Z",
+     "2027-01-01T22:30:00Z",
+     "2027-01-01T22:50:00Z",
+     "2027-01-01T23:10:00Z",
+     "2027-01-01T23:30:00Z",
+     "2027-01-01T23:50:00Z",
+     "2027-01-02T00:10:00Z",
+     "2027-01-02T00:30:00Z",
+     "2027-01-02T00:50:00Z",
+     "2027-01-02T01:10:00Z",
+     "2027-01-02T01:20:00Z",
+     "2027-01-02T01:40:00Z",
+     "2027-01-02T02:10:00Z",
+     "2027-01-02T02:30:00Z",
+     "2027-01-02T02:50:00Z",
+     "2027-01-02T03:10:00Z",
+     "2027-01-02T03:20:00Z",
+     "2027-01-02T03:50:00Z",
+     "2027-01-02T04:10:00Z"
+    ],
+    "mse_model_mean_q2": 87.4466,
+    "mse_persistence_mean_q2": 72.8357,
+    "delta_mean_q2": 14.6108,
+    "skill_vs_persistence": -0.2006,
+    "mae_model_mean_q": 3.1937,
+    "by_lead": {
+     "5": {
+      "n": 107,
+      "mse_mean_q2": 28.9766,
+      "persistence_mse_mean_q2": 29.1253,
+      "skill_vs_persistence": 0.005108
+     },
+     "10": {
+      "n": 107,
+      "mse_mean_q2": 49.9963,
+      "persistence_mse_mean_q2": 45.9202,
+      "skill_vs_persistence": -0.088765
+     },
+     "15": {
+      "n": 107,
+      "mse_mean_q2": 43.7999,
+      "persistence_mse_mean_q2": 45.3055,
+      "skill_vs_persistence": 0.033232
+     },
+     "20": {
+      "n": 107,
+      "mse_mean_q2": 57.5023,
+      "persistence_mse_mean_q2": 63.564,
+      "skill_vs_persistence": 0.095364
+     },
+     "25": {
+      "n": 103,
+      "mse_mean_q2": 105.2821,
+      "persistence_mse_mean_q2": 65.4312,
+      "skill_vs_persistence": -0.609052
+     },
+     "30": {
+      "n": 103,
+      "mse_mean_q2": 90.3521,
+      "persistence_mse_mean_q2": 82.2313,
+      "skill_vs_persistence": -0.098756
+     },
+     "35": {
+      "n": 101,
+      "mse_mean_q2": 83.6331,
+      "persistence_mse_mean_q2": 83.1532,
+      "skill_vs_persistence": -0.005771
+     },
+     "40": {
+      "n": 103,
+      "mse_mean_q2": 192.1934,
+      "persistence_mse_mean_q2": 107.0994,
+      "skill_vs_persistence": -0.794533
+     },
+     "45": {
+      "n": 99,
+      "mse_mean_q2": 113.4314,
+      "persistence_mse_mean_q2": 116.9037,
+      "skill_vs_persistence": 0.029702
+     },
+     "60": {
+      "n": 99,
+      "mse_mean_q2": 118.0034,
+      "persistence_mse_mean_q2": 96.6314,
+      "skill_vs_persistence": -0.22117
+     }
+    },
+    "note": "campione piccolo, NON conclusivo; nessun record entra nel training automatico"
+   }
+  },
+  "report": {
+   "due": false,
+   "reason": "cooldown (1226s < 21600s)",
+   "executed": true,
+   "status": "executed",
+   "written": [
+    "metrics/continuous/latest.json",
+    "metrics/continuous/REPORT.md",
+    "metrics/continuous/history/cont-20270102T050303Z.json"
+   ]
+  },
+  "cleanup_retention": {
+   "due": false,
+   "reason": "cooldown (23253s < 86400s)",
+   "executed": false,
+   "status": "skipped_not_due"
+  }
+ },
+ "data_detection": {
+  "archive": {
+   "new": true,
+   "reason": "new_slots_since_last_processed",
+   "archive": {
+    "exists": true,
+    "schema": "meteorisk-radar-index-v1",
+    "last_valid_slot_utc": "2027-01-02T04:50:00Z",
+    "last_valid_slot_ms": 1798865400000,
+    "counts": {
+     "ok": 742,
+     "qc_failed": 0,
+     "slot_mismatch": 0,
+     "error": 0,
+     "days": 4
+    },
+    "freshness": "LIVE",
+    "updated_at": "2027-01-02T05:01:47Z",
+    "storage_last_push": {
+     "at_utc": "2027-01-02T05:01:47Z",
+     "commit": "8ac302e173918e4225494338e800a9f6a5da509f",
+     "n_added": 2,
+     "n_pruned": 0,
+     "n_total": 769
+    }
+   },
+   "previous_processed_slot_ms": 1798864200000,
+   "previous_processed_slot_iso": "2027-01-02T04:30:00Z",
+   "estimated_new_slots": 4
+  },
+  "structure": {
+   "new": false,
+   "reason": "no_new_structure_data_since_last_cycle",
+   "current": {
+    "files": {
+     "data/structure_ml/events/2026-12.jsonl": {
+      "sha256": "71fa6b13c6003c50d176b0302ad0d96ff5b9cb63c4987c3bafb3be06ff0aadaa",
+      "bytes": 165560
+     },
+     "data/structure_ml/events/2027-01.jsonl": {
+      "sha256": "4c778d21ec39f845efec248d6e96d66b02e50e6b1884f0244cbdb5afb5339b7f",
+      "bytes": 57546
+     }
+    },
+    "n_cells": 265,
+    "n_positives": 38,
+    "n_event_observations": 39,
+    "n_independent_events": 16,
+    "events": [
+     "dwd-asb-20261231T212000Z-8a7e28",
+     "dwd-boo-20261231T171000Z-c7b519",
+     "dwd-boo-20261231T172500Z-ff9295",
+     "dwd-boo-20261231T173000Z-672eaa",
+     "dwd-boo-20261231T174000Z-57ab68",
+     "dwd-eis-20261231T125000Z-d89a54",
+     "dwd-eis-20261231T135000Z-620310",
+     "dwd-eis-20261231T135500Z-9baf85",
+     "dwd-eis-20261231T140000Z-69ce99",
+     "dwd-eis-20261231T140000Z-6ec424",
+     "dwd-ess-20261231T144000Z-34ecf5",
+     "dwd-ess-20261231T144500Z-e6b616",
+     "dwd-ess-20261231T145000Z-936993",
+     "dwd-ess-20261231T150500Z-baaad6",
+     "dwd-fbg-20270101T204500Z-e4d760",
+     "dwd-fld-20261231T204500Z-da59c3",
+     "dwd-hnr-20261231T155500Z-f484b8",
+     "dwd-hnr-20261231T160000Z-517831",
+     "dwd-hnr-20261231T170500Z-ed9744",
+     "dwd-hnr-20261231T171500Z-254bf3",
+     "dwd-hnr-20261231T172000Z-d4fb62",
+     "dwd-hnr-20261231T173500Z-7ba281",
+     "dwd-hnr-20261231T174500Z-3ae852",
+     "dwd-hnr-20261231T175000Z-1d1b6f",
+     "dwd-isn-20261231T124500Z-e48338",
+     "dwd-mem-20261231T133500Z-07a590",
+     "dwd-mem-20261231T134000Z-28010c",
+     "dwd-mem-20270101T183500Z-873e16",
+     "dwd-pro-20261231T160500Z-7589ec",
+     "dwd-pro-20261231T163500Z-6826dc",
+     "dwd-tur-20270101T185000Z-d470dc",
+     "dwd-tur-20270101T201000Z-fbbfb6",
+     "dwd-tur-20270101T202000Z-42144b",
+     "dwd-tur-20270101T211000Z-587f2e",
+     "dwd-tur-20270101T211500Z-4f0179",
+     "dwd-tur-20270101T212000Z-15b101",
+     "dwd-tur-20270101T212500Z-ac4df5",
+     "dwd-tur-20270101T213000Z-bb0e8a",
+     "dwd-umd-20261231T212000Z-5aa802"
+    ],
+    "parse_ok": true,
+    "error": null,
+    "n_seed_rows": 108,
+    "fingerprint": "918a0b976230d058f1f94ddffe21fd7d8613f4bc0af7831b32caf42b649c61b8"
+   },
+   "previous_fingerprint": "918a0b976230d058f1f94ddffe21fd7d8613f4bc0af7831b32caf42b649c61b8",
+   "phase3b_baseline": {
+    "source": "metrics/structure_ml/experiments_f3b.json",
+    "generated_at": "2026-12-31T15:32:42Z",
+    "n_cells": 19,
+    "n_positives": 2,
+    "n_event_observations": 2,
+    "n_independent_events": 1,
+    "events": [
+     "dwd-eis-20261231T125000Z-d89a54",
+     "dwd-isn-20261231T124500Z-e48338"
+    ]
+   },
+   "matches_phase3b_baseline": false
+  },
+  "shadow_manifest_counts": {
+   "predictions_total": 1120,
+   "verified_total": 1036,
+   "pending_total": 84,
+   "distinct_issues": 28,
+   "verified_distinct_issues": 27
+  }
+ },
+ "qc": {
+  "quick_ok": true,
+  "quick_checks": {
+   "frozen_datasets_sha256": true,
+   "archive_index_exists": true,
+   "archive_qc_failed_ok": true,
+   "archive_slot_mismatch_ok": true,
+   "archive_errors_ok": true,
+   "archive_has_frames": true,
+   "structure_events_parse_ok": true,
+   "live_shadow_manifest_readable": true
+  },
+  "quick_reasons": [],
+  "frozen_checks": {
+   "manifest_exists": true,
+   "files_exist": {
+    "TRAIN": true,
+    "VALIDATION": true,
+    "TEST": true
+   },
+   "sha256_match": {
+    "TRAIN": true,
+    "VALIDATION": true,
+    "TEST": true
+   },
+   "no_days_shared_manifest": true
+  },
+  "frozen_sha256": {
+   "TRAIN": "068154c4db66c3cad33148c64bc4184e657a8a0a00cd6f53992a803f806cfcf6",
+   "VALIDATION": "bcfe808d8b39cfa778d068c40009bd3ad409f3293a3ebcc0c70b74cea64f0b0a",
+   "TEST": "e149f73501a60deb7b6a6295c4305e0090ea8e89e7855caad25bc80e1b57d1aa"
+  },
+  "recent": null,
+  "passed": true,
+  "reasons": [],
+  "checks": {
+   "frozen_datasets_sha256": true,
+   "archive_index_exists": true,
+   "archive_qc_failed_ok": true,
+   "archive_slot_mismatch_ok": true,
+   "archive_errors_ok": true,
+   "archive_has_frames": true,
+   "structure_events_parse_ok": true,
+   "live_shadow_manifest_readable": true
+  }
+ },
+ "nowcast": null,
+ "structure": {
+  "executed": false,
+  "status": "skipped_not_due"
+ },
+ "shadow": {
+  "read_only": true,
+  "not_used_for_training": true,
+  "store_exists": true,
+  "counts": {
+   "predictions_total": 1120,
+   "verified_total": 1036,
+   "pending_total": 84
+  },
+  "metrics": {
+   "n_verified": 1036,
+   "n_distinct_issues": 27,
+   "distinct_issues_iso": [
+    "2026-12-31T15:10:00Z",
+    "2026-12-31T15:20:00Z",
+    "2026-12-31T21:10:00Z",
+    "2027-01-01T01:50:00Z",
+    "2027-01-01T09:30:00Z",
+    "2027-01-01T10:50:00Z",
+    "2027-01-01T11:05:00Z",
+    "2027-01-01T11:50:00Z",
+    "2027-01-01T17:40:00Z",
+    "2027-01-01T22:30:00Z",
+    "2027-01-01T22:50:00Z",
+    "2027-01-01T23:10:00Z",
+    "2027-01-01T23:30:00Z",
+    "2027-01-01T23:50:00Z",
+    "2027-01-02T00:10:00Z",
+    "2027-01-02T00:30:00Z",
+    "2027-01-02T00:50:00Z",
+    "2027-01-02T01:10:00Z",
+    "2027-01-02T01:20:00Z",
+    "2027-01-02T01:40:00Z",
+    "2027-01-02T02:10:00Z",
+    "2027-01-02T02:30:00Z",
+    "2027-01-02T02:50:00Z",
+    "2027-01-02T03:10:00Z",
+    "2027-01-02T03:20:00Z",
+    "2027-01-02T03:50:00Z",
+    "2027-01-02T04:10:00Z"
+   ],
+   "mse_model_mean_q2": 87.4466,
+   "mse_persistence_mean_q2": 72.8357,
+   "delta_mean_q2": 14.6108,
+   "skill_vs_persistence": -0.2006,
+   "mae_model_mean_q": 3.1937,
+   "by_lead": {
+    "5": {
+     "n": 107,
+     "mse_mean_q2": 28.9766,
+     "persistence_mse_mean_q2": 29.1253,
+     "skill_vs_persistence": 0.005108
+    },
+    "10": {
+     "n": 107,
+     "mse_mean_q2": 49.9963,
+     "persistence_mse_mean_q2": 45.9202,
+     "skill_vs_persistence": -0.088765
+    },
+    "15": {
+     "n": 107,
+     "mse_mean_q2": 43.7999,
+     "persistence_mse_mean_q2": 45.3055,
+     "skill_vs_persistence": 0.033232
+    },
+    "20": {
+     "n": 107,
+     "mse_mean_q2": 57.5023,
+     "persistence_mse_mean_q2": 63.564,
+     "skill_vs_persistence": 0.095364
+    },
+    "25": {
+     "n": 103,
+     "mse_mean_q2": 105.2821,
+     "persistence_mse_mean_q2": 65.4312,
+     "skill_vs_persistence": -0.609052
+    },
+    "30": {
+     "n": 103,
+     "mse_mean_q2": 90.3521,
+     "persistence_mse_mean_q2": 82.2313,
+     "skill_vs_persistence": -0.098756
+    },
+    "35": {
+     "n": 101,
+     "mse_mean_q2": 83.6331,
+     "persistence_mse_mean_q2": 83.1532,
+     "skill_vs_persistence": -0.005771
+    },
+    "40": {
+     "n": 103,
+     "mse_mean_q2": 192.1934,
+     "persistence_mse_mean_q2": 107.0994,
+     "skill_vs_persistence": -0.794533
+    },
+    "45": {
+     "n": 99,
+     "mse_mean_q2": 113.4314,
+     "persistence_mse_mean_q2": 116.9037,
+     "skill_vs_persistence": 0.029702
+    },
+    "60": {
+     "n": 99,
+     "mse_mean_q2": 118.0034,
+     "persistence_mse_mean_q2": 96.6314,
+     "skill_vs_persistence": -0.22117
+    }
+   },
+   "note": "campione piccolo, NON conclusivo; nessun record entra nel training automatico"
+  },
+  "manifest_counts": {
+   "predictions_total": 1120,
+   "verified_total": 1036,
+   "pending_total": 84,
+   "distinct_issues": 28,
+   "verified_distinct_issues": 27
+  },
+  "malformed_lines": 0,
+  "manifest_status": "active_shadow_predictions",
+  "model_versions": [
+   "nowcast_ml_real-20261231T152909Z"
+  ],
+  "leads_recorded": [
+   5,
+   10,
+   15,
+   20,
+   25,
+   30,
+   35,
+   40,
+   45,
+   60
+  ],
+  "executed": true
+ },
+ "drift": null,
+ "cleanup": null,
+ "decision": null,
+ "state_summary": {
+  "archive_last_processed_slot_iso": "2027-01-02T04:30:00Z",
+  "archive_last_processed_slot_ms": 1798864200000,
+  "structure_last_processed_fingerprint": "918a0b976230d058f1f94ddffe21fd7d8613f4bc0af7831b32caf42b649c61b8",
+  "champions": {
+   "nowcast": {
+    "version": "nowcast_cont-20270102T044237Z",
+    "checkpoint": "models/continuous/nowcast/nowcast_cont-20270102T044237Z/model.npz",
+    "sha256": "68644249dd03a9964bdc7812df90ddc4ded638a50a4c14cdb22d43b6b3e7f7dd",
+    "source": "continuous_cycle",
+    "selected_at": "2027-01-02T04:42:37Z",
+    "status": "EXPERIMENTAL",
+    "active": false,
+    "promoted": false,
+    "decision_reason": "beats_current_with_margin_and_paired_ci95_positive"
+   },
+   "structure": {
+    "version": "structure_cont-20270101T223530Z",
+    "checkpoint": "models/continuous/structure/structure_cont-20270101T223530Z/checkpoint.json",
+    "sha256": "1ab6593cf605feb1bab97522c82aa7e67dfb319eb3312bb85b6f0a94c259249e",
+    "source": "continuous_cycle",
+    "selected_at": "2027-01-01T22:35:30Z",
+    "status": "EXPERIMENTAL",
+    "active": false,
+    "promoted": false
+   }
+  },
+  "registry_entries": 8
+ },
+ "protections": {
+  "1_validation_test_congelati": {
+   "status": "ok",
+   "detail": "sha256 REAL_RADAR_TRAIN/VALIDATION/TEST verificati; validation/test mai usati in training; giorni recenti disgiunti da val/test",
+   "checks": {
+    "frozen_datasets_sha256": true,
+    "archive_index_exists": true,
+    "archive_qc_failed_ok": true,
+    "archive_slot_mismatch_ok": true,
+    "archive_errors_ok": true,
+    "archive_has_frames": true,
+    "structure_events_parse_ok": true,
+    "live_shadow_manifest_readable": true
+   }
+  },
+  "2_replay_storico": {
+   "status": "idle",
+   "detail": "replay interi giorni dal solo REAL_RADAR_TRAIN congelato, quota 0.25, max 320 campioni"
+  },
+  "3_guardia_non_regressione": {
+   "status": "ok",
+   "detail": "guard rappresentativita' validation + margine 1.00% + CI95 bootstrap appaiato > 0; altrimenti tiene il corrente",
+   "decision": null
+  },
+  "4_checkpoint_immutabili": {
+   "status": "ok",
+   "detail": "versioni nuove in models/continuous/<engine>/<version>/; se la versione esiste il salvataggio solleva errore; registry append-only con sha256",
+   "registry_entries": 8
+  },
+  "5_test_indipendente_intatto": {
+   "status": "ok",
+   "detail": "TEST congelato non usato per training/selezione (test_used_for_selection=false); valutato solo se il guard di validation passa, come diagnostica",
+   "test_used_for_decision": false
+  },
+  "6_nessuna_promozione_automatica": {
+   "status": "ok",
+   "detail": "status=EXPERIMENTAL, level=1, active=false, promoted=false, production_ready=false; file seed/legacy/produzione non modificati",
+   "automatic_promotion": false
+  },
+  "7_rollback": {
+   "status": "ok",
+   "detail": "python -m src.continuous_cycle --root . --rollback <version> [--set-champion]; ripristino via checkpoint_guard.rollback_checkpoint con verifica sha256 e log"
+  },
+  "8_monitoraggio_drift_limiti": {
+   "status": "idle",
+   "detail": "statistiche recenti vs congelate (validita' input, frazione bagnata, q media) + limiti campioni/epoch; solo segnalazione",
+   "drift": null
+  }
+ },
+ "cycle_steps": [
+  {
+   "step": 1,
+   "name": "acquisizione continua / rilevamento nuovi dati",
+   "status": "new_archive",
+   "detail": "new_slots_since_last_processed"
+  },
+  {
+   "step": 2,
+   "name": "controllo qualita'",
+   "status": "passed",
+   "detail": []
+  },
+  {
+   "step": 3,
+   "name": "aggiornamento dataset / sequenze",
+   "status": "skipped",
+   "detail": null
+  },
+  {
+   "step": 4,
+   "name": "preparazione sequenze multi-lead",
+   "status": "skipped"
+  },
+  {
+   "step": 5,
+   "name": "training sperimentale (warm start)",
+   "status": "skipped"
+  },
+  {
+   "step": 6,
+   "name": "validazione (congelata)",
+   "status": "skipped"
+  },
+  {
+   "step": 7,
+   "name": "confronto con modello precedente (diagnostico)",
+   "status": "skipped"
+  },
+  {
+   "step": 8,
+   "name": "archiviazione checkpoint immutabile",
+   "status": "none"
+  },
+  {
+   "step": 9,
+   "name": "shadow mode (LIVE_SHADOW sola lettura)",
+   "status": "ok",
+   "detail": {
+    "predictions_total": 1120,
+    "verified_total": 1036,
+    "pending_total": 84
+   }
+  },
+  {
+   "step": 10,
+   "name": "valutazione miglioramento e report",
+   "status": "completed"
+  }
+ ],
+ "limitations": [
+  "Dataset recente Motore A: finestra configurabile (default 24h) dell'archivio SRI con 1 tile per issue e cap 96 campioni; al primo ciclo l'archivio copre ~2 giorni UTC (294 frame).",
+  "VALIDATION congelata (12 giorni, 288 campioni) e TEST congelato (16 giorni, 384 campioni, 1 blocco evento) sono piccoli e stagionalmente sbilanciati; il TEST resta diagnostico e non e' usato per la decisione.",
+  "Nessuna soglia di gate pre-registrata esiste per il modello multi-lead: il confronto e' dichiarato DIAGNOSTICO; nessun modello diventa SHADOW VALIDATED o OPERATIONAL CANDIDATE nel ciclo.",
+  "La decisione del ciclo elegge solo un 'champion sperimentale' interno per il warm start; tutti i checkpoint restano EXPERIMENTAL livello 1, active=false, promoted=false.",
+  "Motore B: 19 celle reali, 2 rilevazioni, 1 evento indipendente, 2 positivi (proxy L0) -> NON CONCLUSIVO - CAMPIONI INSUFFICIENTI; con nessun nuovo evento il training B non parte.",
+  "Replay storico: campione deterministico di interi giorni dal REAL_RADAR_TRAIN congelato (quota configurabile); riduce ma non elimina il rischio di catastrophic forgetting.",
+  "LIVE_SHADOW e' riassunto in sola lettura; i record verificati non entrano automaticamente nel training.",
+  "Il monitoraggio drift e' descrittivo (rapporti fra statistiche recenti e congelate) e non modifica la decisione."
+ ],
+ "elapsed_s": 0.36
+}

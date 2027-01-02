@@ -1,7 +1,7 @@
 {
  "schema": "meteorisk-continuous-state-v1",
  "created_at": "2026-12-31T16:10:04Z",
- "updated_at": "2027-01-02T04:42:37Z",
+ "updated_at": "2027-01-02T05:03:03Z",
  "activities": {
   "train_nowcast": {
    "last_run_at": "2027-01-02T04:42:37Z",
@@ -11,12 +11,12 @@
    "selected_as_experimental_champion": true
   },
   "shadow_eval": {
-   "last_run_at": "2027-01-02T02:52:01Z",
+   "last_run_at": "2027-01-02T05:03:03Z",
    "last_status": "executed",
    "counts": {
-    "predictions_total": 880,
-    "verified_total": 800,
-    "pending_total": 80
+    "predictions_total": 1120,
+    "verified_total": 1036,
+    "pending_total": 84
    }
   },
   "cleanup_retention": {
@@ -25,13 +25,13 @@
    "deleted": 0
   },
   "data_qc": {
-   "last_run_at": "2027-01-02T04:42:37Z",
+   "last_run_at": "2027-01-02T05:03:03Z",
    "last_status": "ok"
   },
   "report": {
-   "last_run_at": "2027-01-02T04:42:37Z",
+   "last_run_at": "2027-01-02T05:03:03Z",
    "last_status": "executed",
-   "run_id": "cont-20270102T044237Z"
+   "run_id": "cont-20270102T050303Z"
   },
   "train_structure": {
    "last_run_at": "2027-01-01T22:35:30Z",
@@ -126,15 +126,15 @@
   }
  },
  "shadow": {
-  "at": "2027-01-02T02:52:01Z",
+  "at": "2027-01-02T05:03:03Z",
   "counts": {
-   "predictions_total": 880,
-   "verified_total": 800,
-   "pending_total": 80
+   "predictions_total": 1120,
+   "verified_total": 1036,
+   "pending_total": 84
   },
   "metrics": {
-   "n_verified": 800,
-   "n_distinct_issues": 21,
+   "n_verified": 1036,
+   "n_distinct_issues": 27,
    "distinct_issues_iso": [
     "2026-12-31T15:10:00Z",
     "2026-12-31T15:20:00Z",
@@ -156,73 +156,79 @@
     "2027-01-02T01:10:00Z",
     "2027-01-02T01:20:00Z",
     "2027-01-02T01:40:00Z",
-    "2027-01-02T02:10:00Z"
+    "2027-01-02T02:10:00Z",
+    "2027-01-02T02:30:00Z",
+    "2027-01-02T02:50:00Z",
+    "2027-01-02T03:10:00Z",
+    "2027-01-02T03:20:00Z",
+    "2027-01-02T03:50:00Z",
+    "2027-01-02T04:10:00Z"
    ],
-   "mse_model_mean_q2": 106.6518,
-   "mse_persistence_mean_q2": 90.7896,
-   "delta_mean_q2": 15.8622,
-   "skill_vs_persistence": -0.174713,
-   "mae_model_mean_q": 3.5995,
+   "mse_model_mean_q2": 87.4466,
+   "mse_persistence_mean_q2": 72.8357,
+   "delta_mean_q2": 14.6108,
+   "skill_vs_persistence": -0.2006,
+   "mae_model_mean_q": 3.1937,
    "by_lead": {
     "5": {
-     "n": 83,
-     "mse_mean_q2": 36.0964,
-     "persistence_mse_mean_q2": 36.4606,
-     "skill_vs_persistence": 0.009988
+     "n": 107,
+     "mse_mean_q2": 28.9766,
+     "persistence_mse_mean_q2": 29.1253,
+     "skill_vs_persistence": 0.005108
     },
     "10": {
-     "n": 83,
-     "mse_mean_q2": 61.8767,
-     "persistence_mse_mean_q2": 57.4733,
-     "skill_vs_persistence": -0.076617
+     "n": 107,
+     "mse_mean_q2": 49.9963,
+     "persistence_mse_mean_q2": 45.9202,
+     "skill_vs_persistence": -0.088765
     },
     "15": {
-     "n": 83,
-     "mse_mean_q2": 54.4993,
-     "persistence_mse_mean_q2": 56.0994,
-     "skill_vs_persistence": 0.028523
+     "n": 107,
+     "mse_mean_q2": 43.7999,
+     "persistence_mse_mean_q2": 45.3055,
+     "skill_vs_persistence": 0.033232
     },
     "20": {
-     "n": 83,
-     "mse_mean_q2": 70.9478,
-     "persistence_mse_mean_q2": 77.6767,
-     "skill_vs_persistence": 0.086627
+     "n": 107,
+     "mse_mean_q2": 57.5023,
+     "persistence_mse_mean_q2": 63.564,
+     "skill_vs_persistence": 0.095364
     },
     "25": {
-     "n": 79,
-     "mse_mean_q2": 126.9773,
-     "persistence_mse_mean_q2": 85.141,
-     "skill_vs_persistence": -0.491376
+     "n": 103,
+     "mse_mean_q2": 105.2821,
+     "persistence_mse_mean_q2": 65.4312,
+     "skill_vs_persistence": -0.609052
     },
     "30": {
-     "n": 79,
-     "mse_mean_q2": 116.6026,
-     "persistence_mse_mean_q2": 106.6525,
-     "skill_vs_persistence": -0.093294
+     "n": 103,
+     "mse_mean_q2": 90.3521,
+     "persistence_mse_mean_q2": 82.2313,
+     "skill_vs_persistence": -0.098756
     },
     "35": {
-     "n": 77,
-     "mse_mean_q2": 109.235,
-     "persistence_mse_mean_q2": 108.4702,
-     "skill_vs_persistence": -0.00705
+     "n": 101,
+     "mse_mean_q2": 83.6331,
+     "persistence_mse_mean_q2": 83.1532,
+     "skill_vs_persistence": -0.005771
     },
     "40": {
-     "n": 79,
-     "mse_mean_q2": 230.7936,
-     "persistence_mse_mean_q2": 138.665,
-     "skill_vs_persistence": -0.664397
+     "n": 103,
+     "mse_mean_q2": 192.1934,
+     "persistence_mse_mean_q2": 107.0994,
+     "skill_vs_persistence": -0.794533
     },
     "45": {
-     "n": 79,
-     "mse_mean_q2": 137.4979,
-     "persistence_mse_mean_q2": 141.986,
-     "skill_vs_persistence": 0.031609
+     "n": 99,
+     "mse_mean_q2": 113.4314,
+     "persistence_mse_mean_q2": 116.9037,
+     "skill_vs_persistence": 0.029702
     },
     "60": {
-     "n": 75,
-     "mse_mean_q2": 133.7151,
-     "persistence_mse_mean_q2": 107.4195,
-     "skill_vs_persistence": -0.244793
+     "n": 99,
+     "mse_mean_q2": 118.0034,
+     "persistence_mse_mean_q2": 96.6314,
+     "skill_vs_persistence": -0.22117
     }
    },
    "note": "campione piccolo, NON conclusivo; nessun record entra nel training automatico"
@@ -231,10 +237,10 @@
   "not_used_for_training": true
  },
  "last_qc": {
-  "at": "2027-01-02T04:42:37Z",
+  "at": "2027-01-02T05:03:03Z",
   "passed": true,
   "quick_ok": true,
-  "recent": true,
+  "recent": null,
   "reasons": []
  },
  "last_decision": {
@@ -249,9 +255,9 @@
   "status": "EXPERIMENTAL",
   "validation_guard_passed": true
  },
- "last_run_id": "cont-20270102T044237Z",
+ "last_run_id": "cont-20270102T050303Z",
  "runs": {
-  "count": 24,
+  "count": 25,
   "last_status": "completed"
  }
 }
