@@ -1,6 +1,6 @@
 {
  "schema": "structure_ml_independent_events_v1",
- "generated_at_utc": "2027-01-02T11:21:24Z",
+ "generated_at_utc": "2027-01-02T11:31:46Z",
  "parameters": {
   "link_km": 20.0,
   "link_min": 30.0,
